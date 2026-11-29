@@ -89,6 +89,7 @@ css
  #htmlView{display:none;margin-top:20px}
  #htmlView h2{font:600 22px Georgia,serif;color:var(--sage);margin:28px 0 8px}
  #htmlView p{margin:0 0 8px}
+ #htmlView a{color:var(--sage);font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold)}
  body.scroll #particles{display:block}body.scroll #classic{display:none}
  body.html #htmlView{display:block}body.html #classic,body.html #particles{display:none}
  #accelerators{width:100%;border-collapse:collapse;font-size:15px}#accelerators td,#accelerators th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}#accelerators a{color:var(--sage);font-weight:600}
@@ -111,8 +112,14 @@ script
  const toPatch = d => Object.keys(d).filter(k => d[k]).map(k => [k, ...d[k].split("\n")].map(enc).join("=")).join("&")
  const fromPatch = s => Object.fromEntries(s.replace(/^[?#]/, "").split("&").filter(r => r).map(r => r.split("=").map(dec)).map(([k, ...v]) => [k, v.join("\n")]))
  // Scroll: one particle per answer. Multiline answers are indented one space.
+ // Utils.linkify from scrollsdk — the same helper Scroll uses to auto-link URLs in paragraphs.
+ const linkify = (text, target = "_blank") => {
+  text = text.replace(/(\b(https?|ftp):\/\/[-A-Z\(\)0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+\(\)&@#\/%=~_|])/gim, `<a href="$1" target="${target}">$1</a>`)
+  text = text.replace(/(^|[^\/])(www\.[\S]+(\b|$))/gim, `$1<a href="http://$2" target="${target}">$2</a>`)
+  return text.replace(/(([a-zA-Z0-9\-\_\.])+@[a-zA-Z\_]+?(\.[a-zA-Z]{2,6})+)/gim, '<a href="mailto:$1">$1</a>')
+ }
  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
- const toHtml = d => questions.filter(q => d[q.id]).map(q => "<section><h2>" + esc(q.ask) + "</h2>" + d[q.id].split("\n").map(line => "<p>" + esc(line) + "</p>").join("") + "</section>").join("")
+ const toHtml = d => questions.filter(q => d[q.id]).map(q => "<section><h2>" + esc(q.ask) + "</h2>" + d[q.id].split("\n").map(line => "<p>" + linkify(esc(line)) + "</p>").join("") + "</section>").join("")
  const toScroll = d => questions.filter(q => d[q.id]).map(q => q.field === "text" ? q.id + "\n " + d[q.id].replace(/\n/g, "\n ") : q.id + " " + d[q.id]).join("\n")
  const fromScroll = s => {
   const d = {}
