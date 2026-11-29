@@ -26,6 +26,8 @@ header
    addClass on
   button Scroll
    id scrollMode
+  button HTML
+   id htmlMode
   button Copy link
    id copyLink
   button Submit
@@ -49,6 +51,8 @@ main
   id particles
   spellcheck false
   placeholder name Ada Lovelace
+ article
+  id htmlView
  section
   addClass apply
   h2 Then apply
@@ -82,7 +86,11 @@ css
  #classic textarea{min-height:110px}
  input:focus,textarea:focus{outline:2px solid var(--gold)}
  #particles{display:none;min-height:70vh;font:15px/1.6 ui-monospace,Menlo,monospace;margin-top:20px}
+ #htmlView{display:none;margin-top:20px}
+ #htmlView h2{font:600 22px Georgia,serif;color:var(--sage);margin:28px 0 8px}
+ #htmlView p{margin:0 0 8px}
  body.scroll #particles{display:block}body.scroll #classic{display:none}
+ body.html #htmlView{display:block}body.html #classic,body.html #particles{display:none}
  #accelerators{width:100%;border-collapse:collapse;font-size:15px}#accelerators td,#accelerators th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}#accelerators a{color:var(--sage);font-weight:600}
  dialog{max-width:720px;width:92vw;border:0;border-radius:16px;padding:24px;background:var(--paper)}dialog::backdrop{background:#0006}
  dialog label button,#closeMail{font-size:12px;border:1px solid var(--sage);background:none;border-radius:99px;padding:2px 10px;cursor:pointer}#closeMail{float:right;font-size:18px}
@@ -103,6 +111,8 @@ script
  const toPatch = d => Object.keys(d).filter(k => d[k]).map(k => [k, ...d[k].split("\n")].map(enc).join("=")).join("&")
  const fromPatch = s => Object.fromEntries(s.replace(/^[?#]/, "").split("&").filter(r => r).map(r => r.split("=").map(dec)).map(([k, ...v]) => [k, v.join("\n")]))
  // Scroll: one particle per answer. Multiline answers are indented one space.
+ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+ const toHtml = d => questions.filter(q => d[q.id]).map(q => "<section><h2>" + esc(q.ask) + "</h2>" + d[q.id].split("\n").map(line => "<p>" + esc(line) + "</p>").join("") + "</section>").join("")
  const toScroll = d => questions.filter(q => d[q.id]).map(q => q.field === "text" ? q.id + "\n " + d[q.id].replace(/\n/g, "\n ") : q.id + " " + d[q.id]).join("\n")
  const fromScroll = s => {
   const d = {}
@@ -116,6 +126,7 @@ script
  const render = source => {
   if (source !== "form") questions.forEach(q => $("q-" + q.id).value = data[q.id] || "")
   if (source !== "scroll") $("particles").value = toScroll(data)
+  $("htmlView").innerHTML = toHtml(data)
   history.replaceState(null, "", "?" + toPatch(data))
   $("accelerators").innerHTML = "<tr><th>Accelerator</th><th>Based in</th><th>Invests</th><th>Startups funded</th><th>X</th><th>Answered</th></tr>" + accelerators.map(a => {
    const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id))
@@ -126,9 +137,16 @@ script
  $("classic").innerHTML = questions.map(q => `<label for="q-${q.id}">${q.ask}<small>${askers(q).slice(0, showLimit).join(" · ")}${askers(q).length > showLimit ? ` · <details><summary>+${askers(q).length - showLimit} more</summary> ${askers(q).slice(showLimit).join(" · ")}</details>` : ""}</small></label>` + (q.field === "text" ? `<textarea id="q-${q.id}"></textarea>` : `<input id="q-${q.id}">`)).join("")
  $("classic").addEventListener("input", e => { data[e.target.id.slice(2)] = e.target.value; render("form") })
  $("particles").addEventListener("input", () => { data = fromScroll($("particles").value); render("scroll") })
- const mode = scroll => { document.body.classList.toggle("scroll", scroll); $("scrollMode").classList.toggle("on", scroll); $("formMode").classList.toggle("on", !scroll) }
- $("formMode").onclick = () => mode(false)
- $("scrollMode").onclick = () => mode(true)
+ const mode = name => {
+  document.body.classList.toggle("scroll", name === "scroll")
+  document.body.classList.toggle("html", name === "html")
+  $("formMode").classList.toggle("on", name === "form")
+  $("scrollMode").classList.toggle("on", name === "scroll")
+  $("htmlMode").classList.toggle("on", name === "html")
+ }
+ $("formMode").onclick = () => mode("form")
+ $("scrollMode").onclick = () => mode("scroll")
+ $("htmlMode").onclick = () => mode("html")
  $("copyLink").onclick = () => navigator.clipboard.writeText(location.href).then(() => $("copyLink").textContent = "Copied!")
  data = fromPatch(location.search || location.hash)
  render()
