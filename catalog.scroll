@@ -54,18 +54,9 @@ coverDescriptionParser
  extends abstractStringMeasureParser
  description Prose description of the cover artwork.
 
-fulfillmentAtom
- extends atomAtom
- enum shipping pickup
-
 soldOutParser
  extends abstractStringMeasureParser
  description Optional. Set to true to show a Sold out badge and block adding to cart.
-
-fulfillmentParser
- extends abstractEnumMeasureParser
- atoms measureNameAtom fulfillmentAtom
- description Optional fulfillment method. Defaults to shipping; pickup requires in-person collection.
 
 descriptionParser
  extends abstractStringMeasureParser
@@ -74,10 +65,6 @@ descriptionParser
 videoParser
  extends abstractStringMeasureParser
  description Optional video path shown on the inside front cover when the Knowbook is opened.
-
-stripeUrlParser
- extends abstractStringMeasureParser
- description Optional Stripe Payment Link opened by the Card checkout button.
 
 skillsParser
  extends abstractStringMeasureParser
@@ -100,28 +87,11 @@ tagsParser
 
 // data
 
-// build a book
-
-id knowbook1
-color tan
-title Knowbook1
-shelf build
-priceExponent 7
-quantityLeft 5
-stripeUrl https://buy.stripe.com/5kQ5kCeNxaNUbJ51K7dAk01
-description Knowbook 1. You visit Knowbook HQ (or we do a video call) to choose your book and items. We laser cut your tray, pack your items, and deliver your Knowbook to you.
-coverDescription a solid plus sign, sized to the book
-cover
- filledRect 120.0 104.0 16.0 48.0
- filledRect 104.0 120.0 48.0 16.0
-
 // new product launches
 
 id launch
 color olive
-description VIP Launchation Package. Oahu, Hawaii. November 4-6 2026. Airfare not included. Some regular rooms remain, visit Launchation.com to book.
 video videos/launch.mp4
-fulfillment pickup
 soldOut true
 tags economicsTag measurementTag creativeTag longTermTag multiplePeopleTag businessTag startupsTag communicationTag cooperationTag
 title Launch
@@ -1370,57 +1340,19 @@ priceExponent 10
 id franchise
 color brown
 tags economicsTag buildingTag creativeTag multiplePeopleTag businessTag startupsTag communicationTag cooperationTag
-title Franchise
-shelf special
+title Buy a Franchise
+shelf archive
 priceExponent 13
-description Includes an initial partner conversation about building Knowbooks in your community.
+description An annual Knowbooks franchise fee for one U.S. ZIP code, priced from that area's population and per capita income. Includes an initial partner conversation. Oahu is off limits.
 cover
  svgImage data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiA8dGl0bGUgaWQ9InRpdGxlIj5Lbm93Ym9va3M8L3RpdGxlPgogPGRlc2MgaWQ9ImRlc2MiPkEgY2lyY3VsYXIgcmluZyBzdXBwb3J0ZWQgYnkgdHdvIGhhbmRzLjwvZGVzYz4KIDxnIGZpbGw9IiNkOWJjNzgiPgogIDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEyOCAxNEM2OC40NSAxNCAyMCA2Mi40NSAyMCAxMjJjMCAxOC4xMiA0LjUgMzUuMiAxMi40MiA1MC4ybDEyLjM3LTcuMTVBOTMuMjggOTMuMjggMCAwIDEgMzQuMyAxMjJjMC01MS42NyA0Mi4wMy05My43IDkzLjctOTMuN3M5My43IDQyLjAzIDkzLjcgOTMuN2E5My4yOCA5My4yOCAwIDAgMS0xMC40OSA0My4wNWwxMi4zNyA3LjE1QTEwNy40MiAxMDcuNDIgMCAwIDAgMjM2IDEyMmMwLTU5LjU1LTQ4LjQ1LTEwOC0xMDgtMTA4WiIvPgogIDxwYXRoIGQ9Ik0yOS4zMSAxNTYuNDJjLTQuMzQtNy4yMy0zLjY2LTEzLjc3LjA3LTE1Ljg0IDMuMzgtMS44NyA3LjMzLjMxIDEwLjUzIDQuNGwyMi44MiAyNS4xNmMxLjEyIDEuMjQgMi44NS0uMzEgMS44OC0xLjY2bC0xOS4xLTI2LjY3Yy0zLjY3LTUuMTMtMy4zMy0xMC4xOS4yLTEyLjQxIDMuNzctMi4zOCA4LjU0LjY1IDEyLjUyIDUuMjZsMTguMSAyMC45N2MzLjcgNC4yOSA4LjM2IDcuNjUgMTIuMDUgMTIuNiA1Ljk2IDcuOTkgNi4wOCAxOS40OCA2LjA4IDMxLjM2djI1Ljk5Yy0yNC4xLTIuODYtNDMuMDItMTIuNTEtNTMuODUtMjYuNDgtNy4zOC05LjUyLTguNzYtMjMuNTMtMTEuMy00Mi42OFoiLz4KICA8cGF0aCBkPSJNMjI2LjY5IDE1Ni40MmM0LjM0LTcuMjMgMy42Ni0xMy43Ny0uMDctMTUuODQtMy4zOC0xLjg3LTcuMzMuMzEtMTAuNTMgNC40bC0yMi44MiAyNS4xNmMtMS4xMiAxLjI0LTIuODUtLjMxLTEuODgtMS42NmwxOS4xLTI2LjY3YzMuNjctNS4xMyAzLjMzLTEwLjE5LS4yLTEyLjQxLTMuNzctMi4zOC04LjU0LjY1LTEyLjUyIDUuMjZsLTE4LjEgMjAuOTdjLTMuNyA0LjI5LTguMzYgNy42NS0xMi4wNSAxMi42LTUuOTYgNy45OS02LjA4IDE5LjQ4LTYuMDggMzEuMzZ2MjUuOTljMjQuMS0yLjg2IDQzLjAyLTEyLjUxIDUzLjg1LTI2LjQ4IDcuMzgtOS41MiA4Ljc2LTIzLjUzIDExLjMtNDIuNjhaIi8+CiA8L2c+Cjwvc3ZnPg==
 
 id wws
 color navy
 title WWS
-shelf special
+shelf archive
 priceExponent 7
 description 1 root level folder on WWS for 10 years. Unlimited subdomains.
-
-
-id giftcard64
-color tan
-title Gift Card — $64
-shelf special
-priceExponent 6
-description A $64 Knowbooks gift card.
-cover
- svgImage data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgMjU2IDI1NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJHaWZ0IENhcmQiPgogPHJlY3QgeD0iMjAiIHk9IjY0IiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjEyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDliYzc4IiBzdHJva2Utd2lkdGg9IjYiLz4KIDx0ZXh0IHg9IjEyOCIgeT0iMTQ4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXNpemU9IjQ0IiBmaWxsPSIjZDliYzc4Ij5HaWZ0IENhcmQ8L3RleHQ+Cjwvc3ZnPg==
-
-id giftcard128
-color tan
-title Gift Card — $128
-shelf special
-priceExponent 7
-description A $128 Knowbooks gift card.
-cover
- svgImage data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgMjU2IDI1NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJHaWZ0IENhcmQiPgogPHJlY3QgeD0iMjAiIHk9IjY0IiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjEyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDliYzc4IiBzdHJva2Utd2lkdGg9IjYiLz4KIDx0ZXh0IHg9IjEyOCIgeT0iMTQ4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXNpemU9IjQ0IiBmaWxsPSIjZDliYzc4Ij5HaWZ0IENhcmQ8L3RleHQ+Cjwvc3ZnPg==
-
-id giftcard256
-color tan
-title Gift Card — $256
-shelf special
-priceExponent 8
-description A $256 Knowbooks gift card.
-cover
- svgImage data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgMjU2IDI1NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJHaWZ0IENhcmQiPgogPHJlY3QgeD0iMjAiIHk9IjY0IiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjEyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDliYzc4IiBzdHJva2Utd2lkdGg9IjYiLz4KIDx0ZXh0IHg9IjEyOCIgeT0iMTQ4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXNpemU9IjQ0IiBmaWxsPSIjZDliYzc4Ij5HaWZ0IENhcmQ8L3RleHQ+Cjwvc3ZnPg==
-
-id giftcard512
-color tan
-title Gift Card — $512
-shelf special
-priceExponent 9
-description A $512 Knowbooks gift card.
-cover
- svgImage data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgMjU2IDI1NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJHaWZ0IENhcmQiPgogPHJlY3QgeD0iMjAiIHk9IjY0IiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjEyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDliYzc4IiBzdHJva2Utd2lkdGg9IjYiLz4KIDx0ZXh0IHg9IjEyOCIgeT0iMTQ4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXNpemU9IjQ0IiBmaWxsPSIjZDliYzc4Ij5HaWZ0IENhcmQ8L3RleHQ+Cjwvc3ZnPg==
-
 
 id bitokens
 color navy

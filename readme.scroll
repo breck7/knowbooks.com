@@ -96,12 +96,39 @@ paymentMethodParser
 
 buildPaymentMethods paymentMethods.js
 
+// Population and per capita income from the U.S. Census Bureau, American Community Survey 2023 5-year estimates, tables B01003 (total population) and B19301 (per capita income), by ZIP Code Tabulation Area (ZCTA). Missing or non-positive values are omitted.
+
+buildZipsParser
+ description Compile zips.tsv (zip, pop, pci) and the Honolulu County Oahu list to zips.js.
+ cueFromId
+ extends abstractBuildOneCommandParser
+ baseParser blobParser
+ javascript
+  async buildOne() {
+   const { root } = this
+   const { fileSystem, folderPath, path } = root
+   const name = this.getAtomsFrom(1)[0] || "zips.js"
+   const tsv = require("fs").readFileSync(path.join(folderPath, "zips.tsv"), "utf8")
+   const rows = []
+   for (const line of tsv.split(/\r?\n/)) {
+    if (!line || line.startsWith("#") || line.startsWith("zip\t")) continue
+    const [zip, pop, pci] = line.split("\t")
+    const p = Number(pop), i = Number(pci)
+    if (!/^\d{5}$/.test(zip) || !(p > 0) || !(i > 0)) continue
+    rows.push(`"${zip}":[${p},${i}]`)
+   }
+   const oahu = ["96701","96706","96707","96712","96717","96730","96731","96734","96744","96759","96762","96782","96786","96789","96791","96792","96795","96797","96813","96814","96815","96816","96817","96818","96819","96820","96821","96822","96825","96826","96848","96850","96853","96857","96858","96859","96860","96863"]
+   const js = "/* US Census ACS 2023 5-year ZCTA: pop=B01003_001E, pci=B19301_001E. See zips.tsv. */\nconst oahuZips=new Set([" + oahu.map(z => '"' + z + '"').join(",") + "]);\nconst zips={" + rows.join(",") + "};\n"
+   await fileSystem.writeProduct(path.join(folderPath, name), js)
+   root.log(`💾 Built ${name} (${rows.length} zips)`)
+  }
+
+buildZips zips.js
+
 // Checkout methods. Line order is the button order. discount is a percent; 0 or missing means none.
 // href is the link to open. PayPal's cart URL (with the amount and any discount) is filled in by the page.
 paymentMethod x label $X href https://x.com/breckyunits handle @breckyunits discount 10
 paymentMethod paypal label PayPal discount 0
-paymentMethod stripe label Card discount 0
-
 buildToFile knowbooksLogo.svg
  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
   <title id="title">Knowbooks</title>
@@ -372,7 +399,6 @@ css
  .book-preview.is-open .preview-book { transform: none; }
  .preview-pages { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 36px 10% 22px; overflow: clip; border-radius: 2px 12px 12px 2px; background: #fffaf0; box-shadow: 11px 16px 35px rgba(0,0,0,.28), inset 7px 0 12px rgba(90,70,35,.12); }
  .preview-pages p { margin: 0; font: 400 16px/1.5 Arial, sans-serif; text-wrap: pretty; }
- .preview-pages .preview-note { color: var(--muted); font-size: 12px; line-height: 1.4; }
  .preview-pages .preview-add { font-size: 13px; }
  .preview-instructions { flex-shrink: 0; width: 100%; margin-bottom: -6px; padding: 4px 2px; border: 0; outline: 0; background: transparent; color: inherit; text-align: center; font: italic 13px/1.3 Georgia, serif; }
  .preview-instructions::placeholder { color: inherit; opacity: .45; }
@@ -469,7 +495,6 @@ css
  #payment-status:empty { display: none; }
  .wallet-buttons span { display: block; margin-top: 4px; overflow-wrap: anywhere; font-size: 11px; font-weight: 400; }
  .cart-footer small { display: block; margin-top: 12px; color: var(--muted); text-align: center; font: 10px/1.4 Arial, sans-serif; }
- .cart-footer .shipping-note { margin: -8px 0 12px; }
  .site-footer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 36px 64px; padding: 0 clamp(20px, 8vw, 124px) 32px; color: var(--muted); }
  .contact-heading { margin: 0 0 24px; color: var(--ink); font-size: clamp(38px, 4vw, 56px); font-weight: 400; line-height: 1.05; letter-spacing: -.04em; }
  .email-invite { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; font-size: clamp(18px, 2vw, 22px); line-height: 1.5; }
@@ -486,6 +511,21 @@ css
  @media (max-width: 520px) { .product-grid { grid-template-columns: 1fr; } .cart { padding: 22px; } }
  @media (max-width: 520px) { .preview-book { width: min(320px, 78vw, 62svh); left: 50%; translate: -50% -50%; } .preview-book-video { width: min(50vw, 58svh); translate: 0 -50%; } .preview-book-video .preview-pages { justify-content: flex-start; overflow-y: auto; padding: 30px 9% 14px; gap: 10px; } .preview-book-video .preview-pages p { font-size: 13px; line-height: 1.35; } .preview-book-video .preview-know h4 { font-size: 12px; } .preview-book-video .preview-skills li { padding: 1px 7px; font-size: 10px; } .preview-book-video .preview-know .preview-more { font-size: 11px; } .preview-pages { gap: 16px; } }
  @media (max-height: 440px) { .preview-book { width: min(320px, 42vw, 80svh); aspect-ratio: 1; } .preview-pages { padding: 28px 8% 14px; gap: 9px; } .preview-pages p { font-size: 13px; line-height: 1.3; } .preview-know { gap: 5px; } .preview-know h4 { font-size: 12px; } .preview-skills li { padding: 1px 8px; font-size: 10px; } }
+ .franchise-section { padding: 72px 24px 56px; border-bottom: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+ .franchise-section h2 { margin: 0 0 12px; font: 700 32px/1.2 Arial, sans-serif; }
+ .franchise-section p { max-width: 40em; margin: 0 0 16px; font: 16px/1.5 Arial, sans-serif; }
+ .franchise-form { max-width: 40em; margin: 0 0 20px; }
+ .franchise-form label { display: block; margin-bottom: 6px; font: 600 14px/1.4 Arial, sans-serif; }
+ .franchise-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+ .franchise-row input { width: 8em; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font: 18px/1.3 Arial, sans-serif; }
+ .franchise-row button { padding: 14px 20px; border: 0; border-radius: 6px; background: #28583b; color: #fffbed; font: 600 14px/1.4 Arial, sans-serif; cursor: pointer; }
+ .franchise-row button:hover, .franchise-row button:focus-visible { background: #1c422b; }
+ .franchise-row button:disabled { background: #8aa392; cursor: not-allowed; }
+ #franchise-status { min-height: 1.5em; margin: 12px 0 0; font: 16px/1.5 Arial, sans-serif; }
+ #franchise-status.is-blocked { color: #8a2d21; font-weight: 600; }
+ .franchise-card-buy { display: inline-block; padding: 10px 14px; border-radius: 6px; background: #28583b; color: #fffbed; font: 600 13px/1.3 Arial, sans-serif; text-decoration: none; }
+ .franchise-card-buy:hover, .franchise-card-buy:focus-visible { background: #1c422b; }
+ .franchise-source { max-width: 46em; margin: 0; font: 12px/1.5 Arial, sans-serif; color: var(--muted, #5a645c); }
  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } }
 
 <header class="site-header">
@@ -500,11 +540,23 @@ css
    <!-- hero-background.png is kept in the repo for later use. -->
    <button type="button" class="hero-sound" aria-label="Turn sound on" aria-pressed="false"><svg class="hero-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="17" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="17" y2="15"/></svg><svg class="hero-loud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg></button>
    <h1>Knowbooks are books you <em>do</em>.</h1>
-   <p class="intro">No pages. No screens. A Knowbook is an experiment kit in a book. Open one, do the experiments, and grow superpowers. See what <a href="https://friends.knowbooks.com">customers are doing.</a></p>
-   <a class="down" href="#catalog">Build your shelf <span aria-hidden="true">↓</span></a>
-   <button type="button" class="hero-buy">Buy now</button>
+   <p class="intro">No pages. No screens. A Knowbook is an experiment kit in a book. Open one, do the experiments, and grow superpowers. See what <a href="https://friends.knowbooks.com">friends are doing.</a></p>
+   <a class="down" href="#franchise">Buy a Franchise <span aria-hidden="true">↓</span></a>
+   <button type="button" class="hero-buy">Buy a Franchise</button>
   </section>
   <aside class="bos-banner" role="status" aria-live="polite" hidden><span class="bos-spark" aria-hidden="true">✦</span><span class="bos-label">1776 Launchation Celebration Sale</span><span class="bos-rule" aria-hidden="true"></span><strong class="bos-percent">17.76% off</strong><span class="bos-ends">everything · ends in <span class="bos-clock">33:04:00</span></span><span class="bos-spark" aria-hidden="true">✦</span></aside>
+  <section class="franchise-section" id="franchise" aria-labelledby="franchise-title">
+   <h2 id="franchise-title">Buy a Franchise</h2>
+   <p>You serve the people in your community, we serve you, and together we humans win. Besides selling Knowbooks to our customers in Hawai'i, Knowbooks Inc sells one other thing: Knowbooks franchises for each U.S. ZIP code. The annual fee is a share of that area’s total personal income: population × per capita income × the rate below. You buy a franchise, and we provide guidance on setting up and running your Build a Book shop and help customers in your area find you online. Together we build a better, more human world for our kids. <a href="franchiseBrochure.html">Read the franchise brochure</a>.</p>
+   <form class="franchise-form" id="franchise-form">
+    <label for="franchise-zip">U.S. ZIP code</label>
+    <div class="franchise-row">
+     <input id="franchise-zip" name="zip" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="10001" autocomplete="postal-code" aria-describedby="franchise-status">
+     <button type="submit" id="franchise-buy" disabled>Buy a Franchise</button>
+    </div>
+    <p id="franchise-status" role="status"></p>
+   </form>
+  </section>
   <section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
    <div class="catalog-tools"><input id="catalog-search" type="search" placeholder="Search books…" aria-label="Search knowbooks" aria-controls="product-grid" title="Search book titles, signatures, or tags; separate words with spaces to match any." autocomplete="off"></div>
    <div class="edition-divider is-first" id="search-heading" hidden><h2>Search results</h2></div>
@@ -515,23 +567,23 @@ css
 ## Frequently asked questions
  id faq
 
+? Where can I buy Knowbooks?
+Currently only in person in Hawaii. But more franchises coming soon! <a href="mailto:founders@knowbooks.com">Drop us an email</a> with your zip code and we will let you know when a Knowbooks shop opens near you.
+
 ? Who are Knowbooks for?
 Knowbooks are for curious people of all ages. Younger children can explore them with an adult, while teenagers and adults can work through experiments independently.
 
 ? What comes inside each Knowbook?
 Each Knowbook contains a curated collection of durable tools to give you superpowers.
 
-? How is the current build quality?
-Each one is hand-crafted in Hawaii. They are complete and usable, but their tools, experiments, packaging, and instructions are improving as we learn from our first customers.
-
 ? Can I use a Knowbook more than once?
 Yes. Knowbooks are designed to last a lifetime and can be explored repeatedly, shared, and returned to the shelf. Most objects inside are reusable tools; some contain consumable/replaceable materials.
 
 ? Where do materials inside Knowbooks come from?
-Tools and other Knowbook contents come primarily from America but also Japan, China, Mexico, Canada, and other countries. Some tools and objects we make ourselves but most come from other companies.
+It depends on the store. On Oahu, tools and other Knowbook contents come primarily from America but also Japan, China, Mexico, Canada, and other countries. Some tools and objects we make ourselves but most come from other companies.
 
 ? Where do materials used to build Knowbooks come from?
-Knowbooks themselves are made from trees grown in Hawaii and America with other materials sourced primary from mainland.
+It depends on the store. On Oahu, Knowbooks themselves are made from trees grown in Hawaii and America with other materials sourced primary from mainland.
 
 ? What's the support policy?
 All Knowbooks come with lifetime support.
@@ -539,20 +591,11 @@ All Knowbooks come with lifetime support.
 ? What's the return policy?
 Your satisfaction is our top priority. If we don't reach your expectations, get in touch and we'll coordinate a replacement and/or refund.
 
-? When will my Knowbook(s) ship (Mainland customers)?
-Orders begin assembly immediately. You'll receive tracking when your order is on its way. Delivery times will improve as we scale up.
-
-? When can I pickup my Knowbook(s) (Hawaii customers)?
-Hawaii customers can have their Knowbooks delivered free of charge, or come pick them up.
-
-? What are 808 Knowbooks?
-All Knowbooks go through many prototype editions. Some of these prototypes we refurbish and sell at discounted prices at local markets in Hawaii. Though these prototype Knowbooks are quirky, like everything we make, we back 808 Knowbooks with lifetime support.
-
-? How can I design a custom knowbook?
+? Can I design a custom knowbook online?
 Yes, using <a href="#" onclick="event.preventDefault(); toggleDesigner(event);">Knowbook designer</a>.
 
-? Can I buy a gift card?
-Yes. Gift cards are on the Special items shelf. Add one to your cart and check out as usual.
+? How is the franchise fee calculated?
+The annual fee is the ZIP code’s population times its per capita income times our fee, plus 4% of gross revenue. Those figures come from the U.S. Census Bureau’s 2023 ACS 5-year estimates. We only sell 1 franchise per zip code.
 
 section
  addClass offering
@@ -659,9 +702,9 @@ aside
   addClass cart-empty
   p Your cart is empty.
    id cart-element-9
-  a Find a Knowbook
+  a Buy a Franchise
    id cart-element-10
-   href #catalog
+   href #franchise
  div
   id cart-element-11
   addClass cart-footer
@@ -688,9 +731,6 @@ aside
     id cart-element-14
    strong $0
     id cart-element-15
-  small Includes shipping and tax.
-   id cart-element-16
-   addClass shipping-note
   div
    id checkout-methods
    addClass checkout-methods
@@ -772,7 +812,7 @@ aside
  <div id="design-woods" role="group" aria-label="Wood"></div>
  <div class="design-tools"><button type="button" id="design-marker" aria-pressed="false" aria-label="Flip marker to eraser"><svg viewBox="0 0 100 24" width="100" height="24" aria-hidden="true"><path d="M5 12 19 5v14z" fill="currentColor"/><rect x="19" y="4" width="60" height="16" rx="3" fill="currentColor"/><rect x="80" y="4" width="15" height="16" rx="3" fill="#d9bc78"/></svg><span>Flip to erase</span></button><button type="button" id="design-undo">Undo</button><label class="design-upload">Upload<input id="portrait-file" type="file" aria-label="Upload cover image" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg"></label><button type="button" id="remove-image" hidden>Remove image</button></div>
  </div>
- <div class="design-inside"><div id="design-experiments"><h3><label for="design-superpowers">What skills will your knowbook teach?</label></h3><input id="design-superpowers" placeholder="write 5 verbs...." maxlength="124" aria-describedby="design-superpowers-help"><small id="design-superpowers-help">We’ll work with you to design 5 hands-on experiments.</small><h3><label for="design-tools">What tools will your knowbook contain?</label></h3><input id="design-tools" placeholder="write 5 tools...." maxlength="124" aria-describedby="design-tools-help"><small id="design-tools-help">We'll work with you to pick 5 durable tools for customer homes.</small></div><p class="design-price"><button type="button" id="design-price-down" aria-label="Halve price">−</button> <output id="design-price" aria-live="polite"></output> <button type="button" id="design-price-up" aria-label="Double price">+</button> <small>price per copy</small></p><p>You buy the first one, then your audience buys the rest.</p><p>You keep 80% of net sales. We handle manufacturing, distribution, and delivery.</p><button id="design-add" type="submit"></button><p id="design-status" role="status"></p></div>
+ <div class="design-inside"><div id="design-experiments"><h3><label for="design-superpowers">What skills will your knowbook teach?</label></h3><input id="design-superpowers" placeholder="write 5 verbs...." maxlength="124" aria-describedby="design-superpowers-help"><small id="design-superpowers-help">We’ll work with you to design 5 hands-on experiments.</small><h3><label for="design-tools">What tools will your knowbook contain?</label></h3><input id="design-tools" placeholder="write 5 tools...." maxlength="124" aria-describedby="design-tools-help"><small id="design-tools-help">We'll work with you to pick 5 durable tools for friends' homes.</small></div><p class="design-price"><button type="button" id="design-price-down" aria-label="Halve price">−</button> <output id="design-price" aria-live="polite"></output> <button type="button" id="design-price-up" aria-label="Double price">+</button> <small>price per copy</small></p><p>You buy the first one, then your audience buys the rest.</p><p>You keep 80% of net sales. We handle manufacturing, distribution, and delivery.</p><button id="design-add" type="submit"></button><p id="design-status" role="status"></p></div>
  </div><details id="design-source"><summary>See/Edit code</summary><textarea id="design-code" aria-label="Knowbook Scroll code" aria-describedby="design-code-status" spellcheck="false"></textarea><small id="design-code-status" role="status"></small><label for="design-link">Share link</label><input id="design-link" type="text" readonly spellcheck="false"></details></form>
 </dialog>
 partners.scroll
@@ -783,6 +823,7 @@ gitHash.js
 signature.js
 covers.js
 catalog.js
+zips.js
 tags.js
 paymentMethods.js
 s/qrcode/qrcode.js
@@ -828,6 +869,8 @@ script
   const saleBonusOpportunitySale = Date.now() >= bonusOpportunitySaleStartsAt && Date.now() < bonusOpportunitySaleEndsAt ? bonusOpportunitySale : 1;
   // Every price on the site goes through salePrice. The sale state is decided once at page load.
   const salePrice = usd => Math.round(usd * saleBonusOpportunitySale * 100) / 100;
+  // Annual franchise fee = ZCTA population × per capita income × this rate.
+  const FRANCHISE_INCOME_RATE = 0.00001;
   const saleActive = saleBonusOpportunitySale !== 1;
   // Shared price markup: plain when no sale; struck regular price + sale price during a sale.
   // Per-month display toggle: Knowbooks last 100 years, so price / 1200 months. Display only; charges stay total.
@@ -874,6 +917,7 @@ script
    return `--wood:${woodSvg(wood, h % 997)};--ls:${leather[0]};--lc:${leather[1]}`;
   };
   const productCatalog = (Array.isArray(catalog) ? catalog : []).map(product => {
+   if (product.id === "franchise") return { ...product, listPriceUsd: 0, priceUsd: 0 };
    return { ...product, listPriceUsd: 2 ** product.priceExponent, priceUsd: salePrice(2 ** product.priceExponent) };
   });
   const products = new Map(productCatalog.map(product => [product.id, product]));
@@ -901,9 +945,9 @@ script
   let loadReferral = "";
   try { loadReferral = (new URLSearchParams(location.search).get("r") || localStorage.getItem("knowbooks-referral") || "").trim().toLowerCase(); } catch {}
   const referralFactor = 1 - referralPercent(loadReferral) / 100;
-  const shelfOrder = ["build", "special", "archive"];
-  const plainShelves = { build: "Build a Book", special: "Special items", archive: "Archive" };
-  const collapsedEditions = new Set(["special", "archive"]);
+  const shelfOrder = ["archive"];
+  const plainShelves = { archive: "Archive" };
+  const collapsedEditions = new Set(["archive"]);
   const cart = new Map();
   const grid = document.querySelector("#product-grid");
   const preview = document.querySelector(".book-preview");
@@ -983,29 +1027,27 @@ script
   const editionDetails = shelf => {
    const name = plainShelves[shelf];
    if (!name) throw new Error(`Unknown product shelf: ${shelf}`);
-   return { name, shipping: "" };
+   return { name };
   };
-  const pickupNote = product => product.fulfillment === "pickup" ? "In-person pickup only — will not be shipped." : "";
   const skillsOf = product => (product.skills || product.design?.superpowers || "").trim().split(/\s+/).filter(Boolean);
   const toolsOf = product => (product.tools || "").trim().split(/\s+/).filter(Boolean);
   const chipSection = (label, items) => items.length ? `<div class="preview-know"><h4>${escapeHtml(label)}</h4><ul class="preview-skills">${items.slice(0, 5).map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p class="preview-more">and more!</p></div>` : "";
-  const cartDeliveryNote = () => [...cart.keys()].some(id => pickupNote(products.get(id))) ? "Includes tax and shipping for shippable items. Pickup-only items must be collected in person." : "Includes shipping and tax.";
   const bookCover = product => `<div class="book-cover" style="${escapeHtml(coverStyle(product))}">
      <h3><a href="?knowbookId=${escapeHtml(product.id)}" onclick="return false">${escapeHtml(product.design?.title || product.title)}</a></h3>${(product.design?.signature || product.signature) ? `<span class="book-signature">${signatureFor(product.design?.title || product.title, product.design?.signature || product.signature)}</span>` : ""}<span class="book-symbol" aria-hidden="true">${product.cover || ""}</span><span class="book-brand">Knowbooks</span>
     </div>`;
   const productCard = (product, shelf) => {
-   const { name, shipping } = editionDetails(shelf);
+   const { name } = editionDetails(shelf);
    return `<article class="product" id="${escapeHtml(cardId(product, shelf))}" data-product-id="${escapeHtml(product.id)}" data-shelf="${escapeHtml(shelf)}">
     ${bookCover(product)}
-    <div class="product-info${product.soldOut ? " is-sold-out" : ""}"><div class="product-meta"><span class="price">${priceHtml(product.listPriceUsd, undefined, { tag: true })}</span>${product.quantityLeft ? `<span class="qty-left">${product.quantityLeft} left</span>` : ""}<p>${escapeHtml(product.description || (plainShelves[shelf] ? "" : "Experiment kit in a book."))}${plainShelves[shelf] ? (pickupNote(product) ? `<br><i>${escapeHtml(pickupNote(product))}</i>` : "") : `<br><i>${escapeHtml(name)} edition<br>${escapeHtml(pickupNote(product) || shipping)}</i>`}</p></div>${product.soldOut ? '<button class="sold-out" type="button">Sold out</button>' : `<button class="add-button" type="button" data-add="${escapeHtml(product.id)}" aria-label="Add ${escapeHtml(product.title)} to cart">+</button>`}</div>
+    <div class="product-info${product.soldOut ? " is-sold-out" : ""}"><div class="product-meta"><span class="price">${product.id === "franchise" ? "Priced by ZIP" : priceHtml(product.listPriceUsd, undefined, { tag: true })}</span>${product.quantityLeft ? `<span class="qty-left">${product.quantityLeft} left</span>` : ""}<p>${escapeHtml(product.description || (plainShelves[shelf] ? "" : "Experiment kit in a book."))}${plainShelves[shelf] ? "" : `<br><i>${escapeHtml(name)} edition</i>`}</p></div>${product.id === "franchise" ? '<a class="franchise-card-buy" href="#franchise">Buy a Franchise</a>' : ""}</div>
    </article>`;
   };
   const editionDivider = shelf => {
-   const { name, shipping } = editionDetails(shelf);
+   const { name } = editionDetails(shelf);
    const heading = plainShelves[shelf] ? name : `${name} editions`;
-   const sectionId = shelf === "special" ? "special-items" : `${shelf}-editions`;
+   const sectionId = `${shelf}-editions`;
    const controls = productCatalog.filter(product => shelvesOf(product).includes(shelf)).map(product => escapeHtml(cardId(product, shelf))).join(" ");
-   return `<div class="edition-divider" id="${sectionId}" data-shelf="${escapeHtml(shelf)}"><a class="edition-toggle" href="#${sectionId}" role="button" aria-expanded="${!collapsedEditions.has(shelf)}" aria-controls="${controls}"><h2>${escapeHtml(heading)}</h2>${shipping ? `<p>${escapeHtml(shipping)}</p>` : ""}</a></div>`;
+   return `<div class="edition-divider" id="${sectionId}" data-shelf="${escapeHtml(shelf)}"><a class="edition-toggle" href="#${sectionId}" role="button" aria-expanded="${!collapsedEditions.has(shelf)}" aria-controls="${controls}"><h2>${escapeHtml(heading)}</h2></a></div>`;
   };
   const filterCatalog = () => {
    const query = document.querySelector("#catalog-search").value.trim();
@@ -1072,7 +1114,7 @@ script
    [...cart].forEach(([id, quantity], index) => {
     const product = products.get(id);
     const number = index + 1;
-    url.searchParams.set(`item_name_${number}`, `${product.title}${plainShelves[product.shelf] ? "" : " Knowbook"}${product.id === "franchise" ? " + initial partner conversation" : ""}${product.design ? ` — ${product.color} spine, ${product.wood} wood` : ""}${pickupNote(product) ? " — in-person pickup only; no shipping" : ""}${product.note ? ` — Instructions: ${product.note}` : ""}${referralCode ? ` (Referral: ${referralCode})` : ""}`);
+    url.searchParams.set(`item_name_${number}`, `${product.title}${plainShelves[product.shelf] ? "" : " Knowbook"}${product.id === "franchise" ? " + initial partner conversation" : ""}${product.design ? ` — ${product.color} spine, ${product.wood} wood` : ""}${product.note ? ` — Instructions: ${product.note}` : ""}${referralCode ? ` (Referral: ${referralCode})` : ""}`);
     url.searchParams.set(`item_number_${number}`, product.id);
     url.searchParams.set(`amount_${number}`, Number(product.priceUsd).toFixed(2));
     url.searchParams.set(`quantity_${number}`, String(quantity));
@@ -1085,14 +1127,6 @@ script
   const knowbooksReceiptLogo = `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><g fill="#d9bc78"><path fill-rule="evenodd" d="M128 14C68.45 14 20 62.45 20 122c0 18.12 4.5 35.2 12.42 50.2l12.37-7.15A93.28 93.28 0 0 1 34.3 122c0-51.67 42.03-93.7 93.7-93.7s93.7 42.03 93.7 93.7a93.28 93.28 0 0 1-10.49 43.05l12.37 7.15A107.42 107.42 0 0 0 236 122c0-59.55-48.45-108-108-108Z"/><path d="M29.31 156.42c-4.34-7.23-3.66-13.77.07-15.84 3.38-1.87 7.33.31 10.53 4.4l22.82 25.16c1.12 1.24 2.85-.31 1.88-1.66l-19.1-26.67c-3.67-5.13-3.33-10.19.2-12.41 3.77-2.38 8.54.65 12.52 5.26l18.1 20.97c3.7 4.29 8.36 7.65 12.05 12.6 5.96 7.99 6.08 19.48 6.08 31.36v25.99c-24.1-2.86-43.02-12.51-53.85-26.48-7.38-9.52-8.76-23.53-11.3-42.68Z"/><path d="M226.69 156.42c4.34-7.23 3.66-13.77-.07-15.84-3.38-1.87-7.33.31-10.53 4.4l-22.82 25.16c-1.12 1.24-2.85-.31-1.88-1.66l19.1-26.67c3.67-5.13 3.33-10.19-.2-12.41-3.77-2.38-8.54.65-12.52 5.26l-18.1 20.97c-3.7 4.29-8.36 7.65-12.05 12.6-5.96 7.99-6.08 19.48-6.08 31.36v25.99c24.1-2.86 43.02-12.51 53.85-26.48 7.38-9.52 8.76-23.53 11.3-42.68Z"/></g></svg>')}`;
   const orderItems = () => [...cart].map(([id, quantity]) => [id, quantity, products.get(id).design || 0]);
   const orderLink = () => `${location.origin}${location.pathname}#order=${KNOWBOOKS_GIT_HASH}${base64Url(JSON.stringify(orderItems()))}`;
-  const stripeHref = () => {
-   if (!cart.size) return "";
-   const urls = [...cart].map(([id]) => products.get(id).stripeUrl);
-   if (urls.some(url => !url) || new Set(urls).size !== 1) return "";
-   const url = new URL(urls[0]);
-   url.searchParams.set("client_reference_id", `${KNOWBOOKS_GIT_HASH}${base64Url(JSON.stringify(orderItems()))}`.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 200));
-   return url.href;
-  };
   const orderReceipt = async () => {
    if (!cart.size) return;
    const { amount, discountCents, referralCode } = cartPricing();
@@ -1203,7 +1237,8 @@ script
    });
    lines.innerHTML = [...cart].map(([id, value]) => {
     const product = products.get(id);
-    return `<div class="cart-line"><div class="line-swatch" aria-hidden="true" inert>${bookCover(product)}</div><div class="line-copy"><h3>${escapeHtml(product.title)}</h3>${product.note ? `<p class="line-note">“${escapeHtml(product.note)}”</p>` : ""}<p>${priceHtml(product.listPriceUsd)} each</p>${product.description ? `<p>${escapeHtml(product.description)}</p>` : ""}${pickupNote(product) ? `<p><strong>${escapeHtml(pickupNote(product))}</strong></p>` : ""}${product.design ? `<div class="design-actions"><button type="button" data-edit-design="${escapeHtml(id)}">Edit</button></div>` : ""}</div><div class="quantity"><button type="button" data-less="${escapeHtml(id)}" aria-label="Remove one ${escapeHtml(product.title)}">−</button><span>${value}</span><button type="button" data-more="${escapeHtml(id)}" aria-label="Add one ${escapeHtml(product.title)}">+</button></div></div>`;
+    const franchiseBits = product.id === "franchise" && product.franchiseZip ? `<p>ZIP ${escapeHtml(product.franchiseZip)}. Population ${product.franchisePop.toLocaleString("en-US")}. Per capita income ${money.format(product.franchisePci)}. Annual fee ${priceHtml(product.listPriceUsd, undefined, { saleUsd: product.listPriceUsd })}, plus 4% of gross revenue.</p>` : "";
+    return `<div class="cart-line"><div class="line-swatch" aria-hidden="true" inert>${bookCover(product)}</div><div class="line-copy"><h3>${escapeHtml(product.title)}</h3>${product.note ? `<p class="line-note">“${escapeHtml(product.note)}”</p>` : ""}${product.id === "franchise" ? franchiseBits : `<p>${priceHtml(product.listPriceUsd)} each</p>`}${product.description ? `<p>${escapeHtml(product.description)}</p>` : ""}${product.design ? `<div class="design-actions"><button type="button" data-edit-design="${escapeHtml(id)}">Edit</button></div>` : ""}</div><div class="quantity"><button type="button" data-less="${escapeHtml(id)}" aria-label="Remove one ${escapeHtml(product.title)}">−</button><span>${value}</span>${product.id === "franchise" ? "" : `<button type="button" data-more="${escapeHtml(id)}" aria-label="Add one ${escapeHtml(product.title)}">+</button>`}</div></div>`;
    }).join("");
    fitBookTitles();
    empty.hidden = quantity > 0;
@@ -1211,19 +1246,15 @@ script
    total.innerHTML = priceHtml(listAmount, usd => checkoutMoney.format(usd), { saleUsd: amount });
    cartSavings.hidden = !(listAmount > amount);
    cartSavings.textContent = cartSavings.hidden ? "" : `You save ${shown(listAmount - amount, usd => checkoutMoney.format(usd))}${saleActive ? ` in the ${bonusOpportunitySaleName}` : ""}`;
-   document.querySelector("#cart-element-16").textContent = cartDeliveryNote();
    referralInput.setAttribute("aria-invalid", String(Boolean(enteredCode && !referralCode)));
    referralStatus.textContent = referralCode ? `${discountAmount}% code applied — you save ${shown(discountCents / 100, usd => checkoutMoney.format(usd))}.` : enteredCode ? "That referral code isn’t valid." : "";
    checkoutButtons.forEach(button => {
     const method = paymentMethods.find(item => item.id === button.dataset.methodId) || {};
     const discount = paymentDiscount(method.id);
     const pay = methodAmount(amount, method.id);
-    const stripe = method.id === "stripe" ? stripeHref() : "";
-    button.hidden = method.id === "stripe" && !stripe;
     button.classList.toggle("has-discount", Boolean(quantity && discount));
-    button.innerHTML = `Checkout with ${escapeHtml(method.label || method.id)} ↗` + (quantity ? ` <span>${escapeHtml(checkoutMoney.format(pay))}${discount ? ` · Save ${discount}%` : ""}${method.id === "stripe" && quantity > 1 ? " · set quantity on Stripe" : ""}</span>` : "");
+    button.innerHTML = `Checkout with ${escapeHtml(method.label || method.id)} ↗` + (quantity ? ` <span>${escapeHtml(checkoutMoney.format(pay))}${discount ? ` · Save ${discount}%` : ""}</span>` : "");
     if (method.id === "paypal") button.href = quantity ? paypalUrl(pricing) : "https://www.paypal.com/cgi-bin/webscr";
-    else if (method.id === "stripe") button.href = stripe || "#";
     else if (method.href) button.href = method.href;
     if (discount) button.querySelector("span")?.classList.add("save");
    });
@@ -1320,7 +1351,7 @@ script
    backgroundInert(true);
    document.body.classList.add("cart-open");
    const rect = cover.getBoundingClientRect();
-   const pagesHtml = `<div class="preview-pages"><button class="preview-close" aria-label="Close">×</button><p>${escapeHtml(product.description || "Handmade in Hawaii. Every Knowbook is unique. Open yours and experiment.")}</p>${chipSection("Learn:", know)}${chipSection("Includes:", toolsOf(product))}${pickupNote(product) ? `<p class="preview-note">In-person pickup only.</p>` : ""}${product.soldOut ? '<button class="preview-add sold-out" type="button">Sold out</button>' : `<input class="preview-instructions" maxlength="124" placeholder="optional special instructions...up to 5 words" aria-label="Special instructions" autocomplete="off"><button class="preview-add" data-add="${escapeHtml(product.id)}">Add to cart <span>${shown(salePrice(product.listPriceUsd) * referralFactor, usd => money.format(usd))}</span></button>`}</div>`;
+   const pagesHtml = `<div class="preview-pages"><button class="preview-close" aria-label="Close">×</button><p>${escapeHtml(product.description || "Handmade in Hawaii. Every Knowbook is unique. Open yours and experiment.")}</p>${chipSection("Learn:", know)}${chipSection("Includes:", toolsOf(product))}${product.id === "franchise" ? '<a class="preview-add" href="#franchise">Buy a Franchise</a>' : ""}</div>`;
    const soundButtonHtml = `<button type="button" class="preview-sound" aria-label="Turn sound on" aria-pressed="false"><svg class="preview-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="17" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="17" y2="15"/></svg><svg class="preview-loud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg></button>`;
    const coverHtml = product.video ? `<div class="preview-cover preview-flip"><div class="preview-face preview-front">${cover.outerHTML}</div><div class="preview-face preview-back"><video src="${escapeHtml(product.video)}" autoplay muted loop playsinline></video>${soundButtonHtml}</div></div>` : `${cover.outerHTML}`;
    preview.innerHTML = `<div class="preview-book${product.video ? " preview-book-video" : ""}">${pagesHtml}${coverHtml}</div>`;
@@ -1400,9 +1431,11 @@ script
   // Special instructions (up to 5 words) make a separate cart line: id~note, sharing the base product.
   const withNote = (id, note) => { if (!note || !products.has(id)) return id; const lineId = `${id}~${note}`; if (!products.has(lineId)) products.set(lineId, { ...products.get(id), note }); return lineId; };
   const change = (id, delta) => {
+   if ((id || "").split("~")[0] !== "franchise") return;
+   if (delta > 0 && !products.get("franchise")?.franchiseZip) return;
    const focused = document.activeElement;
    const control = focused?.hasAttribute("data-more") ? "data-more" : focused?.hasAttribute("data-less") ? "data-less" : null;
-   const next = Math.min(products.get(id).design ? 1 : Infinity, (cart.get(id) || 0) + delta);
+   const next = Math.min(1, (cart.get(id) || 0) + delta);
    next > 0 ? cart.set(id, next) : cart.delete(id);
    refresh();
    if (control) {
@@ -1735,16 +1768,10 @@ script
    dialog.addEventListener('close', () => {photoVersion++; remember(); editing=false; (opener?.isConnected ? opener : drawer.querySelector('.cart-close')).focus();});
    $('#design-form').onsubmit = event => {
     event.preventDefault(); remember();
-    if(!design.title) {status.textContent='Give your Knowbook a title.';title.focus();return;}
-    const previousProduct=products.get(design.id), previousQuantity=cart.get(design.id);
-    products.set(design.id,product(structuredClone(design))); cart.set(design.id,1);
-    if(!refresh()) {
-     if(previousProduct) products.set(design.id,previousProduct); else products.delete(design.id);
-     if(previousQuantity) cart.set(design.id,previousQuantity); else cart.delete(design.id);
-     refresh(); status.textContent='Could not save your cart on this device. Your design is still here; save it using the code panel or free up browser storage and try again.'; return;
-    }
-    if(!editing) { design=fresh(); draft=design; showDesign(); syncCode(); }
-    dialog.close(); openCart();
+    status.textContent='We sell one item: a Knowbooks franchise. Use Buy a Franchise on the page.';
+    dialog.close();
+    document.querySelector("#franchise")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+    document.querySelector("#franchise-zip")?.focus();
    };
    const loadDesignLink = () => {
     const payload = fromUrl('knowbook'); if(!payload) return;
@@ -1781,14 +1808,95 @@ script
   }
   fitBookTitles();
   initDesigner();
-  document.querySelector("#partner-buy").addEventListener("click", () => {
-   document.querySelector("#partner-dialog").close();
+  const normalizeZip = raw => {
+   const digits = String(raw || "").replace(/\D/g, "").slice(0, 5);
+   return digits.length === 5 ? digits : "";
+  };
+  const isOahuZip = zip => oahuZips.has(zip) || /^968\d{2}$/.test(zip);
+  const franchiseFee = (pop, pci) => Math.round(pop * pci * FRANCHISE_INCOME_RATE);
+  const applyFranchiseZip = zip => {
+   const product = products.get("franchise");
+   const row = zips[zip];
+   product.franchiseZip = zip;
+   product.franchisePop = row[0];
+   product.franchisePci = row[1];
+   const fee = franchiseFee(row[0], row[1]);
+   product.listPriceUsd = fee;
+   product.priceUsd = fee;
+   try { localStorage.setItem("knowbooks-franchise-zip", zip); } catch {}
+   return fee;
+  };
+  const clearFranchiseZip = () => {
+   const product = products.get("franchise");
+   delete product.franchiseZip;
+   delete product.franchisePop;
+   delete product.franchisePci;
+   product.listPriceUsd = 0;
+   product.priceUsd = 0;
+   cart.delete("franchise");
+   try { localStorage.removeItem("knowbooks-franchise-zip"); } catch {}
+  };
+  const formatCount = n => n.toLocaleString("en-US");
+  const rateLabel = `${Number((FRANCHISE_INCOME_RATE * 100).toFixed(4))}%`;
+  const describeFranchise = (zip, pop, pci, fee) => `ZIP ${zip}. Population ${formatCount(pop)}. Per capita income ${money.format(pci)}. Annual fee (${rateLabel} of total personal income): ${money.format(fee)}, plus 4% of gross revenue.`;
+  const franchiseZipInput = document.querySelector("#franchise-zip");
+  const franchiseBuy = document.querySelector("#franchise-buy");
+  const franchiseStatus = document.querySelector("#franchise-status");
+  const showFranchiseLookup = () => {
+   const zip = normalizeZip(franchiseZipInput.value);
+   franchiseStatus.classList.remove("is-blocked");
+   franchiseBuy.disabled = true;
+   if (!zip) { franchiseStatus.textContent = ""; clearFranchiseZip(); refresh(); return; }
+   if (isOahuZip(zip)) {
+    franchiseStatus.textContent = "Oahu is taken. We run Oahu.";
+    franchiseStatus.classList.add("is-blocked");
+    clearFranchiseZip();
+    refresh();
+    return;
+   }
+   const row = zips[zip];
+   if (!row) {
+    franchiseStatus.textContent = "We don’t have Census data for that ZIP code.";
+    clearFranchiseZip();
+    refresh();
+    return;
+   }
+   const fee = applyFranchiseZip(zip);
+   franchiseStatus.textContent = describeFranchise(zip, row[0], row[1], fee);
+   franchiseBuy.disabled = false;
+   refresh();
+  };
+  const goToFranchise = event => {
+   event?.preventDefault();
+   document.querySelector("#partner-dialog")?.close();
+   closeCart();
+   closeBook();
+   document.querySelector("#franchise")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+   franchiseZipInput?.focus();
+  };
+  try {
+   const savedZip = normalizeZip(localStorage.getItem("knowbooks-franchise-zip") || "");
+   if (savedZip && !isOahuZip(savedZip) && zips[savedZip]) {
+    franchiseZipInput.value = savedZip;
+    showFranchiseLookup();
+   }
+  } catch {}
+  franchiseZipInput.addEventListener("input", showFranchiseLookup);
+  document.querySelector("#franchise-form").addEventListener("submit", event => {
+   event.preventDefault();
+   showFranchiseLookup();
+   if (franchiseBuy.disabled) return;
    change("franchise", 1);
    openCart();
   });
+  document.querySelector("#partner-buy").addEventListener("click", goToFranchise);
   try {
    const saved = JSON.parse(localStorage.getItem("knowbooks-cart") || "[]");
-   saved.forEach(([id, quantity, , note]) => { if (note) withNote(id.split("~")[0], note); if (products.has(id) && Number.isInteger(quantity) && quantity > 0) cart.set(id, products.get(id).design ? 1 : quantity); });
+   saved.forEach(([id, quantity, , note]) => {
+    if ((id || "").split("~")[0] !== "franchise") return;
+    if (note) withNote(id.split("~")[0], note);
+    if (products.has(id) && Number.isInteger(quantity) && quantity > 0 && products.get("franchise")?.franchiseZip) cart.set(id, 1);
+   });
   } catch {}
   grid.addEventListener("click", event => {
    const link = event.target.closest(".edition-toggle");
@@ -1815,7 +1923,7 @@ script
   // A committed code that changes the sitewide discount reloads so every displayed price matches.
   referralInput.addEventListener("change", () => { const typed = referralPercent(referralInput.value.trim().toLowerCase()); if (1 - typed / 100 !== referralFactor) location.reload(); });
   toggle.addEventListener("click", openCart);
-  document.querySelector(".hero-buy").addEventListener("click", () => { change("knowbook1", 1); openCart(); });
+  document.querySelector(".hero-buy").addEventListener("click", goToFranchise);
   drawer.querySelector(".cart-close").addEventListener("click", closeCart);
   empty.querySelector("a").addEventListener("click", closeCart);
   scrim.addEventListener("click", closeCart);
@@ -1853,4 +1961,4 @@ script
 catalog.scroll
 buildCoverRuntime
 buildConcepts catalog.js
-buildZip knowbooks.zip index.html about.html signature.js catalog.js covers.js catalog.csv tags.js gitHash.js paymentMethods.js knowbooksLogo.svg og.png hero-background.png hero.mp4 hero.jpg kbc.jpg readme.scroll about.scroll catalog.scroll catalogCsv.scroll covers.scroll tags.scroll partners.scroll upstreamToScroll.scroll s/checko s/qrcode
+buildZip knowbooks.zip index.html about.html signature.js catalog.js covers.js catalog.csv tags.js gitHash.js paymentMethods.js zips.js zips.tsv knowbooksLogo.svg og.png hero-background.png hero.mp4 hero.jpg kbc.jpg readme.scroll about.scroll catalog.scroll catalogCsv.scroll covers.scroll tags.scroll partners.scroll upstreamToScroll.scroll s/checko s/qrcode

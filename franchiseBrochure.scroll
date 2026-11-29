@@ -1,0 +1,119 @@
+title Knowbooks Franchise Brochure
+description A brochure for people who want to buy a Knowbooks franchise. Knowbooks are made and bought locally, not sold online, and not shipped.
+baseUrl https://knowbooks.com/
+openGraphImage og.png
+favicon knowbooksLogo.svg
+buildHtml
+metaTags
+
+header
+ addClass about-header
+ a Knowbooks
+  href index.html
+  addClass brand
+ nav
+  addClass header-nav
+  a About
+   href about.html
+   addClass header-link
+  a Back to shop
+   href index.html
+   addClass header-link
+
+p Franchise brochure
+ addClass eyebrow
+
+# Knowbooks franchises
+
+A Knowbook is an experiment kit in a book. Knowbooks are books without pages that you do with your hands, not read on your butt. Knowbooks are not sold online and are not shipped. They are made and bought locally, by people in local communities. And now you can make a living by making high quality Knowbooks for people in your community.
+ link https://28.breck.lol/ 28
+ addClass intro
+
+## Knowbooks Build a Book Shops
+
+A Knowbooks Build a Book shop is a woodshop plus item pickers in a local community. Every Knowbook is built on demand, in that shop, and handed to the friend in person. Nothing is shipped.
+
+- Removable item trays are laser-cut on site.
+- Sizes can vary but a typical Knowbook is about 10 × 5 × 2 inches: two 1-inch-deep wood trays (¼-inch walls), hinged by a leather spine.
+- Woods are sourced locally to your community. In Hawai'i we use albizia, koa and more.
+
+## Experience
+
+Neighbors walk in, design or choose a book, watch it built, and leave with a book made in front of them. Local friends and the community are who you serve.
+
+- Browse the shelf in the shop, or design a custom book — skills, tools, wood, and spine.
+- Watch the tray cut and the items picked and packed.
+- Take it home the same day, or come back when it is ready. No shipping, and no online sale of the book.
+- Knowbooks come with lifetime support; shops honor that.
+
+## What franchisees get
+
+We help franchisees build and sell Knowbooks in their community. We designed our franchise program so we are all aligned - us, you and your customers. Here's just some of what you get:
+
+- A subdomain on knowbooks.com that we jointly run that helps drive attention and customers to your store.
+- Help getting great deals on capital equipment, supplies, and the rest of what a shop needs.
+- Access to code, videos, printable experiment cards, files, training, conferences, and a lot more.
+
+## Annual Fee + Gross Revenue Share
+
+A fixed annual franchise fee based on population × per capita income × 0.00001 (0.001% of that area’s total personal income)
+
+Examples at the current rate:
+
+- ZIP 10001: population 29,079, per capita income $109,623, annual fee $31,877.
+- ZIP 96720 (Hilo): population 50,971, per capita income $39,335, annual fee $20,049.
+- ZIP 04275: population 606, per capita income $40,224, annual fee $244.
+
+In addition to the annual fee, Knowbooks Inc. receives 4% of your shop's gross revenue.
+
+Our 4% fee keeps us aligned: if you make money, we make money. So we have a strong incentive to help you sell incredible Knowbooks to your neighbors.
+
+## Our Values
+
+Knowbooks is a different kind of company. We are strong believers in 1st Amendment and so in addition to supporting <a href="https://28.breck.lol/">28</a> we use no trademarks, copyrights, or patents as those are for lazy cheaters. Knowbookers win because we love craftsmanship, community and comedy. If you do not align with this, a Knowbooks Franchise is not for you, but we encourage you to shop at your local Knowbooks store.
+
+## How to buy
+
+Enter a ZIP code on knowbooks.com to see the fee, then buy a franchise. Payment options on the site: $X (10% off), PayPal, Cash App, Venmo, NEAR, Bitcoin, Ethereum, USDC on Base, and cash or check accepted in Hawaii.
+ link index.html#franchise knowbooks.com
+
+Questions? founders@knowbooks.com or 1-808-724-1776.
+ link tel:+18087241776 1-808-724-1776
+
+footer
+ addClass about-footer
+ a Knowbooks
+  href index.html
+ p Built in Hawaii.
+
+css
+ :root {
+  --paper: #f4efe5;
+  --ink: #20211e;
+  --muted: #706b61;
+  --line: rgba(32, 33, 30, .18);
+  --gold: #d9bc78;
+  color-scheme: light;
+  font-family: Georgia, "Times New Roman", serif;
+ }
+ * { box-sizing: border-box; }
+ body { margin: 0 auto; color: var(--ink); background: var(--paper); max-width: 760px; padding: 0 24px; }
+ a { color: inherit; }
+ header, footer { display: block; }
+ .about-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+ .header-nav { display: flex; gap: 18px; }
+ .brand { text-decoration: none; text-transform: uppercase; font: 700 11px/1 Arial, sans-serif; letter-spacing: .2em; }
+ .header-link { text-decoration: none; color: var(--muted); text-transform: uppercase; font: 700 10px/1 Arial, sans-serif; letter-spacing: .13em; }
+ .header-link:hover, .header-link:focus-visible { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+ .eyebrow { margin: 72px 0 22px; color: var(--muted); text-transform: uppercase; font: 700 10px/1 Arial, sans-serif; letter-spacing: .2em; }
+ h1 { max-width: 18ch; margin: 0 0 32px; font-size: clamp(36px, 6vw, 64px); font-weight: 400; line-height: .95; letter-spacing: -.05em; text-wrap: balance; }
+ .intro { max-width: 640px; margin: 0 0 32px; color: var(--muted); font-size: clamp(16px, 1.8vw, 20px); line-height: 1.45; }
+ .intro a { color: var(--ink); text-underline-offset: 4px; }
+ h2 { margin: 40px 0 12px; font-size: clamp(22px, 3vw, 32px); font-weight: 400; letter-spacing: -.03em; padding-top: 22px; border-top: 1px solid var(--line); }
+ p, li { font-size: 16px; line-height: 1.45; }
+ p { margin: 0 0 12px; }
+ ul { margin: 0 0 16px; padding-left: 1.15em; }
+ .about-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 26px; padding-bottom: 40px; border-top: 1px solid var(--line); color: var(--muted); font: 12px/1.5 Arial, sans-serif; }
+ .about-footer p { margin: 0; }
+ .about-footer a { color: var(--ink); text-decoration: none; text-transform: uppercase; font-weight: 700; letter-spacing: .16em; }
+ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
