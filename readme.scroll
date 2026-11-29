@@ -547,7 +547,7 @@ css
   <aside class="bos-banner" role="status" aria-live="polite" hidden><span class="bos-spark" aria-hidden="true">✦</span><span class="bos-label">1776 Launchation Celebration Sale</span><span class="bos-rule" aria-hidden="true"></span><strong class="bos-percent">17.76% off</strong><span class="bos-ends">everything · ends in <span class="bos-clock">33:04:00</span></span><span class="bos-spark" aria-hidden="true">✦</span></aside>
   <section class="franchise-section" id="franchise" aria-labelledby="franchise-title">
    <h2 id="franchise-title">Buy a Franchise</h2>
-   <p>You serve the people in your community, we serve you, and together we humans win. Besides selling Knowbooks to our customers in Hawai'i, Knowbooks Inc sells one other thing: Knowbooks franchises for each U.S. ZIP code. The annual fee is a share of that area’s total personal income: population × per capita income × the rate below. You buy a franchise, and we provide guidance on setting up and running your Build a Book shop and help customers in your area find you online. Together we build a better, more human world for our kids. <a href="franchiseBrochure.html">Read the franchise brochure</a>.</p>
+   <p>You serve the people in your community, we serve you, and together we build a better, more human world for our kids. <a href="franchiseBrochure.html">Read the franchise brochure</a>.</p>
    <form class="franchise-form" id="franchise-form">
     <label for="franchise-zip">U.S. ZIP code</label>
     <div class="franchise-row">
