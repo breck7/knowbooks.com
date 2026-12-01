@@ -111,6 +111,11 @@ script
  const dec = s => decodeURIComponent(s.replace(/\+/g, "%20"))
  const toPatch = d => Object.keys(d).filter(k => d[k]).map(k => [k, ...d[k].split("\n")].map(enc).join("=")).join("&")
  const fromPatch = s => Object.fromEntries(s.replace(/^[?#]/, "").split("&").filter(r => r).map(r => r.split("=").map(dec)).map(([k, ...v]) => [k, v.join("\n")]))
+ // Query strings over 1500 chars go in the hash so GitHub Pages/CDNs don't 414.
+ const shareUrl = (d = data) => {
+  const qs = toPatch(d), base = location.origin + location.pathname
+  return qs ? base + (qs.length > 1500 ? "#" : "?") + qs : base
+ }
  // Scroll: one particle per answer. Multiline answers are indented one space.
  // Utils.linkify from scrollsdk — the same helper Scroll uses to auto-link URLs in paragraphs.
  const linkify = (text, target = "_blank") => {
@@ -134,7 +139,7 @@ script
   if (source !== "form") questions.forEach(q => $("q-" + q.id).value = data[q.id] || "")
   if (source !== "scroll") $("particles").value = toScroll(data)
   $("htmlView").innerHTML = toHtml(data)
-  history.replaceState(null, "", "?" + toPatch(data))
+  history.replaceState(null, "", shareUrl())
   $("accelerators").innerHTML = "<tr><th>Accelerator</th><th>Based in</th><th>Invests</th><th>Startups funded</th><th>X</th><th>Answered</th></tr>" + accelerators.map(a => {
    const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id))
    return `<tr><td><a href="${a.applyUrl}" target="_blank" rel="noopener">${a.firm} ↗</a></td><td>${a.basedIn}</td><td>${a.invests}</td><td>${a.funded}</td><td><a href="https://x.com/${a.x}" target="_blank" rel="noopener">@${a.x}</a></td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
@@ -154,13 +159,14 @@ script
  $("formMode").onclick = () => mode("form")
  $("scrollMode").onclick = () => mode("scroll")
  $("htmlMode").onclick = () => mode("html")
- $("copyLink").onclick = () => navigator.clipboard.writeText(location.href).then(() => $("copyLink").textContent = "Copied!")
- data = fromPatch(location.search || location.hash)
+ $("copyLink").onclick = () => navigator.clipboard.writeText(shareUrl()).then(() => $("copyLink").textContent = "Copied!")
+ data = fromPatch(location.hash || location.search)
  render()
+ window.addEventListener("hashchange", () => { data = fromPatch(location.hash || location.search); render() })
  $("submit").onclick = () => {
   $("bcc").value = accelerators.map(a => a.applyEmail).join(", ")
   $("subject").value = "Application for " + (data.company || "")
-  $("body").value = "Made with uncommonApp: https://knowbooks.com/s/uncommonApp/\n\n" + questions.filter(q => data[q.id]).map(q => "## " + q.ask + "\n\n" + data[q.id]).join("\n\n")
+  $("body").value = "Made with uncommonApp: " + shareUrl() + "\n\n" + questions.filter(q => data[q.id]).map(q => "## " + q.ask + "\n\n" + data[q.id]).join("\n\n")
   $("mailto").href = "mailto:?bcc=" + encodeURIComponent($("bcc").value) + "&subject=" + encodeURIComponent($("subject").value) + "&body=" + encodeURIComponent($("body").value)
   $("mail").showModal()
  }
