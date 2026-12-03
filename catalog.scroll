@@ -1477,3 +1477,17 @@ cover
  line 222 60 222 70 6
  line 206 44 196 44 6
  line 238 44 248 44 6
+
+id sewing
+color russet
+tags materialsTag measurementTag buildingTag creativeTag instantTag machinesTag
+title Sewing
+shelf archive
+priceExponent 8
+skills measure cut pin stitch hem
+tools needle thread scissors pins machine
+coverDescription a sewing needle with a loop of thread
+cover
+ ellipse 152 68 10 18
+ line 157 85 194 224
+ path M 142 52 C 82 40 62 90 66 140 C 70 200 124 220 154 190
