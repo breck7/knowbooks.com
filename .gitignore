@@ -6,6 +6,7 @@
 !s/checko/checko.js
 !s/qrcode/qrcode.js
 !s/bychn/bychn.js
+!s/ripper/lame.js
 *.zip
 *.csv
 output/

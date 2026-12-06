@@ -1,0 +1,162 @@
+title Ripper — Movie in. MP3 out.
+description Drop a movie. Get the audio as an MP3. Runs privately in your browser.
+baseUrl https://knowbooks.com/s/ripper/
+openGraphImage og.png
+favicon favicon.svg
+permalink index.html
+htmlLang en
+buildHtml
+metaTags
+
+header
+ a Ripper
+  href ./
+  addClass wordmark
+ a Source ↗
+  href https://github.com/breck7/knowbooks.com/tree/main/s/ripper
+  addClass privacy
+main
+ div MOVIE → MP3
+  addClass eyebrow
+ h1 Rip the soundtrack.
+ Drop a movie file. Download the audio as an MP3.
+  addClass subtitle
+ button
+  id drop
+  type button
+  aria-label Choose or drop a movie file
+  span ↧
+   addClass drop-icon
+  strong Drop a movie here
+  span or click to choose
+ input
+  type file
+  id picker
+  addClass file-input
+ div
+  id status
+  role status
+ div Your file never leaves this browser.
+  addClass footnote
+footer
+ a Free software from Knowbooks.com
+  href ../index.html
+
+lame.js
+script
+ (() => {
+  const $ = id => document.getElementById(id);
+  const picker = $('picker'), drop = $('drop'), status = $('status');
+  picker.accept = 'video/*,audio/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.ogg,.mp3,.m4a,.wav';
+  const say = (message, error = false) => {status.textContent = message; status.classList.toggle('error', error);};
+  const rates = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+  const floatTo16 = input => {
+   const out = new Int16Array(input.length);
+   for (let i = 0; i < input.length; i++) {
+    const s = Math.max(-1, Math.min(1, input[i]));
+    out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+   }
+   return out;
+  };
+  const resample = (input, from, to) => {
+   if (from === to) return input;
+   const n = Math.max(1, Math.round(input.length * to / from)), out = new Float32Array(n);
+   const scale = (input.length - 1) / Math.max(1, n - 1);
+   for (let i = 0; i < n; i++) {
+    const x = i * scale, i0 = Math.floor(x), f = x - i0, a = input[i0], b = input[Math.min(i0 + 1, input.length - 1)];
+    out[i] = a + (b - a) * f;
+   }
+   return out;
+  };
+  const pickRate = rate => rates.includes(rate) ? rate : rates.reduce((best, r) => Math.abs(r - rate) < Math.abs(best - rate) ? r : best);
+  let active = false, objectURL;
+  const release = () => {if (objectURL) URL.revokeObjectURL(objectURL); objectURL = null;};
+  async function rip(file) {
+   if (active || !file) return;
+   if (file.size > 1024 * 1024 * 1024) {say('This file is too large to rip in the browser. Try a shorter clip.', true); return;}
+   active = true; drop.disabled = true; release();
+   say(file.size > 80 * 1024 * 1024 ? 'Large files may run out of memory. Reading…' : 'Reading…');
+   try {
+    const data = await file.arrayBuffer();
+    say('Decoding audio…');
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let buf;
+    try {buf = await ctx.decodeAudioData(data.slice(0));}
+    catch {throw new Error('This browser could not decode the audio in that file. Try an MP4, MOV, WEBM, or M4A.');}
+    await ctx.close();
+    const target = pickRate(buf.sampleRate);
+    let channels = [];
+    for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) channels.push(resample(buf.getChannelData(c), buf.sampleRate, target));
+    if (buf.numberOfChannels > 2) {
+     const center = resample(buf.getChannelData(2), buf.sampleRate, target);
+     for (let i = 0; i < channels[0].length; i++) {
+      const mid = center[i] * 0.707;
+      channels[0][i] += mid;
+      if (channels[1]) channels[1][i] += mid;
+     }
+    }
+    buf = null;
+    const ch = channels.length;
+    const left = floatTo16(channels[0]), right = ch > 1 ? floatTo16(channels[1]) : null;
+    channels = null;
+    if (typeof lamejs === 'undefined' || !lamejs.Mp3Encoder) throw new Error('The MP3 encoder failed to load.');
+    const enc = new lamejs.Mp3Encoder(ch, target, 128);
+    const parts = [], block = 1152 * 20, n = left.length;
+    for (let i = 0; i < n; i += block) {
+     const end = Math.min(i + block, n);
+     const chunk = right ? enc.encodeBuffer(left.subarray(i, end), right.subarray(i, end)) : enc.encodeBuffer(left.subarray(i, end));
+     if (chunk.length) parts.push(chunk);
+     if ((i / block) % 4 === 0) {
+      say('Encoding MP3… ' + Math.min(99, Math.round(i / n * 100)) + '%');
+      await new Promise(r => setTimeout(r, 0));
+     }
+    }
+    const last = enc.flush();
+    if (last.length) parts.push(last);
+    const blob = new Blob(parts, {type: 'audio/mpeg'});
+    objectURL = URL.createObjectURL(blob);
+    const name = file.name.replace(/\.[^.]+$/, '') + '.mp3';
+    const a = document.createElement('a');
+    a.href = objectURL; a.download = name; a.click();
+    say('Downloaded ' + name + ' · ' + (blob.size / 1000).toFixed(0) + ' KB');
+   } catch (error) {
+    say(error.message || 'Could not rip the audio from this file.', true);
+   } finally {
+    active = false; drop.disabled = false; picker.value = '';
+   }
+  }
+  drop.onclick = () => picker.click();
+  picker.onchange = () => rip(picker.files[0]);
+  for (const name of ['dragenter', 'dragover']) document.addEventListener(name, event => {event.preventDefault(); if (!active) drop.classList.add('dragging');});
+  document.addEventListener('dragleave', event => {if (!event.relatedTarget) drop.classList.remove('dragging');});
+  document.addEventListener('drop', event => {event.preventDefault(); drop.classList.remove('dragging'); if (event.dataTransfer.files.length !== 1) {if (!active) say('Drop one file at a time.', true); return;} rip(event.dataTransfer.files[0]);});
+  window.addEventListener('pagehide', release);
+ })();
+
+css
+ :root { font-family: Arial, Helvetica, sans-serif; color: #292c28; background: #f8f6ee; color-scheme: light; }
+ * { box-sizing: border-box; }
+ body { margin: 0; padding: 24px 32px; min-height: 100svh; display: flex; flex-direction: column; }
+ a { color: inherit; }
+ header, footer, main { width: 100%; max-width: 640px; margin: auto; }
+ header { display: flex; justify-content: space-between; align-items: center; margin: 0 auto 28px; }
+ .wordmark { font-family: Georgia, serif; font-weight: 900; font-size: 31px; text-decoration: none; letter-spacing: -1.5px; }
+ .privacy { font-size: 12px; color: #66695d; text-decoration: none; }
+ .privacy:before { content: '●'; color: #688267; margin-right: 8px; }
+ .eyebrow { font-size: 10px; letter-spacing: 2px; font-weight: bold; color: #3c5a45; }
+ h1 { font-family: Georgia, serif; letter-spacing: -1.5px; font-weight: normal; font-size: clamp(32px, 6vw, 48px); margin: 12px 0; }
+ .subtitle { font-size: 15px; color: #76796f; margin-bottom: 24px; }
+ #drop { width: 100%; min-height: 200px; background: #fffef9; border: 1.5px dashed #b8b9a7; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: #292c28; }
+ #drop:hover, #drop.dragging { background: #eef3ea; border-color: #3c5a45; }
+ #drop strong { font-size: 17px; }
+ #drop span:last-child { font-size: 12px; color: #75796c; }
+ .drop-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #ececde; font-size: 30px; margin-bottom: 4px; }
+ #status { font-size: 13px; line-height: 1.5; color: #76624a; margin-top: 14px; min-height: 1.5em; }
+ #status.error { color: #b0392b; }
+ .footnote { font-size: 11px; color: #777b6f; margin-top: 16px; }
+ footer { font-size: 11px; color: #808377; margin: 28px auto 0; }
+ footer a { text-decoration: none; }
+ button { font: inherit; background: none; }
+ .file-input { display: none !important; }
+ button:focus-visible, a:focus-visible { outline: 3px solid #3c5a45; outline-offset: 4px; }
+ @media (max-width: 700px) { body { padding: 16px; } .wordmark { font-size: 26px; } #drop { min-height: 160px; } }

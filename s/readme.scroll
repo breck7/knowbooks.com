@@ -1,5 +1,5 @@
 title Free software by Knowbooks.com
-description Small tools for a brighter day. Export a Hacker News profile to Scroll, track a storm, make a checksum you can say, turn a PDF into one long image, or coil your GitHub years or X posts into a 3D helix. Free to use and make your own.
+description Small tools for a brighter day. Export a Hacker News profile to Scroll, track a storm, make a checksum you can say, turn a PDF into one long image, rip the audio from a movie, or coil your GitHub years or X posts into a 3D helix. Free to use and make your own.
 baseUrl https://knowbooks.com/s/
 permalink index.html
 openGraphImage og.png
@@ -147,6 +147,20 @@ main
     h2 Kbooks
     A bookkeeping system that never goes offline.
     span Open Kbooks ↗
+     addClass tool-action
+  a
+   href ripper/index.html
+   addClass tool
+   img
+    src ripper/og.png
+    alt Ripper: drop a movie, download the audio as an MP3.
+    width 1200
+    height 630
+   div
+    addClass tool-copy
+    h2 Ripper
+    Drop a movie. Get the audio as an MP3. Runs in your browser.
+    span Rip a soundtrack ↗
      addClass tool-action
 footer
  id software-footer
