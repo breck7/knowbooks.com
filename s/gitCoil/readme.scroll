@@ -81,7 +81,7 @@ css
  .key { display: inline-flex; align-items: center; gap: 4px; }
  .swatch { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
  .swatch.all { background: #46cd64; }
- .swatch.some { background: #8a968f; }
+ .swatch.some { background: #d64545; }
  a.example { display: inline-block; margin: 8px 4px 0; font-size: 11px; color: #7fb894; text-decoration: none; }
  a.example:hover { text-decoration: underline; text-underline-offset: 3px; }
  .tip { margin: 14px 4px 0; font-size: 11px; line-height: 1.7; color: #5b8069; }
@@ -254,12 +254,12 @@ script
    if (/^[\[{]/.test(body) && !/\.(csv|tsv|txt)$/i.test(filename || '')) { try { return JSON.parse(body); } catch (error) { return parseDelimited(body); } }
    return parseDelimited(body);
   };
-  // GitHub-ish green. On an AND coil, green is all, grey is some.
+  // GitHub-ish green. On an AND coil, green is all, red is some.
   const GREEN = [[30, 120, 60], [70, 205, 100], [175, 255, 195]];
   const RAMPS = {
    a: GREEN,
    all: GREEN,
-   some: [[70, 78, 74], [130, 140, 136], [190, 200, 196]]
+   some: [[110, 30, 30], [190, 55, 55], [240, 100, 100]]
   };
   const ramp = (t, kind = 'a') => {
    const stops = RAMPS[kind] || RAMPS.a;
@@ -430,24 +430,44 @@ script
    });
   };
   const overlapStats = days => {
-   let all = 0, some = 0;
+   const sample = days.find(day => day.values);
+   const only = Array((sample && sample.values.length) || 0).fill(0);
+   let all = 0, some = 0, any = 0;
    for (const day of days) {
-    if (day.kind === 'all') all++;
-    else if (day.kind === 'some') some++;
+    if (!day.values) continue;
+    const active = day.values.filter(value => value > 0).length;
+    if (active === 0) continue;
+    any++;
+    if (active === day.values.length) all++;
+    else if (active === 1) only[day.values.findIndex(value => value > 0)]++;
+    else some++;
    }
-   return { all, some };
+   return { all, some, only, any };
   };
   const summary = (title, days) => title + ' · ' + totalOf(days).toLocaleString() + ' contributions · ' + spanOf(days) + ' years';
   const ghLink = name => /^[A-Za-z0-9-]+$/.test(name) ? '<a href="https://github.com/' + encodeURIComponent(name) + '" target="_blank" rel="noopener">' + name + '</a>' : name;
   const linkedTitle = (names, mode) => names.map(ghLink).join(mode === 'or' ? ' | ' : ' + ');
+  const escapeText = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const legendHtml = '<span class="legend"><span class="key"><i class="swatch all"></i> all</span><span class="key"><i class="swatch some"></i> some</span></span>';
+  const formatStats = (stats, names, mode) => {
+   const parts = [];
+   if (mode === 'or') parts.push(stats.any.toLocaleString() + ' days any');
+   parts.push(stats.all.toLocaleString() + ' days all');
+   if (names.length > 2) parts.push(stats.some.toLocaleString() + ' days some');
+   names.forEach((name, i) => parts.push((stats.only[i] || 0).toLocaleString() + ' only ' + escapeText(name)));
+   return parts.join(' · ');
+  };
   const describe = entry => {
    const title = linkedTitle(entry.names || [entry.tag], entry.mode);
    const years = spanOf(entry.days) + ' years';
-   const line = title + ' · ' + totalOf(entry.days).toLocaleString() + ' contributions · ' + years;
-   const short = totalOf(entry.days).toLocaleString() + ' · ' + years;
-   if (entry.mode === 'and') return { title, line: line + legendHtml, short: short + legendHtml };
-   return { title, line, short };
+   const contrib = totalOf(entry.days).toLocaleString() + ' contributions · ' + years;
+   if (entry.mode === 'and' || entry.mode === 'or') {
+    const stats = entry.stats || overlapStats(entry.days);
+    const overlap = formatStats(stats, entry.names, entry.mode);
+    const extra = entry.mode === 'and' ? legendHtml : '';
+    return { title, line: title + ' · ' + overlap + ' · ' + contrib + extra, short: overlap + extra };
+   }
+   return { title, line: title + ' · ' + contrib, short: totalOf(entry.days).toLocaleString() + ' · ' + years };
   };
   const showAll = entries => {
    if (!ready) { pending = entries; return; }
@@ -489,10 +509,13 @@ script
        if (ok.length === 1) errors.push('Need at least two of ' + group.names.join(', ') + ' for an overlap coil.');
        continue;
       }
-      entries.push({ days: compareDays(...ok.map(name => fetched[name])), names: ok, tag: ok.join(' + '), mode: 'and' });
+      const lists = ok.map(name => fetched[name]);
+      const compared = compareDays(...lists);
+      entries.push({ days: compared, names: ok, tag: ok.join(' + '), mode: 'and', stats: overlapStats(compared) });
      } else if (group.type === 'or') {
       if (!ok.length) continue;
-      entries.push({ days: mergeDays(ok.map(name => fetched[name])), names: ok, tag: ok.join(' | '), mode: 'or' });
+      const lists = ok.map(name => fetched[name]);
+      entries.push({ days: mergeDays(lists), names: ok, tag: ok.join(' | '), mode: 'or', stats: overlapStats(compareDays(...lists)) });
      } else {
       if (!ok.length) continue;
       entries.push({ days: mergeDays(ok.map(name => fetched[name])), names: ok, tag: ok.join(' + '), mode: 'merge' });
@@ -524,7 +547,7 @@ script
   addEventListener('dragleave', event => { if (!event.relatedTarget) document.body.classList.remove('drop'); });
   addEventListener('drop', event => { event.preventDefault(); document.body.classList.remove('drop'); if (event.dataTransfer.files[0]) readFile(event.dataTransfer.files[0]); });
   loadThree();
-  window.gitCoil = { parseUsers, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, usernameOf, fillRange, ramp, RAMPS };
+  window.gitCoil = { parseUsers, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS };
   load(shared || DEFAULT);
   addEventListener('popstate', () => { load(readQuery() || DEFAULT); });
  })();
