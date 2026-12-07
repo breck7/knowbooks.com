@@ -146,7 +146,7 @@ script
    return (match ? match[1] : (value || '').trim()).replace(/[^A-Za-z0-9-]/g, '');
   };
   // + is AND, | is OR, commas merge counts, spaces lay out a grid. Cap 8.
-  const MAX_USERS = 8;
+  const MAX_USERS = 32;
   const parseUsers = value => {
    const chunks = String(value || '').trim().replace(/\s*\+\s*/g, '+').replace(/\s*\|\s*/g, '|').replace(/\s*,\s*/g, ',').split(/\s+/);
    const groups = [];
