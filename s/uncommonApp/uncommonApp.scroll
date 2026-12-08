@@ -301,17 +301,26 @@ applyEmail guillermo@vercel.com
 basedIn San Francisco, CA, USA
 invests Zero equity. $9M+ credits from partners. 6 weeks in SF, Jan 19–Mar 2 2027. Deadline Nov 29.
 
+id thiel
+firm Thiel Fellowship
+funded ~317
+x thielfellowship
+applyUrl https://thielfellowship.my.site.com/apply/s/
+applyEmail team@thielfellowship.org
+basedIn Los Angeles, CA, USA
+invests $250k grant over two years, zero equity. Age 22 or younger, no degree. Rolling.
+
 // Questions
 
 id name
 ask Your full name
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
 
 id email
 ask Email
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
 
 id phone
 ask Phone
@@ -321,22 +330,22 @@ askedBy techstars plugandplay masschallenge speedrun blue
 id linkedin
 ask LinkedIn or personal site
 field line
-askedBy yc techstars antler ef plugandplay spc speedrun pear residency 16vc blue
+askedBy yc techstars antler ef plugandplay spc speedrun pear residency 16vc blue vercelx thiel
 
 id location
 ask Where do you live now, and where will the company be based?
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental residency 16vc blue
+askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental residency 16vc blue vercelx thiel
 
 id company
 ask Company name
 field line
-askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx
 
 id url
 ask Company or product URL
 field line
-askedBy yc techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy yc techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
 
 id oneLiner
 ask Describe what you do in one sentence (50 characters is best).
@@ -351,22 +360,22 @@ askedBy 500global antler plugandplay masschallenge spc elemental 16vc homebrew m
 id problem
 ask What problem are you solving, for whom, and how do they get by today?
 field text
-askedBy techstars 500global masschallenge elemental speedrun pear blue
+askedBy techstars 500global masschallenge elemental speedrun pear blue vercelx
 
 id make
 ask What are you going to make? What does it do?
 field text
-askedBy yc techstars 500global masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy yc techstars 500global masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
 
 id founders
 ask Who are the founders? How did you meet, who builds the product, and is everyone full-time?
 field text
-askedBy yc techstars 500global antler ef masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy yc techstars 500global antler ef masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
 
 id edge
 ask What is the most impressive thing you have built or done? Links welcome.
 field text
-askedBy yc techstars antler ef spc speedrun residency
+askedBy yc techstars antler ef spc speedrun residency thiel
 
 id progress
 ask How far along are you? Users, revenue, growth, and how long you have been at it.
@@ -391,22 +400,62 @@ askedBy yc techstars 500global blue
 id funding
 ask Legal entity, equity split, money raised so far, burn and runway.
 field text
-askedBy yc techstars 500global plugandplay masschallenge elemental pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy yc techstars 500global plugandplay masschallenge elemental pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx
 
 id ask
 ask What do you want from an accelerator? Name the milestone it would unlock.
 field text
-askedBy yc techstars 500global masschallenge elemental blue
+askedBy yc techstars 500global masschallenge elemental blue vercelx
 
 id ideas
 ask Other ideas you considered.
 field text
 askedBy yc ef spc
 
+id otherAccelerators
+ask Have you participated in other accelerators? Which?
+field line
+askedBy vercelx
+
+id anythingElse
+ask Anything else we should know?
+field text
+askedBy vercelx
+
+id fieldProblem
+ask What is the most important problem facing your field?
+field text
+askedBy thiel
+
+id otherFieldProblem
+ask What is the most important problem facing another field of work?
+field text
+askedBy thiel
+
+id obsessed
+ask What are you currently obsessed with that is totally unrelated to your project?
+field text
+askedBy thiel
+
+id moneyFeelings
+ask How do you feel about money?
+field text
+askedBy thiel
+
+id scared
+ask What are you scared of?
+field text
+askedBy thiel
+
+id tangibleWant
+ask Tell us something tangible you want.
+field text
+askedBy thiel
+
 id deck
 ask Pitch deck link
 field line
-askedBy techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens thiel
 
 id video
 ask One minute founder video link
