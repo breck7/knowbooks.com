@@ -48,7 +48,14 @@ main
 footer
  a Free software from Knowbooks.com
   href ../index.html
- span one loop = one year
+ div
+  id footerRight
+  addClass footer-right
+  span one loop = one year
+   id loopNote
+  button Clear cache
+   id clearCache
+   type button
 
 css
  :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #dff5e6; background: #050a07; }
@@ -60,6 +67,10 @@ css
  #stage canvas { display: block; width: 100%; height: 100%; }
  #stage .tag { position: absolute; left: 12px; bottom: 14px; z-index: 1; font-size: 13px; font-weight: 700; color: #eafff1; pointer-events: none; text-shadow: 0 1px 10px #050a07; }
  #stage .tag small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: #88b79c; }
+ #stage .loader { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; }
+ #stage .loader.on { display: flex; }
+ #stage .loader::after { content: ''; width: 26px; height: 26px; border: 2px solid #1f4430; border-top-color: #8fe3ab; border-radius: 50%; animation: coilspin .8s linear infinite; }
+ @keyframes coilspin { to { transform: rotate(360deg); } }
  #meta a, #stage .tag a { color: inherit; text-decoration: none; pointer-events: auto; }
  #meta a:hover, #stage .tag a:hover { text-decoration: underline; text-underline-offset: 3px; }
  header, footer, .panel { position: fixed; z-index: 2; }
@@ -88,6 +99,9 @@ css
  pre.code { margin: 8px 4px 0; padding: 8px 10px; border: 1px solid #1c3a29; border-radius: 8px; background: rgba(9, 20, 14, .7); color: #8fd7a8; font-family: ui-monospace, Menlo, monospace; font-size: 10px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
  footer { bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; gap: 12px; padding: 14px 22px; font-size: 11px; color: #4f7260; }
  footer a { color: #7fb894; text-decoration: none; }
+ .footer-right { display: inline-flex; align-items: center; gap: 14px; }
+ #clearCache { padding: 0; border: 0; border-radius: 0; background: none; color: #7fb894; font: inherit; font-size: 11px; font-weight: 500; cursor: pointer; }
+ #clearCache:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
  body.drop #stage { outline: 2px dashed #39d353; outline-offset: -12px; }
  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #39d353; outline-offset: 2px; }
  @media (max-width: 560px) { .panel { top: 52px; } .hint { font-size: 10px; letter-spacing: .06em; } }
@@ -130,7 +144,9 @@ script
   const DEFAULT = input.value || 'breck7';
   const shared = readQuery();
   const RADIUS = 1, PITCH = 0.46;
-  let ready = false, pending = null, views = [];
+  let ready = false, pending = [], views = [];
+  let loadToken = 0;
+  const whenReady = fn => { if (ready) fn(); else pending.push(fn); };
   let theta = 0.7, phi = 1.3, targetPhi = 1.3;
   let dragging = false, lastX = 0, lastY = 0, resumeAt = 0;
   // Helpers.
@@ -327,9 +343,12 @@ script
    el.className = 'cell';
    const tag = document.createElement('div');
    tag.className = 'tag';
+   const loader = document.createElement('div');
+   loader.className = 'loader';
    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
    el.appendChild(renderer.domElement);
+   el.appendChild(loader);
    el.appendChild(tag);
    stage.appendChild(el);
    const scene = new THREE.Scene();
@@ -337,7 +356,7 @@ script
    const group = new THREE.Group();
    scene.add(group);
    bindOrbit(renderer.domElement);
-   const view = { el, tag, renderer, scene, camera, group, dist: 16, targetDist: 16 };
+   const view = { el, tag, loader, renderer, scene, camera, group, dist: 16, targetDist: 16 };
    resizeView(view);
    return view;
   };
@@ -407,7 +426,8 @@ script
    addEventListener('resize', () => { for (const view of views) resizeView(view); });
    ready = true;
    requestAnimationFrame(loop);
-   if (pending) { const p = pending; pending = null; showAll(p); }
+   const queue = pending; pending = [];
+   for (const fn of queue) fn();
   };
   const loadThree = () => {
    if (window.THREE) { setup(); return; }
@@ -479,70 +499,168 @@ script
    }
    return { title, line: title + ' · ' + contrib + ' · ' + streak, short: totalOf(entry.days).toLocaleString() + ' · ' + years + ' · ' + streak };
   };
-  const showAll = entries => {
-   if (!ready) { pending = entries; return; }
+  const showAll = entries => whenReady(() => {
    layout(entries.length);
    entries.forEach((entry, i) => {
+    views[i].loader.classList.remove('on');
     draw(views[i], entry.days);
     const info = describe(entry);
     if (entries.length > 1) views[i].tag.innerHTML = info.title + '<small>' + info.short + '</small>';
    });
    if (entries.length === 1) meta.innerHTML = describe(entries[0]).line;
    else meta.textContent = '';
+  });
+  // Only treat a response as cacheable when it actually contains contribution rows.
+  const hasContributionData = raw => {
+   if (!raw || typeof raw !== 'object' || raw.error) return false;
+   if (Array.isArray(raw)) return raw.length > 0;
+   for (const key of ['contributions', 'data', 'items', 'rows', 'records', 'activity', 'days']) {
+    if (Array.isArray(raw[key])) return raw[key].length > 0;
+   }
+   return Object.keys(raw).some(key => isDate(toISODate(key)));
+  };
+  // Cache the processed day counts in localStorage so revisiting a username is instant
+  // and repeat views do not hit the GitHub contributions API again.
+  const CACHE_PREFIX = 'gitCoil:user:';
+  const cacheKey = name => CACHE_PREFIX + String(name).toLowerCase();
+  const readCachedDays = name => {
+   try {
+    const raw = localStorage.getItem(cacheKey(name));
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    if (!saved || saved.v !== 1 || typeof saved.start !== 'string' || !Array.isArray(saved.counts) || !saved.counts.length) return null;
+    let t = Date.parse(saved.start + 'T00:00:00Z');
+    if (isNaN(t)) return null;
+    const days = [];
+    for (const count of saved.counts) {
+     days.push({ date: new Date(t).toISOString().slice(0, 10), count: Number(count) || 0 });
+     t += 86400000;
+    }
+    const end = Date.parse(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
+    while (t <= end) { days.push({ date: new Date(t).toISOString().slice(0, 10), count: 0 }); t += 86400000; }
+    return days;
+   } catch (error) { return null; }
+  };
+  const writeCachedDays = (name, days) => {
+   try {
+    localStorage.setItem(cacheKey(name), JSON.stringify({ v: 1, start: days[0].date, counts: days.map(day => day.count) }));
+    return true;
+   } catch (error) { return false; }
+  };
+  const clearUserCache = () => {
+   try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+     const key = localStorage.key(i);
+     if (key && key.indexOf(CACHE_PREFIX) === 0) keys.push(key);
+    }
+    for (const key of keys) localStorage.removeItem(key);
+    return keys.length;
+   } catch (error) { return 0; }
   };
   const fetchUser = async name => {
+   const cached = readCachedDays(name);
+   if (cached) return cached;
    const res = await fetch(API + encodeURIComponent(name) + '?y=all', { headers: { Accept: 'application/json' } });
    if (!res.ok) throw new Error(res.status === 404 ? 'No GitHub user named ' + name : 'GitHub data unavailable (' + name + ')');
-   const days = toDays(await res.json());
+   const raw = await res.json();
+   if (!hasContributionData(raw)) throw new Error('No public contributions found for ' + name);
+   const days = toDays(raw);
    if (!days.length) throw new Error('No public contributions found for ' + name);
+   writeCachedDays(name, days);
    return days;
   };
-  // Load public profile(s), or any dropped JSON/CSV.
+  // Load public profile(s), or any dropped JSON/CSV. Cells fill in as data arrives.
   const load = async raw => {
    const { groups, extra, text } = parseUsers(raw);
    if (!groups.length) { say('Enter a GitHub username or profile URL.', true); return; }
+   const token = ++loadToken;
    input.value = text;
+   setLink(text);
    const wanted = [...new Set(groups.flatMap(group => group.names))];
-   say('Loading ' + wanted.join(', ') + '…');
-   try {
-    const errors = [];
-    const fetched = {};
-    await Promise.all(wanted.map(async name => {
-     try { fetched[name] = await fetchUser(name); }
-     catch (error) { errors.push(error.message || 'Could not load ' + name); }
-    }));
-    const entries = [];
-    for (const group of groups) {
-     const ok = group.names.filter(name => fetched[name]);
-     if (group.type === 'and') {
-      if (ok.length < 2) {
-       if (ok.length === 1) errors.push('Need at least two of ' + group.names.join(', ') + ' for an overlap coil.');
-       continue;
-      }
-      const lists = ok.map(name => fetched[name]);
-      const compared = compareDays(...lists);
-      entries.push({ days: compared, names: ok, tag: ok.join(' + '), mode: 'and', stats: overlapStats(compared) });
-     } else if (group.type === 'or') {
-      if (!ok.length) continue;
-      const lists = ok.map(name => fetched[name]);
-      entries.push({ days: mergeDays(lists), names: ok, tag: ok.join(' | '), mode: 'or', stats: overlapStats(compareDays(...lists)) });
-     } else {
-      if (!ok.length) continue;
-      entries.push({ days: mergeDays(ok.map(name => fetched[name])), names: ok, tag: ok.join(' + '), mode: 'merge' });
-     }
+   const fetched = {}, failed = {};
+   const drawn = new Array(groups.length).fill(false);
+   const sep = { and: ' + ', or: ' | ', merge: ', ' };
+   const labelOf = group => group.names.join(sep[group.type] || ', ');
+   const settled = group => group.names.every(name => fetched[name] || failed[name]);
+   const buildEntry = group => {
+    const ok = group.names.filter(name => fetched[name]);
+    if (group.type === 'and') {
+     if (ok.length < 2) return null;
+     const lists = ok.map(name => fetched[name]);
+     const compared = compareDays(...lists);
+     return { days: compared, names: ok, tag: ok.join(' + '), mode: 'and', stats: overlapStats(compared) };
     }
-    if (!entries.length) { say(errors.join(' ') || 'Could not load that profile.', true); return; }
-    setLink(text);
-    showAll(entries);
+    if (group.type === 'or') {
+     if (!ok.length) return null;
+     const lists = ok.map(name => fetched[name]);
+     return { days: mergeDays(lists), names: ok, tag: ok.join(' | '), mode: 'or', stats: overlapStats(compareDays(...lists)) };
+    }
+    if (!ok.length) return null;
+    return { days: mergeDays(ok.map(name => fetched[name])), names: ok, tag: ok.join(' + '), mode: 'merge' };
+   };
+   const paint = (i, loading) => {
+    const view = views[i];
+    if (!view) return;
+    view.loader.classList.toggle('on', loading);
+    if (loading) {
+     if (groups.length > 1) view.tag.innerHTML = escapeText(labelOf(groups[i])) + '<small>loading…</small>';
+     else meta.textContent = 'Loading ' + labelOf(groups[i]) + '…';
+     return;
+    }
+    const entry = buildEntry(groups[i]);
+    if (!entry) {
+     const ok = groups[i].names.filter(name => fetched[name]);
+     const message = groups[i].type === 'and' && ok.length < 2
+      ? 'Need at least two of ' + groups[i].names.join(', ') + ' for an overlap coil.'
+      : groups[i].names.map(name => failed[name] || ('No data for ' + name)).join(' · ');
+     if (groups.length > 1) view.tag.innerHTML = '<small>' + escapeText(message) + '</small>';
+     else meta.textContent = message;
+     return;
+    }
+    draw(view, entry.days);
+    const info = describe(entry);
+    if (groups.length > 1) view.tag.innerHTML = info.title + '<small>' + info.short + '</small>';
+    else meta.innerHTML = info.line;
+   };
+   const refresh = () => {
+    if (token !== loadToken) return;
+    groups.forEach((group, i) => {
+     if (drawn[i] || !settled(group)) return;
+     drawn[i] = true;
+     paint(i, false);
+    });
+    const waiting = wanted.filter(name => !fetched[name] && !failed[name]);
+    say(waiting.length ? 'Loading ' + waiting.join(', ') + '…' : '');
+   };
+   const start = () => {
+    if (token !== loadToken) return;
+    layout(groups.length);
+    groups.forEach((group, i) => paint(i, true));
+    refresh();
+   };
+   say('Loading ' + wanted.join(', ') + '…');
+   whenReady(start);
+   await Promise.all(wanted.map(async name => {
+    try { fetched[name] = await fetchUser(name); }
+    catch (error) { failed[name] = error.message || ('Could not load ' + name); }
+    whenReady(refresh);
+   }));
+   whenReady(() => {
+    if (token !== loadToken) return;
+    refresh();
+    const errors = Object.values(failed);
     const notes = [];
+    for (const group of groups) {
+     if (group.type === 'and' && group.names.filter(name => fetched[name]).length === 1) notes.push('Need at least two of ' + group.names.join(', ') + ' for an overlap coil.');
+    }
     if (extra) notes.push('Only the first ' + MAX_USERS + ' usernames are shown.');
     if (errors.length) notes.push(errors.join(' '));
     say(notes.join(' '), errors.length > 0);
-   } catch (error) {
-    say(error.message || 'Could not load that profile.', true);
-   }
+   });
   };
   const readFile = file => {
+   loadToken++;
    say('Reading ' + file.name + '…');
    file.text().then(text => {
     const days = toDays(parseArchive(text, file.name));
@@ -556,8 +674,12 @@ script
   addEventListener('dragover', event => { event.preventDefault(); document.body.classList.add('drop'); });
   addEventListener('dragleave', event => { if (!event.relatedTarget) document.body.classList.remove('drop'); });
   addEventListener('drop', event => { event.preventDefault(); document.body.classList.remove('drop'); if (event.dataTransfer.files[0]) readFile(event.dataTransfer.files[0]); });
+  $('clearCache').addEventListener('click', () => {
+   const removed = clearUserCache();
+   say(removed ? 'Cache cleared.' : 'Cache is already empty.');
+  });
   loadThree();
-  window.gitCoil = { parseUsers, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS, streakOf };
+  window.gitCoil = { parseUsers, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS, streakOf, readCachedDays, writeCachedDays, clearUserCache };
   load(shared || DEFAULT);
   addEventListener('popstate', () => { load(readQuery() || DEFAULT); });
  })();
