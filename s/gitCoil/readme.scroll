@@ -21,14 +21,15 @@ header
    name username
    type text
    value breck7
-   placeholder user,user or user user
-   aria-label GitHub username, comma to merge, space for a grid
+   placeholder user or user~knownFor
+   aria-label GitHub username; add ~knownFor to label it; comma to merge, space for a grid
    autocomplete off
   button Load
    type submit
- a example: torvalds gitster geohot breck7 rauchg karpathy mbostock richhickey
+ a example
   id exampleLink
-  href ?u=torvalds%20gitster%20geohot%20breck7%20rauchg%20karpathy%20mbostock%20richhickey
+  title torvalds~linux gitster~git timbl~www matz~ruby ahejlsberg~typescript lattner~swift graydon~rust josevalim~elixir joearms~erlang robpike~go douglascrockford~json geohot~commaAI karpathy~nanoGPT mbostock~d3 richhickey~clojure vbuterin~ethereum xNotch~minecraft richiemcilroy~cap steveruizok~tldraw breck7~scroll
+  href ?u=torvalds~linux%20gitster~git%20timbl~www%20matz~ruby%20ahejlsberg~typescript%20lattner~swift%20graydon~rust%20josevalim~elixir%20joearms~erlang%20robpike~go%20douglascrockford~json%20geohot~commaAI%20karpathy~nanoGPT%20mbostock~d3%20richhickey~clojure%20vbuterin~ethereum%20xNotch~minecraft%20richiemcilroy~cap%20steveruizok~tldraw%20breck7~scroll
   addClass example
  a Star us on GitHub ↗
   id starLink
@@ -65,10 +66,11 @@ css
  html, body { height: 100%; margin: 0; overflow: hidden; background: radial-gradient(ellipse at 50% -10%, #0e2417, transparent 62%), #050a07; }
  body { display: flex; flex-direction: column; }
  #stage { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 1), 1fr); grid-template-rows: repeat(var(--rows, 1), 1fr); }
- #stage .cell { position: relative; min-width: 0; min-height: 0; }
- #stage canvas { display: block; width: 100%; height: 100%; }
+ #stage .cell { position: relative; z-index: 1; min-width: 0; min-height: 0; pointer-events: none; }
+ #stage > canvas { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
  #stage .tag { position: absolute; left: 12px; bottom: 14px; z-index: 1; font-size: 13px; font-weight: 700; color: #eafff1; pointer-events: none; text-shadow: 0 1px 10px #050a07; }
  #stage .tag small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: #88b79c; }
+ .user-tag { margin-left: 5px; padding: 1px 5px; border-radius: 999px; background: rgba(47, 143, 87, .2); font-size: 10px; font-weight: 600; letter-spacing: .01em; color: #9fe6b8; }
  #stage .loader { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; }
  #stage .loader.on { display: flex; }
  #stage .loader::after { content: ''; width: 26px; height: 26px; border: 2px solid #1f4430; border-top-color: #8fe3ab; border-radius: 50%; animation: coilspin .8s linear infinite; }
@@ -144,6 +146,7 @@ script
   const shared = readQuery();
   const RADIUS = 1, PITCH = 0.46;
   let ready = false, pending = [], views = [];
+  let renderer = null;
   let loadToken = 0;
   const whenReady = fn => { if (ready) fn(); else pending.push(fn); };
   let theta = 0.7, phi = 1.3, targetPhi = 1.3;
@@ -161,15 +164,22 @@ script
    return best;
   };
   const say = (text, bad) => { status.textContent = text || ''; status.classList.toggle('bad', !!bad); };
-  const usernameOf = value => {
-   const match = (value || '').trim().match(/github\.com\/([A-Za-z0-9-]+)/i);
-   return (match ? match[1] : (value || '').trim()).replace(/[^A-Za-z0-9-]/g, '');
+  let activeTags = {};
+  const parseName = value => {
+   const raw = (value || '').trim();
+   const hash = raw.indexOf('~');
+   const tag = hash >= 0 ? raw.slice(hash + 1).replace(/[^A-Za-z0-9_.-]/g, '') : '';
+   const user = hash >= 0 ? raw.slice(0, hash) : raw;
+   const match = user.match(/github\.com\/([A-Za-z0-9-]+)/i);
+   return { name: (match ? match[1] : user).replace(/[^A-Za-z0-9-]/g, ''), tag };
   };
-  // + is AND, | is OR, commas merge counts, spaces lay out a grid. Cap 8.
+  const usernameOf = value => parseName(value).name;
+  // + is AND, | is OR, commas merge counts, spaces lay out a grid. Cap 32.
   const MAX_USERS = 32;
   const parseUsers = value => {
    const chunks = String(value || '').trim().replace(/\s*\+\s*/g, '+').replace(/\s*\|\s*/g, '|').replace(/\s*,\s*/g, ',').split(/\s+/);
    const groups = [];
+   const tags = {};
    let extra = 0, total = 0;
    const push = (type, names, min) => {
     if (names.length < min) { extra += names.length; return; }
@@ -178,13 +188,20 @@ script
     if (names.length > room) { groups.push({ type, names: names.slice(0, room) }); extra += names.length - room; total = MAX_USERS; }
     else { groups.push({ type, names }); total += names.length; }
    };
+   const parsePart = part => {
+    const parsed = parseName(part);
+    if (!parsed.name) return '';
+    if (parsed.tag) tags[parsed.name.toLowerCase()] = parsed.tag;
+    return parsed.name;
+   };
    for (const chunk of chunks) {
-    if (chunk.includes('+')) push('and', chunk.split('+').map(usernameOf).filter(Boolean), 2);
-    else if (chunk.includes('|')) push('or', chunk.split('|').map(usernameOf).filter(Boolean), 2);
-    else push('merge', chunk.split(',').map(usernameOf).filter(Boolean), 1);
+    if (chunk.includes('+')) push('and', chunk.split('+').map(parsePart).filter(Boolean), 2);
+    else if (chunk.includes('|')) push('or', chunk.split('|').map(parsePart).filter(Boolean), 2);
+    else push('merge', chunk.split(',').map(parsePart).filter(Boolean), 1);
    }
    const mark = { and: '+', or: '|', merge: ',' };
-   return { groups, extra, text: groups.map(g => g.names.join(mark[g.type] || ',')).join(' ') };
+   const withTag = name => tags[name.toLowerCase()] ? name + '~' + tags[name.toLowerCase()] : name;
+   return { groups, extra, tags, text: groups.map(g => g.names.map(withTag).join(mark[g.type] || ',')).join(' ') };
   };
   // Be liberal in what we accept: any shape, any common date format.
   const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
@@ -309,7 +326,14 @@ script
    const w = Math.max(1, view.el.clientWidth), h = Math.max(1, view.el.clientHeight);
    view.camera.aspect = w / h;
    view.camera.updateProjectionMatrix();
-   view.renderer.setSize(w, h, false);
+   const stageRect = stage.getBoundingClientRect(), rect = view.el.getBoundingClientRect();
+   view.rect = { x: rect.left - stageRect.left, y: rect.top - stageRect.top, w, h };
+  };
+  const resizeAll = () => {
+   if (!renderer) return;
+   const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
+   renderer.setSize(w, h, false);
+   for (const view of views) resizeView(view);
   };
   const bindOrbit = canvas => {
    canvas.style.touchAction = 'none';
@@ -325,28 +349,37 @@ script
    canvas.addEventListener('pointercancel', release);
    canvas.addEventListener('wheel', event => {
     event.preventDefault();
-    const view = views.find(v => v.renderer.domElement === canvas);
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    const view = views.find(v => v.rect && x >= v.rect.x && x <= v.rect.x + v.rect.w && y >= v.rect.y && y <= v.rect.y + v.rect.h);
     if (view) view.targetDist = clamp(view.targetDist * (1 + Math.sign(event.deltaY) * 0.08), 4, 140);
    }, { passive: false });
+  };
+  const ensureRenderer = () => {
+   if (renderer) return renderer;
+   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+   renderer.autoClear = false;
+   renderer.domElement.className = 'coil-canvas';
+   stage.appendChild(renderer.domElement);
+   bindOrbit(renderer.domElement);
+   return renderer;
   };
   const clearViews = () => {
    for (const view of views) {
     view.group.traverse(disposeOf);
-    view.renderer.dispose();
     view.el.remove();
    }
    views = [];
   };
   const makeView = () => {
+   ensureRenderer();
    const el = document.createElement('div');
    el.className = 'cell';
    const tag = document.createElement('div');
    tag.className = 'tag';
    const loader = document.createElement('div');
    loader.className = 'loader';
-   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-   el.appendChild(renderer.domElement);
    el.appendChild(loader);
    el.appendChild(tag);
    stage.appendChild(el);
@@ -354,8 +387,7 @@ script
    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
    const group = new THREE.Group();
    scene.add(group);
-   bindOrbit(renderer.domElement);
-   const view = { el, tag, loader, renderer, scene, camera, group, dist: 16, targetDist: 16 };
+   const view = { el, tag, loader, scene, camera, group, dist: 16, targetDist: 16, rect: { x: 0, y: 0, w: 1, h: 1 } };
    resizeView(view);
    return view;
   };
@@ -366,6 +398,7 @@ script
    stage.classList.toggle('grid', n > 1);
    clearViews();
    for (let i = 0; i < n; i++) views.push(makeView());
+   resizeAll();
   };
   // One turn per year: angle spans each year, height rises with time.
   const draw = (view, days) => {
@@ -414,15 +447,27 @@ script
    requestAnimationFrame(loop);
    if (!dragging && now() > resumeAt) theta += 0.0016;
    phi += (targetPhi - phi) * 0.12;
+   if (!renderer || !views.length) return;
+   const W = Math.max(1, stage.clientWidth), H = Math.max(1, stage.clientHeight);
+   renderer.setScissorTest(false);
+   renderer.setViewport(0, 0, W, H);
+   renderer.clear();
+   renderer.setScissorTest(true);
    for (const view of views) {
     view.dist += (view.targetDist - view.dist) * 0.08;
     view.camera.position.set(view.dist * Math.sin(phi) * Math.sin(theta), view.dist * Math.cos(phi), view.dist * Math.sin(phi) * Math.cos(theta));
     view.camera.lookAt(0, 0, 0);
-    view.renderer.render(view.scene, view.camera);
+    const rect = view.rect;
+    const y = H - rect.y - rect.h;
+    renderer.setViewport(rect.x, y, rect.w, rect.h);
+    renderer.setScissor(rect.x, y, rect.w, rect.h);
+    renderer.render(view.scene, view.camera);
    }
+   renderer.setScissorTest(false);
   };
   const setup = () => {
-   addEventListener('resize', () => { for (const view of views) resizeView(view); });
+   addEventListener('resize', resizeAll);
+   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resizeAll).observe(stage);
    ready = true;
    requestAnimationFrame(loop);
    const queue = pending; pending = [];
@@ -469,9 +514,14 @@ script
    return { all, some, only, any };
   };
   const summary = (title, days) => title + ' · ' + totalOf(days).toLocaleString() + ' contributions · ' + spanOf(days) + ' years';
-  const ghLink = name => /^[A-Za-z0-9-]+$/.test(name) ? '<a href="https://github.com/' + encodeURIComponent(name) + '" target="_blank" rel="noopener">' + name + '</a>' : name;
-  const linkedTitle = (names, mode) => names.map(ghLink).join(mode === 'or' ? ' | ' : ' + ');
   const escapeText = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const ghLink = name => {
+   const tag = activeTags[String(name).toLowerCase()];
+   const suffix = tag ? ' <span class="user-tag">' + escapeText(tag) + '</span>' : '';
+   const label = /^[A-Za-z0-9-]+$/.test(name) ? '<a href="https://github.com/' + encodeURIComponent(name) + '" target="_blank" rel="noopener">' + name + '</a>' : escapeText(name);
+   return label + suffix;
+  };
+  const linkedTitle = (names, mode) => names.map(ghLink).join(mode === 'or' ? ' | ' : ' + ');
   const legendHtml = '<span class="legend"><span class="key"><i class="swatch all"></i> all</span><span class="key"><i class="swatch some"></i> some</span></span>';
   const formatStats = (stats, names, mode) => {
    const parts = [];
@@ -557,30 +607,74 @@ script
     return keys.length;
    } catch (error) { return 0; }
   };
+  const runPool = async (items, limit, worker) => {
+   let next = 0;
+   const run = async () => {
+    while (next < items.length) {
+     const item = items[next++];
+     await worker(item);
+    }
+   };
+   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run));
+  };
+  // The contributions API allows 10 requests per 10 seconds, so space request starts out.
+  let requestGate = Promise.resolve();
+  let requestTimes = [];
+  const rateLimitFetch = (url, options) => {
+   const start = requestGate.then(async () => {
+    while (true) {
+     const t = Date.now();
+     requestTimes = requestTimes.filter(ts => t - ts < 10000);
+     if (requestTimes.length < 10) break;
+     await new Promise(resolve => setTimeout(resolve, 10000 - (t - requestTimes[0]) + 50));
+    }
+    requestTimes.push(Date.now());
+   });
+   requestGate = start.catch(() => {});
+   return start.then(() => fetch(url, options));
+  };
   const fetchUser = async name => {
    const cached = readCachedDays(name);
    if (cached) return cached;
-   const res = await fetch(API + encodeURIComponent(name) + '?y=all', { headers: { Accept: 'application/json' } });
-   if (!res.ok) throw new Error(res.status === 404 ? 'No GitHub user named ' + name : 'GitHub data unavailable (' + name + ')');
-   const raw = await res.json();
-   if (!hasContributionData(raw)) throw new Error('No public contributions found for ' + name);
-   const days = toDays(raw);
-   if (!days.length) throw new Error('No public contributions found for ' + name);
-   writeCachedDays(name, days);
-   return days;
+   let lastError;
+   for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+     const res = await rateLimitFetch(API + encodeURIComponent(name) + '?y=all', { headers: { Accept: 'application/json' } });
+     if (!res.ok) {
+      const error = new Error(res.status === 404 ? 'No GitHub user named ' + name : 'GitHub data unavailable (' + name + ')');
+      error.status = res.status;
+      error.retryable = res.status !== 404;
+      throw error;
+     }
+     const raw = await res.json();
+     if (!hasContributionData(raw)) { const error = new Error('No public contributions found for ' + name); error.retryable = false; throw error; }
+     const days = toDays(raw);
+     if (!days.length) { const error = new Error('No public contributions found for ' + name); error.retryable = false; throw error; }
+     writeCachedDays(name, days);
+     return days;
+    } catch (error) {
+     if (error.retryable == null) error.retryable = true;
+     lastError = error;
+     if (!error.retryable || attempt === 3) throw error;
+     const wait = error.status === 429 ? 10000 : 800 * (attempt + 1);
+     await new Promise(resolve => setTimeout(resolve, wait));
+    }
+   }
+   throw lastError;
   };
   // Load public profile(s), or any dropped JSON/CSV. Cells fill in as data arrives.
   const load = async raw => {
-   const { groups, extra, text } = parseUsers(raw);
+   const { groups, extra, text, tags } = parseUsers(raw);
    if (!groups.length) { say('Enter a GitHub username or profile URL.', true); return; }
    const token = ++loadToken;
+   activeTags = tags || {};
    input.value = text;
    setLink(text);
    const wanted = [...new Set(groups.flatMap(group => group.names))];
    const fetched = {}, failed = {};
    const drawn = new Array(groups.length).fill(false);
    const sep = { and: ' + ', or: ' | ', merge: ', ' };
-   const labelOf = group => group.names.join(sep[group.type] || ', ');
+   const labelOf = group => group.names.map(name => activeTags[name.toLowerCase()] ? name + '~' + activeTags[name.toLowerCase()] : name).join(sep[group.type] || ', ');
    const settled = group => group.names.every(name => fetched[name] || failed[name]);
    const buildEntry = group => {
     const ok = group.names.filter(name => fetched[name]);
@@ -640,11 +734,11 @@ script
    };
    say('Loading ' + wanted.join(', ') + '…');
    whenReady(start);
-   await Promise.all(wanted.map(async name => {
+   await runPool(wanted, 6, async name => {
     try { fetched[name] = await fetchUser(name); }
     catch (error) { failed[name] = error.message || ('Could not load ' + name); }
     whenReady(refresh);
-   }));
+   });
    whenReady(() => {
     if (token !== loadToken) return;
     refresh();
@@ -660,6 +754,7 @@ script
   };
   const readFile = file => {
    loadToken++;
+   activeTags = {};
    say('Reading ' + file.name + '…');
    file.text().then(text => {
     const days = toDays(parseArchive(text, file.name));
@@ -678,7 +773,7 @@ script
    say(removed ? 'Cache cleared.' : 'Cache is already empty.');
   });
   loadThree();
-  window.gitCoil = { parseUsers, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS, streakOf, readCachedDays, writeCachedDays, clearUserCache };
+  window.gitCoil = { parseUsers, parseName, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS, streakOf, readCachedDays, writeCachedDays, clearUserCache };
   load(shared || DEFAULT);
   addEventListener('popstate', () => { load(readQuery() || DEFAULT); });
  })();
