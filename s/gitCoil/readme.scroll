@@ -1,3 +1,5 @@
+// Own data? Get it, then drop the file on the page. Or fetch it with:
+// curl 'https://github-contributions-api.jogruber.de/v4/YOU?y=all' > github.json
 title gitCoil — Your lifetime GitHub activity as a coil
 description Paste a GitHub profile and watch every year coil into one 3D helix. Runs in your browser.
 baseUrl https://knowbooks.com/s/gitCoil/
@@ -35,11 +37,6 @@ section
   role status
  div
   id meta
- p Own data? Get it, then drop the file here.
-  addClass tip
- pre curl 'https://github-contributions-api.jogruber.de/v4/YOU?y=all' > github.json
-  addClass code
-  linkify false
  a example: torvalds gitster geohot breck7 rauchg karpathy mbostock richhickey
   href ?u=torvalds%20gitster%20geohot%20breck7%20rauchg%20karpathy%20mbostock%20richhickey
   addClass example
@@ -95,8 +92,6 @@ css
  .swatch.some { background: #d64545; }
  a.example { display: inline-block; margin: 8px 4px 0; font-size: 11px; color: #7fb894; text-decoration: none; }
  a.example:hover { text-decoration: underline; text-underline-offset: 3px; }
- .tip { margin: 14px 4px 0; font-size: 11px; line-height: 1.7; color: #5b8069; }
- pre.code { margin: 8px 4px 0; padding: 8px 10px; border: 1px solid #1c3a29; border-radius: 8px; background: rgba(9, 20, 14, .7); color: #8fd7a8; font-family: ui-monospace, Menlo, monospace; font-size: 10px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
  footer { bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; gap: 12px; padding: 14px 22px; font-size: 11px; color: #4f7260; }
  footer a { color: #7fb894; text-decoration: none; }
  .footer-right { display: inline-flex; align-items: center; gap: 14px; }
