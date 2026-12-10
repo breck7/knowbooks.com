@@ -140,6 +140,11 @@ script
   const dayOfYear = iso => Math.round((Date.parse(iso + 'T00:00:00Z') - Date.UTC(iso.slice(0, 4), 0, 1)) / 86400000) + 1;
   const totalOf = days => days.reduce((sum, d) => sum + d.count, 0);
   const spanOf = days => Number(days[days.length - 1].date.slice(0, 4)) - Number(days[0].date.slice(0, 4)) + 1;
+  const streakOf = days => {
+   let best = 0, run = 0;
+   for (const day of days) { run = day.count > 0 ? run + 1 : 0; if (run > best) best = run; }
+   return best;
+  };
   const say = (text, bad) => { status.textContent = text || ''; status.classList.toggle('bad', !!bad); };
   const usernameOf = value => {
    const match = (value || '').trim().match(/github\.com\/([A-Za-z0-9-]+)/i);
@@ -457,17 +462,22 @@ script
    names.forEach((name, i) => parts.push((stats.only[i] || 0).toLocaleString() + ' only ' + escapeText(name)));
    return parts.join(' · ');
   };
+  const streakText = days => {
+   const streak = streakOf(days);
+   return 'longest streak ' + streak.toLocaleString() + (streak === 1 ? ' day' : ' days');
+  };
   const describe = entry => {
    const title = linkedTitle(entry.names || [entry.tag], entry.mode);
    const years = spanOf(entry.days) + ' years';
    const contrib = totalOf(entry.days).toLocaleString() + ' contributions · ' + years;
+   const streak = streakText(entry.days);
    if (entry.mode === 'and' || entry.mode === 'or') {
     const stats = entry.stats || overlapStats(entry.days);
     const overlap = formatStats(stats, entry.names, entry.mode);
     const extra = entry.mode === 'and' ? legendHtml : '';
-    return { title, line: title + ' · ' + overlap + ' · ' + contrib + extra, short: overlap + extra };
+    return { title, line: title + ' · ' + overlap + ' · ' + contrib + ' · ' + streak + extra, short: overlap + ' · ' + streak + extra };
    }
-   return { title, line: title + ' · ' + contrib, short: totalOf(entry.days).toLocaleString() + ' · ' + years };
+   return { title, line: title + ' · ' + contrib + ' · ' + streak, short: totalOf(entry.days).toLocaleString() + ' · ' + years + ' · ' + streak };
   };
   const showAll = entries => {
    if (!ready) { pending = entries; return; }
@@ -547,7 +557,7 @@ script
   addEventListener('dragleave', event => { if (!event.relatedTarget) document.body.classList.remove('drop'); });
   addEventListener('drop', event => { event.preventDefault(); document.body.classList.remove('drop'); if (event.dataTransfer.files[0]) readFile(event.dataTransfer.files[0]); });
   loadThree();
-  window.gitCoil = { parseUsers, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS };
+  window.gitCoil = { parseUsers, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS, streakOf };
   load(shared || DEFAULT);
   addEventListener('popstate', () => { load(readQuery() || DEFAULT); });
  })();
