@@ -63,6 +63,17 @@ div
  addClass viz-title
 main
  id stage
+ div
+  id zoomHud
+  addClass zoom-hud
+  div
+   id zoomLabel
+   addClass zoom-label
+  button ×
+   id zoomClose
+   type button
+   aria-label Close zoom
+   addClass zoom-close
 footer
  a Free software from Knowbooks.com
   id footerHome
@@ -84,7 +95,8 @@ css
  #stage { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 1), 1fr); grid-template-rows: repeat(var(--rows, 1), 1fr); }
  #stage .cell { position: relative; z-index: 1; min-width: 0; min-height: 0; pointer-events: none; }
  #stage > canvas { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
- #stage .tag { position: absolute; left: 12px; bottom: 14px; z-index: 1; font-size: 13px; font-weight: 700; color: #eafff1; pointer-events: none; text-shadow: 0 1px 10px #050a07; }
+ #stage .tag { position: absolute; left: 12px; bottom: 14px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; font-weight: 700; color: #eafff1; pointer-events: none; text-shadow: 0 1px 10px #050a07; transition: opacity .25s ease; }
+ #stage .tag-label { display: block; }
  #stage .tag small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: #88b79c; }
  .user-tag { margin-left: 5px; padding: 1px 5px; border-radius: 999px; background: rgba(47, 143, 87, .2); font-size: 10px; font-weight: 600; letter-spacing: .01em; color: #9fe6b8; }
  .user-twitter { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; text-decoration: none; pointer-events: auto; }
@@ -123,6 +135,18 @@ css
  .viz-title { display: none; flex: 0 0 auto; padding: 6px 22px 10px; text-align: center; font-size: clamp(18px, 2.2vw, 26px); font-weight: 800; letter-spacing: -.02em; color: #eafff1; }
  .viz-title.on { display: block; }
  .viz-title::after { content: ''; display: block; width: 48px; height: 2px; margin: 8px auto 0; border-radius: 2px; background: #2f8f57; }
+ .zoom-hud { display: none; position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+ .zoom-hud.on { display: block; }
+ .zoom-label { position: absolute; left: 18px; bottom: 18px; max-width: calc(100% - 80px); font-size: 14px; font-weight: 700; color: #eafff1; text-shadow: 0 1px 12px #050a07; }
+ .zoom-label small { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: #88b79c; }
+ .zoom-label a { color: inherit; text-decoration: none; pointer-events: auto; }
+ .zoom-label a:hover { text-decoration: underline; text-underline-offset: 3px; }
+ .zoom-close { position: absolute; right: 18px; top: 18px; width: 32px; height: 32px; padding: 0; border: 1px solid rgba(127, 227, 168, .3); border-radius: 50%; background: rgba(5, 10, 7, .72); color: #eafff1; font-size: 20px; font-weight: 500; line-height: 1; cursor: pointer; pointer-events: auto; }
+ .zoom-close:hover { background: #2f8f57; color: #04140b; }
+ #stage.zooming .cell .tag { opacity: 0; }
+ #stage .cell .remove { display: block; position: static; width: 20px; height: 20px; padding: 0; border: 1px solid rgba(127, 227, 168, .18); border-radius: 50%; background: rgba(5, 10, 7, .55); color: #9fe6b8; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .18s ease, color .18s ease, background .18s ease; pointer-events: auto; }
+ #stage .cell.hover .remove, #stage .cell .remove:focus-visible { opacity: .35; }
+ #stage .cell .remove:hover { opacity: 1; background: #2f8f57; color: #04140b; }
  footer { flex: 0 0 auto; display: flex; justify-content: space-between; gap: 12px; padding: 14px 22px; font-size: 11px; color: #4f7260; }
  footer a { color: #7fb894; text-decoration: none; }
  .footer-right { display: inline-flex; align-items: center; gap: 14px; }
@@ -139,6 +163,7 @@ script
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
   const $ = id => document.getElementById(id);
   const stage = $('stage'), form = $('lookup'), input = $('username'), status = $('status'), meta = $('meta'), vizTitle = $('vizTitle');
+  const zoomHud = $('zoomHud'), zoomLabel = $('zoomLabel'), zoomClose = $('zoomClose');
   // Deep link: ?u=username (also ?user= or ?q=). Read the raw query so a literal
   // + stays AND (+ decodes to space in URLSearchParams). %2B is +, %20 is a space, %7C is |.
   const QUERY_KEYS = ['u', 'user', 'q'];
@@ -182,6 +207,8 @@ script
   const RADIUS = 1, PITCH = 0.46;
   let ready = false, pending = [], views = [];
   let renderer = null;
+  let zoomIndex = -1, zoomT = 0, zoomTarget = 0;
+  let pressX = 0, pressY = 0, pressMoved = false;
   let loadToken = 0;
   const whenReady = fn => { if (ready) fn(); else pending.push(fn); };
   let theta = 0.7, phi = 1.3, targetPhi = 1.3;
@@ -245,7 +272,8 @@ script
     const key = name.toLowerCase();
     return name + (tags[key] ? '~' + tags[key] : '') + (twitters[key] ? '@' + twitters[key] : '');
    };
-   return { groups, extra, tags, twitters, text: groups.map(g => g.names.map(withMeta).join(mark[g.type] || ',')).join(' ') };
+   const texts = groups.map(g => g.names.map(withMeta).join(mark[g.type] || ','));
+   return { groups, extra, tags, twitters, texts, text: texts.join(' ') };
   };
   // Be liberal in what we accept: any shape, any common date format.
   const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
@@ -381,21 +409,39 @@ script
   };
   const bindOrbit = canvas => {
    canvas.style.touchAction = 'none';
-   canvas.addEventListener('pointerdown', event => { dragging = true; lastX = event.clientX; lastY = event.clientY; canvas.setPointerCapture(event.pointerId); });
+   canvas.addEventListener('pointerdown', event => {
+    dragging = true; pressX = event.clientX; pressY = event.clientY; pressMoved = false;
+    lastX = event.clientX; lastY = event.clientY; canvas.setPointerCapture(event.pointerId);
+   });
    canvas.addEventListener('pointermove', event => {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    const hovered = dragging ? -1 : views.findIndex(v => v.rect && x >= v.rect.x && x <= v.rect.x + v.rect.w && y >= v.rect.y && y <= v.rect.y + v.rect.h);
+    views.forEach((v, j) => v.el.classList.toggle('hover', j === hovered));
     if (!dragging) return;
+    if (Math.abs(event.clientX - pressX) + Math.abs(event.clientY - pressY) > 4) pressMoved = true;
     theta -= (event.clientX - lastX) * 0.008;
     targetPhi = clamp(targetPhi - (event.clientY - lastY) * 0.006, 0.4, 2.5);
     lastX = event.clientX; lastY = event.clientY; resumeAt = now() + 1400;
    });
+   canvas.addEventListener('pointerleave', () => { for (const v of views) v.el.classList.remove('hover'); });
    const release = () => { dragging = false; resumeAt = now() + 1400; };
    canvas.addEventListener('pointerup', release);
    canvas.addEventListener('pointercancel', release);
+   canvas.addEventListener('click', event => {
+    if (pressMoved) { pressMoved = false; return; }
+    if (zoomIndex >= 0 && zoomT > 0.2) { closeZoom(); return; }
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    const i = views.findIndex(v => v.rect && x >= v.rect.x && x <= v.rect.x + v.rect.w && y >= v.rect.y && y <= v.rect.y + v.rect.h);
+    if (i >= 0) toggleZoom(i);
+   });
    canvas.addEventListener('wheel', event => {
     event.preventDefault();
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
-    const view = views.find(v => v.rect && x >= v.rect.x && x <= v.rect.x + v.rect.w && y >= v.rect.y && y <= v.rect.y + v.rect.h);
+    const zoomed = zoomIndex >= 0 && views[zoomIndex] ? views[zoomIndex] : null;
+    const view = zoomed || views.find(v => v.rect && x >= v.rect.x && x <= v.rect.x + v.rect.w && y >= v.rect.y && y <= v.rect.y + v.rect.h);
     if (view) view.targetDist = clamp(view.targetDist * (1 + Math.sign(event.deltaY) * 0.08), 4, 140);
    }, { passive: false });
   };
@@ -408,6 +454,28 @@ script
    stage.appendChild(renderer.domElement);
    bindOrbit(renderer.domElement);
    return renderer;
+  };
+  const lerpRect = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t, h: a.h + (b.h - a.h) * t });
+  const openZoom = i => {
+   if (views.length < 2) return;
+   const view = views[i];
+   if (!view || view.loader.classList.contains('on')) return;
+   zoomIndex = i;
+   zoomTarget = 1;
+   zoomLabel.innerHTML = view.tagLabel.innerHTML;
+   stage.classList.add('zooming');
+   zoomHud.classList.add('on');
+  };
+  const closeZoom = () => { if (zoomIndex >= 0) zoomTarget = 0; };
+  const resetZoom = () => {
+   zoomIndex = -1; zoomT = 0; zoomTarget = 0;
+   stage.classList.remove('zooming');
+   zoomHud.classList.remove('on');
+   for (const view of views) view.el.classList.remove('hover');
+  };
+  const toggleZoom = i => {
+   if (zoomIndex === i && zoomTarget === 1) closeZoom();
+   else openZoom(i);
   };
   const clearViews = () => {
    for (const view of views) {
@@ -422,6 +490,16 @@ script
    el.className = 'cell';
    const tag = document.createElement('div');
    tag.className = 'tag';
+   const remove = document.createElement('button');
+   remove.className = 'remove';
+   remove.type = 'button';
+   remove.textContent = '×';
+   remove.setAttribute('aria-label', 'Remove from view');
+   remove.style.display = 'none';
+   const label = document.createElement('div');
+   label.className = 'tag-label';
+   tag.appendChild(remove);
+   tag.appendChild(label);
    const loader = document.createElement('div');
    loader.className = 'loader';
    el.appendChild(loader);
@@ -431,7 +509,7 @@ script
    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
    const group = new THREE.Group();
    scene.add(group);
-   const view = { el, tag, loader, scene, camera, group, dist: 16, targetDist: 16, rect: { x: 0, y: 0, w: 1, h: 1 } };
+   const view = { el, tag, tagLabel: label, loader, remove, scene, camera, group, dist: 16, targetDist: 16, rect: { x: 0, y: 0, w: 1, h: 1 } };
    resizeView(view);
    return view;
   };
@@ -440,9 +518,28 @@ script
    stage.style.setProperty('--cols', cols);
    stage.style.setProperty('--rows', Math.ceil(n / cols) || 1);
    stage.classList.toggle('grid', n > 1);
+   resetZoom();
    clearViews();
    for (let i = 0; i < n; i++) views.push(makeView());
    resizeAll();
+  };
+  const clearViz = () => {
+   loadToken++;
+   resetZoom();
+   clearViews();
+   input.value = '';
+   meta.textContent = '';
+   setLink('');
+   say('');
+   stage.style.setProperty('--cols', 1);
+   stage.style.setProperty('--rows', 1);
+   stage.classList.remove('grid');
+   if (renderer) {
+    const W = Math.max(1, stage.clientWidth), H = Math.max(1, stage.clientHeight);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, W, H);
+    renderer.clear();
+   }
   };
   // One turn per year: angle spans each year, height rises with time.
   const draw = (view, days) => {
@@ -487,27 +584,50 @@ script
    const fitX = (RADIUS + 0.8) / (Math.tan(fov / 2) * view.camera.aspect);
    view.targetDist = Math.max(5, Math.max(fitY, fitX) * 1.16);
   };
-  const loop = () => {
-   requestAnimationFrame(loop);
-   if (!dragging && now() > resumeAt) theta += 0.0016;
-   phi += (targetPhi - phi) * 0.12;
+  const drawFrame = () => {
    if (!renderer || !views.length) return;
    const W = Math.max(1, stage.clientWidth), H = Math.max(1, stage.clientHeight);
+   zoomT += (zoomTarget - zoomT) * 0.14;
+   if (zoomIndex >= 0 && zoomTarget === 0 && zoomT < 0.01) resetZoom();
+   const zooming = zoomIndex >= 0 && zoomT > 0.005 && views[zoomIndex];
    renderer.setScissorTest(false);
    renderer.setViewport(0, 0, W, H);
    renderer.clear();
    renderer.setScissorTest(true);
-   for (const view of views) {
+   if (zooming) {
+    const view = views[zoomIndex];
     view.dist += (view.targetDist - view.dist) * 0.08;
-    view.camera.position.set(view.dist * Math.sin(phi) * Math.sin(theta), view.dist * Math.cos(phi), view.dist * Math.sin(phi) * Math.cos(theta));
+    const zoomDist = view.dist * (1 - 0.12 * zoomT);
+    view.camera.position.set(zoomDist * Math.sin(phi) * Math.sin(theta), zoomDist * Math.cos(phi), zoomDist * Math.sin(phi) * Math.cos(theta));
     view.camera.lookAt(0, 0, 0);
-    const rect = view.rect;
-    const y = H - rect.y - rect.h;
-    renderer.setViewport(rect.x, y, rect.w, rect.h);
-    renderer.setScissor(rect.x, y, rect.w, rect.h);
+    const zr = lerpRect(view.rect, { x: 0, y: 0, w: W, h: H }, zoomT);
+    view.camera.aspect = zr.w / zr.h;
+    view.camera.updateProjectionMatrix();
+    const y = H - zr.y - zr.h;
+    renderer.setViewport(zr.x, y, zr.w, zr.h);
+    renderer.setScissor(zr.x, y, zr.w, zr.h);
     renderer.render(view.scene, view.camera);
+   } else {
+    for (const view of views) {
+     view.dist += (view.targetDist - view.dist) * 0.08;
+     view.camera.position.set(view.dist * Math.sin(phi) * Math.sin(theta), view.dist * Math.cos(phi), view.dist * Math.sin(phi) * Math.cos(theta));
+     view.camera.lookAt(0, 0, 0);
+     const rect = view.rect;
+     const aspect = rect.w / rect.h;
+     if (Math.abs(view.camera.aspect - aspect) > 1e-4) { view.camera.aspect = aspect; view.camera.updateProjectionMatrix(); }
+     const y = H - rect.y - rect.h;
+     renderer.setViewport(rect.x, y, rect.w, rect.h);
+     renderer.setScissor(rect.x, y, rect.w, rect.h);
+     renderer.render(view.scene, view.camera);
+    }
    }
    renderer.setScissorTest(false);
+  };
+  const loop = () => {
+   requestAnimationFrame(loop);
+   if (!dragging && now() > resumeAt) theta += 0.0016;
+   phi += (targetPhi - phi) * 0.12;
+   drawFrame();
   };
   const setup = () => {
    addEventListener('resize', resizeAll);
@@ -602,7 +722,7 @@ script
     views[i].loader.classList.remove('on');
     draw(views[i], entry.days);
     const info = describe(entry);
-    if (entries.length > 1) views[i].tag.innerHTML = info.title + '<small>' + info.short + '</small>';
+    if (entries.length > 1) views[i].tagLabel.innerHTML = info.title + '<small>' + info.short + '</small>';
    });
    if (entries.length === 1) meta.innerHTML = describe(entries[0]).line;
    else meta.textContent = '';
@@ -712,7 +832,7 @@ script
   };
   // Load public profile(s), or any dropped JSON/CSV. Cells fill in as data arrives.
   const load = async raw => {
-   const { groups, extra, text, tags, twitters } = parseUsers(raw);
+   const { groups, extra, text, tags, twitters, texts } = parseUsers(raw);
    if (!groups.length) { say('Enter a GitHub username or profile URL.', true); return; }
    const token = ++loadToken;
    activeTags = tags || {};
@@ -750,7 +870,7 @@ script
     if (!view) return;
     view.loader.classList.toggle('on', loading);
     if (loading) {
-     if (groups.length > 1) view.tag.innerHTML = escapeText(labelOf(groups[i])) + '<small>loading…</small>';
+     if (groups.length > 1) view.tagLabel.innerHTML = escapeText(labelOf(groups[i])) + '<small>loading…</small>';
      else meta.textContent = 'Loading ' + labelOf(groups[i]) + '…';
      return;
     }
@@ -760,14 +880,14 @@ script
      const message = groups[i].type === 'and' && ok.length < 2
       ? 'Need at least two of ' + groups[i].names.join(', ') + ' for an overlap coil.'
       : groups[i].names.map(name => failed[name] || ('No data for ' + name)).join(' · ');
-     if (groups.length > 1) view.tag.innerHTML = '<small>' + escapeText(message) + '</small>';
+     if (groups.length > 1) view.tagLabel.innerHTML = '<small>' + escapeText(message) + '</small>';
      else meta.textContent = message;
      return;
     }
     draw(view, entry.days);
     const info = describe(entry);
-    if (groups.length > 1) view.tag.innerHTML = info.title + '<small>' + info.short + '</small>';
-    else meta.innerHTML = info.line;
+    if (groups.length > 1) view.tagLabel.innerHTML = info.title + '<small>' + info.short + '</small>';
+    else { view.tagLabel.innerHTML = info.title; meta.innerHTML = info.line; }
    };
    const refresh = () => {
     if (token !== loadToken) return;
@@ -779,10 +899,22 @@ script
     const waiting = wanted.filter(name => !fetched[name] && !failed[name]);
     say(waiting.length ? 'Loading ' + waiting.join(', ') + '…' : '');
    };
+   const removeGroup = i => {
+    const remaining = texts.filter((_, j) => j !== i).join(' ');
+    if (!remaining.trim()) { clearViz(); return; }
+    load(remaining);
+   };
    const start = () => {
     if (token !== loadToken) return;
     layout(groups.length);
-    groups.forEach((group, i) => paint(i, true));
+    groups.forEach((group, i) => {
+     const view = views[i];
+     if (view) {
+      view.remove.style.display = 'block';
+      view.remove.addEventListener('click', event => { event.stopPropagation(); removeGroup(i); });
+     }
+     paint(i, true);
+    });
     refresh();
    };
    say('Loading ' + wanted.join(', ') + '…');
@@ -826,6 +958,8 @@ script
    const removed = clearUserCache();
    say(removed ? 'Cache cleared.' : 'Cache is already empty.');
   });
+  zoomClose.addEventListener('click', closeZoom);
+  addEventListener('keydown', event => { if (event.key === 'Escape' && zoomIndex >= 0) closeZoom(); });
   loadThree();
   window.gitCoil = { parseUsers, parseName, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS, streakOf, readCachedDays, writeCachedDays, clearUserCache };
   load(shared || DEFAULT);
