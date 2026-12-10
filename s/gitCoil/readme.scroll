@@ -26,11 +26,24 @@ header
    autocomplete off
   button Load
    type submit
- a example
-  id exampleLink
-  title torvalds~linux@linus__torvalds gitster~git@jch2355 timbl~www@timberners_lee matz~ruby@yukihiro_matz ahejlsberg~typescript@ahejlsberg lattner~swift@clattner_llvm graydon~rust@graydon_pub josevalim~elixir@josevalim joearms~erlang robpike~go douglascrockford~json geohot~commaAI@realGeorgeHotz karpathy~nanoGPT@karpathy mbostock~d3@mbostock richhickey~clojure vbuterin~ethereum@VitalikButerin xNotch~minecraft@notch richiemcilroy~cap@richiemcilroy steveruizok~tldraw@steveruizok breck7~scroll@breckyunits
-  href ?u=torvalds~linux%40linus__torvalds%20gitster~git%40jch2355%20timbl~www%40timberners_lee%20matz~ruby%40yukihiro_matz%20ahejlsberg~typescript%40ahejlsberg%20lattner~swift%40clattner_llvm%20graydon~rust%40graydon_pub%20josevalim~elixir%40josevalim%20joearms~erlang%20robpike~go%20douglascrockford~json%20geohot~commaAI%40realGeorgeHotz%20karpathy~nanoGPT%40karpathy%20mbostock~d3%40mbostock%20richhickey~clojure%20vbuterin~ethereum%40VitalikButerin%20xNotch~minecraft%40notch%20richiemcilroy~cap%40richiemcilroy%20steveruizok~tldraw%40steveruizok%20breck7~scroll%40breckyunits
-  addClass example
+ div
+  addClass examples
+  span examples:
+  a legends
+   id legendsLink
+   title torvalds~linux@linus__torvalds gitster~git@jch2355 timbl~www@timberners_lee matz~ruby@yukihiro_matz ahejlsberg~typescript@ahejlsberg lattner~swift@clattner_llvm graydon~rust@graydon_pub josevalim~elixir@josevalim joearms~erlang robpike~go douglascrockford~json geohot~commaAI@realGeorgeHotz karpathy~nanoGPT@karpathy mbostock~d3@mbostock richhickey~clojure vbuterin~ethereum@VitalikButerin xNotch~minecraft@notch richiemcilroy~cap@richiemcilroy steveruizok~tldraw@steveruizok breck7~scroll@breckyunits
+   href ?u=torvalds~linux%40linus__torvalds%20gitster~git%40jch2355%20timbl~www%40timberners_lee%20matz~ruby%40yukihiro_matz%20ahejlsberg~typescript%40ahejlsberg%20lattner~swift%40clattner_llvm%20graydon~rust%40graydon_pub%20josevalim~elixir%40josevalim%20joearms~erlang%20robpike~go%20douglascrockford~json%20geohot~commaAI%40realGeorgeHotz%20karpathy~nanoGPT%40karpathy%20mbostock~d3%40mbostock%20richhickey~clojure%20vbuterin~ethereum%40VitalikButerin%20xNotch~minecraft%40notch%20richiemcilroy~cap%40richiemcilroy%20steveruizok~tldraw%40steveruizok%20breck7~scroll%40breckyunits&title=Legends
+   addClass example
+  a crypto
+   id cryptoLink
+   title vbuterin~ethereum@VitalikButerin gavofyork~polkadot@gavofyork JoelKatz~xrp@JoelKatz jedmccaleb~stellar aeyakovenko~solana rajgokal~solana zooko~zcash elibensasson~zcash@elibensasson ummjackson~dogecoin CharlesHoskinson~cardano@iohk_charles deadalnix~bitcoinCash ilblackdragon~near SkidanovAlex~near coblee~litecoin@SatoshiLite sblackshear~sui@b1ackd0g gdanezis~sui@gdanezis kchalkias~sui lbaird~hedera unconst~bittensor rphmeier~polkadot dominicwilliams~icp
+   href ?u=vbuterin~ethereum%40VitalikButerin%20gavofyork~polkadot%40gavofyork%20JoelKatz~xrp%40JoelKatz%20jedmccaleb~stellar%20aeyakovenko~solana%20rajgokal~solana%20zooko~zcash%20elibensasson~zcash%40elibensasson%20ummjackson~dogecoin%20CharlesHoskinson~cardano%40iohk_charles%20deadalnix~bitcoinCash%20ilblackdragon~near%20SkidanovAlex~near%20coblee~litecoin%40SatoshiLite%20sblackshear~sui%40b1ackd0g%20gdanezis~sui%40gdanezis%20kchalkias~sui%20lbaird~hedera%20unconst~bittensor%20rphmeier~polkadot%20dominicwilliams~icp&title=Crypto
+   addClass example
+  a langCreators
+   id langCreatorsLink
+   title BrendanEich~javascript@BrendanEich gvanrossum~python@gvanrossum JamesGosling~java@errcraft BjarneStroustrup~cpp timbl~html@timberners_lee larrywall~perl matz~ruby@yukihiro_matz rasmuslerdorf~php@rasmus robpike~go timbray~xml douglascrockford~json ahejlsberg~typescript@ahejlsberg jsnover~powershell brianfox~bash graydon~rust@graydon_pub lattner~swift@clattner_llvm odersky~scala roberto-ieru~lua abreslav~kotlin@abreslav rjmh~haskell richhickey~clojure jashkenas~coffeescript@jashkenas josevalim~elixir@josevalim joearms~erlang JeffBezanson~julia larsbak~dart chriseth~solidity@ethchris andrewrk~zig aaronsw~markdown@aaronsw kripken~wasm@kripken Araq~nim breck7~pldb@breckyunits
+   href ?u=BrendanEich~javascript%40BrendanEich%20gvanrossum~python%40gvanrossum%20JamesGosling~java%40errcraft%20BjarneStroustrup~cpp%20timbl~html%40timberners_lee%20larrywall~perl%20matz~ruby%40yukihiro_matz%20rasmuslerdorf~php%40rasmus%20robpike~go%20timbray~xml%20douglascrockford~json%20ahejlsberg~typescript%40ahejlsberg%20jsnover~powershell%20brianfox~bash%20graydon~rust%40graydon_pub%20lattner~swift%40clattner_llvm%20odersky~scala%20roberto-ieru~lua%20abreslav~kotlin%40abreslav%20rjmh~haskell%20richhickey~clojure%20jashkenas~coffeescript%40jashkenas%20josevalim~elixir%40josevalim%20joearms~erlang%20JeffBezanson~julia%20larsbak~dart%20chriseth~solidity%40ethchris%20andrewrk~zig%20aaronsw~markdown%40aaronsw%20kripken~wasm%40kripken%20Araq~nim%20breck7~pldb%40breckyunits&title=Language%20creators
+   addClass example
  a Star us on GitHub ↗
   id starLink
   href https://github.com/breck7/knowbooks.com/tree/main/s/gitCoil
@@ -45,6 +58,9 @@ header
    role status
   div
    id meta
+div
+ id vizTitle
+ addClass viz-title
 main
  id stage
 footer
@@ -102,6 +118,11 @@ css
  .swatch.some { background: #d64545; }
  a.example { display: inline-block; margin: 0; font-size: 11px; color: #7fb894; text-decoration: none; }
  a.example:hover { text-decoration: underline; text-underline-offset: 3px; }
+ .examples { display: inline-flex; align-items: baseline; gap: 10px; }
+ .examples > span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #5f8a70; }
+ .viz-title { display: none; flex: 0 0 auto; padding: 6px 22px 10px; text-align: center; font-size: clamp(18px, 2.2vw, 26px); font-weight: 800; letter-spacing: -.02em; color: #eafff1; }
+ .viz-title.on { display: block; }
+ .viz-title::after { content: ''; display: block; width: 48px; height: 2px; margin: 8px auto 0; border-radius: 2px; background: #2f8f57; }
  footer { flex: 0 0 auto; display: flex; justify-content: space-between; gap: 12px; padding: 14px 22px; font-size: 11px; color: #4f7260; }
  footer a { color: #7fb894; text-decoration: none; }
  .footer-right { display: inline-flex; align-items: center; gap: 14px; }
@@ -117,7 +138,7 @@ script
   const API = 'https://github-contributions-api.jogruber.de/v4/';
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
   const $ = id => document.getElementById(id);
-  const stage = $('stage'), form = $('lookup'), input = $('username'), status = $('status'), meta = $('meta');
+  const stage = $('stage'), form = $('lookup'), input = $('username'), status = $('status'), meta = $('meta'), vizTitle = $('vizTitle');
   // Deep link: ?u=username (also ?user= or ?q=). Read the raw query so a literal
   // + stays AND (+ decodes to space in URLSearchParams). %2B is +, %20 is a space, %7C is |.
   const QUERY_KEYS = ['u', 'user', 'q'];
@@ -137,6 +158,15 @@ script
    }
    return found.u || found.user || found.q || '';
   };
+  const readTitle = (search = location.search) => {
+   try { return String(new URLSearchParams(search).get('title') || '').trim(); }
+   catch (error) { return ''; }
+  };
+  const showTitle = () => {
+   const title = readTitle();
+   vizTitle.textContent = title;
+   vizTitle.classList.toggle('on', !!title);
+  };
   // Keep + and | readable; spaces stay %20 so they are not read as +.
   const encodeQueryValue = value => encodeURIComponent(value).replace(/%2B/gi, '+').replace(/%7C/gi, '|');
   const setLink = name => {
@@ -148,6 +178,7 @@ script
   };
   const DEFAULT = input.value || 'breck7';
   const shared = readQuery();
+  showTitle();
   const RADIUS = 1, PITCH = 0.46;
   let ready = false, pending = [], views = [];
   let renderer = null;
@@ -688,6 +719,7 @@ script
    activeTwitters = twitters || {};
    input.value = text;
    setLink(text);
+   showTitle();
    const wanted = [...new Set(groups.flatMap(group => group.names))];
    const fetched = {}, failed = {};
    const drawn = new Array(groups.length).fill(false);
@@ -797,5 +829,5 @@ script
   loadThree();
   window.gitCoil = { parseUsers, parseName, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS, streakOf, readCachedDays, writeCachedDays, clearUserCache };
   load(shared || DEFAULT);
-  addEventListener('popstate', () => { load(readQuery() || DEFAULT); });
+  addEventListener('popstate', () => { showTitle(); load(readQuery() || DEFAULT); });
  })();
