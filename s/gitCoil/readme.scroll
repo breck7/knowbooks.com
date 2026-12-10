@@ -11,15 +11,9 @@ metaTags
 
 header
  a gitCoil
+  id wordmark
   href ./
   addClass wordmark
- a Star us on GitHub ↗
-  href https://github.com/breck7/knowbooks.com/tree/main/s/gitCoil
-  target _blank
-  rel noopener noreferrer
-  addClass hint
-section
- addClass panel
  form
   id lookup
   input
@@ -32,18 +26,29 @@ section
    autocomplete off
   button Load
    type submit
- div
-  id status
-  role status
- div
-  id meta
  a example: torvalds gitster geohot breck7 rauchg karpathy mbostock richhickey
+  id exampleLink
   href ?u=torvalds%20gitster%20geohot%20breck7%20rauchg%20karpathy%20mbostock%20richhickey
   addClass example
+ a Star us on GitHub ↗
+  id starLink
+  href https://github.com/breck7/knowbooks.com/tree/main/s/gitCoil
+  target _blank
+  rel noopener noreferrer
+  addClass hint
+ div
+  id headerInfo
+  addClass header-info
+  div
+   id status
+   role status
+  div
+   id meta
 main
  id stage
 footer
  a Free software from Knowbooks.com
+  id footerHome
   href ../index.html
  div
   id footerRight
@@ -58,8 +63,8 @@ css
  :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #dff5e6; background: #050a07; }
  * { box-sizing: border-box; }
  html, body { height: 100%; margin: 0; overflow: hidden; background: radial-gradient(ellipse at 50% -10%, #0e2417, transparent 62%), #050a07; }
- #stage { position: fixed; inset: 0; z-index: 0; display: grid; grid-template-columns: repeat(var(--cols, 1), 1fr); grid-template-rows: repeat(var(--rows, 1), 1fr); }
- #stage.grid { padding-bottom: 42px; }
+ body { display: flex; flex-direction: column; }
+ #stage { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 1), 1fr); grid-template-rows: repeat(var(--rows, 1), 1fr); }
  #stage .cell { position: relative; min-width: 0; min-height: 0; }
  #stage canvas { display: block; width: 100%; height: 100%; }
  #stage .tag { position: absolute; left: 12px; bottom: 14px; z-index: 1; font-size: 13px; font-weight: 700; color: #eafff1; pointer-events: none; text-shadow: 0 1px 10px #050a07; }
@@ -70,36 +75,35 @@ css
  @keyframes coilspin { to { transform: rotate(360deg); } }
  #meta a, #stage .tag a { color: inherit; text-decoration: none; pointer-events: auto; }
  #meta a:hover, #stage .tag a:hover { text-decoration: underline; text-underline-offset: 3px; }
- header, footer, .panel { position: fixed; z-index: 2; }
- header { top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: baseline; padding: 18px 22px; pointer-events: none; }
- .wordmark { font-size: 18px; font-weight: 800; letter-spacing: -.03em; color: #eafff1; text-decoration: none; pointer-events: auto; }
- .hint { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #5f8a70; text-decoration: none; pointer-events: auto; transition: color .18s; }
+ header { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 22px; }
+ .wordmark { font-size: 18px; font-weight: 800; letter-spacing: -.03em; color: #eafff1; text-decoration: none; }
+ .hint { margin-left: auto; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #5f8a70; text-decoration: none; transition: color .18s; }
  .hint:hover { color: #9fe6b8; }
- .panel { top: 56px; left: 22px; width: min(348px, calc(100vw - 44px)); pointer-events: none; }
- .panel > * { pointer-events: auto; }
  form { display: flex; gap: 8px; padding: 7px; border: 1px solid #1c3a29; border-radius: 11px; background: rgba(9, 20, 14, .74); backdrop-filter: blur(10px); }
+ #lookup { flex: 1 1 260px; max-width: 460px; }
+ .header-info { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
  input { flex: 1; min-width: 0; padding: 7px 9px; border: 0; background: transparent; color: #eafff1; font: inherit; font-size: 14px; outline: none; }
  input::placeholder { color: #4e6d5a; }
  button { padding: 0 14px; border: 0; border-radius: 7px; background: #2f8f57; color: #04140b; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
  button:hover { background: #39a866; }
- #status { min-height: 16px; margin: 8px 4px 0; font-size: 12px; color: #6fae87; }
+ #status { min-height: 16px; margin: 0; font-size: 12px; color: #6fae87; }
  #status.bad { color: #ff9a8a; }
- #meta { margin: 4px 4px 0; font-size: 12px; color: #88b79c; }
+ #meta { margin: 0; font-size: 12px; color: #88b79c; }
  #meta .legend, #stage .tag .legend { display: inline-flex; gap: 8px; margin-left: 8px; }
  .key { display: inline-flex; align-items: center; gap: 4px; }
  .swatch { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
  .swatch.all { background: #46cd64; }
  .swatch.some { background: #d64545; }
- a.example { display: inline-block; margin: 8px 4px 0; font-size: 11px; color: #7fb894; text-decoration: none; }
+ a.example { display: inline-block; margin: 0; font-size: 11px; color: #7fb894; text-decoration: none; }
  a.example:hover { text-decoration: underline; text-underline-offset: 3px; }
- footer { bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; gap: 12px; padding: 14px 22px; font-size: 11px; color: #4f7260; }
+ footer { flex: 0 0 auto; display: flex; justify-content: space-between; gap: 12px; padding: 14px 22px; font-size: 11px; color: #4f7260; }
  footer a { color: #7fb894; text-decoration: none; }
  .footer-right { display: inline-flex; align-items: center; gap: 14px; }
  #clearCache { padding: 0; border: 0; border-radius: 0; background: none; color: #7fb894; font: inherit; font-size: 11px; font-weight: 500; cursor: pointer; }
  #clearCache:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
  body.drop #stage { outline: 2px dashed #39d353; outline-offset: -12px; }
  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #39d353; outline-offset: 2px; }
- @media (max-width: 560px) { .panel { top: 52px; } .hint { font-size: 10px; letter-spacing: .06em; } }
+ @media (max-width: 560px) { .hint { font-size: 10px; letter-spacing: .06em; } #lookup { flex-basis: 100%; max-width: none; } }
 
 script
  (() => {
