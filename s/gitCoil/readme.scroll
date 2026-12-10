@@ -21,15 +21,15 @@ header
    name username
    type text
    value breck7
-   placeholder user or user~knownFor
-   aria-label GitHub username; add ~knownFor to label it; comma to merge, space for a grid
+   placeholder user~tag@twitter
+   aria-label GitHub username; optional ~tag and @twitter; comma to merge, space for a grid
    autocomplete off
   button Load
    type submit
  a example
   id exampleLink
-  title torvalds~linux gitster~git timbl~www matz~ruby ahejlsberg~typescript lattner~swift graydon~rust josevalim~elixir joearms~erlang robpike~go douglascrockford~json geohot~commaAI karpathy~nanoGPT mbostock~d3 richhickey~clojure vbuterin~ethereum xNotch~minecraft richiemcilroy~cap steveruizok~tldraw breck7~scroll
-  href ?u=torvalds~linux%20gitster~git%20timbl~www%20matz~ruby%20ahejlsberg~typescript%20lattner~swift%20graydon~rust%20josevalim~elixir%20joearms~erlang%20robpike~go%20douglascrockford~json%20geohot~commaAI%20karpathy~nanoGPT%20mbostock~d3%20richhickey~clojure%20vbuterin~ethereum%20xNotch~minecraft%20richiemcilroy~cap%20steveruizok~tldraw%20breck7~scroll
+  title torvalds~linux@linus__torvalds gitster~git@jch2355 timbl~www@timberners_lee matz~ruby@yukihiro_matz ahejlsberg~typescript@ahejlsberg lattner~swift@clattner_llvm graydon~rust@graydon_pub josevalim~elixir@josevalim joearms~erlang robpike~go douglascrockford~json geohot~commaAI@realGeorgeHotz karpathy~nanoGPT@karpathy mbostock~d3@mbostock richhickey~clojure vbuterin~ethereum@VitalikButerin xNotch~minecraft@notch richiemcilroy~cap@richiemcilroy steveruizok~tldraw@steveruizok breck7~scroll@breckyunits
+  href ?u=torvalds~linux%40linus__torvalds%20gitster~git%40jch2355%20timbl~www%40timberners_lee%20matz~ruby%40yukihiro_matz%20ahejlsberg~typescript%40ahejlsberg%20lattner~swift%40clattner_llvm%20graydon~rust%40graydon_pub%20josevalim~elixir%40josevalim%20joearms~erlang%20robpike~go%20douglascrockford~json%20geohot~commaAI%40realGeorgeHotz%20karpathy~nanoGPT%40karpathy%20mbostock~d3%40mbostock%20richhickey~clojure%20vbuterin~ethereum%40VitalikButerin%20xNotch~minecraft%40notch%20richiemcilroy~cap%40richiemcilroy%20steveruizok~tldraw%40steveruizok%20breck7~scroll%40breckyunits
   addClass example
  a Star us on GitHub ↗
   id starLink
@@ -71,6 +71,10 @@ css
  #stage .tag { position: absolute; left: 12px; bottom: 14px; z-index: 1; font-size: 13px; font-weight: 700; color: #eafff1; pointer-events: none; text-shadow: 0 1px 10px #050a07; }
  #stage .tag small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: #88b79c; }
  .user-tag { margin-left: 5px; padding: 1px 5px; border-radius: 999px; background: rgba(47, 143, 87, .2); font-size: 10px; font-weight: 600; letter-spacing: .01em; color: #9fe6b8; }
+ .user-twitter { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; text-decoration: none; pointer-events: auto; }
+ #meta a.user-twitter, #stage .tag a.user-twitter { color: #7fb894; }
+ #meta a.user-twitter:hover, #stage .tag a.user-twitter:hover { color: #9fe6b8; }
+ .user-twitter svg { display: block; width: 12px; height: 12px; }
  #stage .loader { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; }
  #stage .loader.on { display: flex; }
  #stage .loader::after { content: ''; width: 26px; height: 26px; border: 2px solid #1f4430; border-top-color: #8fe3ab; border-radius: 50%; animation: coilspin .8s linear infinite; }
@@ -165,13 +169,17 @@ script
   };
   const say = (text, bad) => { status.textContent = text || ''; status.classList.toggle('bad', !!bad); };
   let activeTags = {};
+  let activeTwitters = {};
   const parseName = value => {
    const raw = (value || '').trim();
-   const hash = raw.indexOf('~');
-   const tag = hash >= 0 ? raw.slice(hash + 1).replace(/[^A-Za-z0-9_.-]/g, '') : '';
-   const user = hash >= 0 ? raw.slice(0, hash) : raw;
+   const at = raw.lastIndexOf('@');
+   const twitter = at > 0 ? raw.slice(at + 1).replace(/[^A-Za-z0-9_]/g, '') : '';
+   const rest = at > 0 ? raw.slice(0, at) : raw;
+   const mark = rest.indexOf('~');
+   const tag = mark >= 0 ? rest.slice(mark + 1).replace(/[^A-Za-z0-9_.-]/g, '') : '';
+   const user = mark >= 0 ? rest.slice(0, mark) : rest;
    const match = user.match(/github\.com\/([A-Za-z0-9-]+)/i);
-   return { name: (match ? match[1] : user).replace(/[^A-Za-z0-9-]/g, ''), tag };
+   return { name: (match ? match[1] : user).replace(/[^A-Za-z0-9-]/g, ''), tag, twitter };
   };
   const usernameOf = value => parseName(value).name;
   // + is AND, | is OR, commas merge counts, spaces lay out a grid. Cap 32.
@@ -180,6 +188,7 @@ script
    const chunks = String(value || '').trim().replace(/\s*\+\s*/g, '+').replace(/\s*\|\s*/g, '|').replace(/\s*,\s*/g, ',').split(/\s+/);
    const groups = [];
    const tags = {};
+   const twitters = {};
    let extra = 0, total = 0;
    const push = (type, names, min) => {
     if (names.length < min) { extra += names.length; return; }
@@ -192,6 +201,7 @@ script
     const parsed = parseName(part);
     if (!parsed.name) return '';
     if (parsed.tag) tags[parsed.name.toLowerCase()] = parsed.tag;
+    if (parsed.twitter) twitters[parsed.name.toLowerCase()] = parsed.twitter;
     return parsed.name;
    };
    for (const chunk of chunks) {
@@ -200,8 +210,11 @@ script
     else push('merge', chunk.split(',').map(parsePart).filter(Boolean), 1);
    }
    const mark = { and: '+', or: '|', merge: ',' };
-   const withTag = name => tags[name.toLowerCase()] ? name + '~' + tags[name.toLowerCase()] : name;
-   return { groups, extra, tags, text: groups.map(g => g.names.map(withTag).join(mark[g.type] || ',')).join(' ') };
+   const withMeta = name => {
+    const key = name.toLowerCase();
+    return name + (tags[key] ? '~' + tags[key] : '') + (twitters[key] ? '@' + twitters[key] : '');
+   };
+   return { groups, extra, tags, twitters, text: groups.map(g => g.names.map(withMeta).join(mark[g.type] || ',')).join(' ') };
   };
   // Be liberal in what we accept: any shape, any common date format.
   const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
@@ -515,11 +528,15 @@ script
   };
   const summary = (title, days) => title + ' · ' + totalOf(days).toLocaleString() + ' contributions · ' + spanOf(days) + ' years';
   const escapeText = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const BIRD = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.953 4.57a10 10 0 0 1-2.825.775 4.958 4.958 0 0 0 2.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 0 0-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 0 0-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 0 1-2.228-.616v.06a4.923 4.923 0 0 0 3.946 4.827 4.996 4.996 0 0 1-2.212.085 4.936 4.936 0 0 0 4.604 3.417 9.867 9.867 0 0 1-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 0 0 7.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0 0 24 4.59z"/></svg>';
   const ghLink = name => {
-   const tag = activeTags[String(name).toLowerCase()];
+   const key = String(name).toLowerCase();
+   const tag = activeTags[key];
+   const twitter = activeTwitters[key];
    const suffix = tag ? ' <span class="user-tag">' + escapeText(tag) + '</span>' : '';
+   const bird = twitter ? ' <a class="user-twitter" href="https://x.com/' + encodeURIComponent(twitter) + '" target="gitCoilTwitter" rel="noopener noreferrer" title="@' + escapeText(twitter) + '" aria-label="Twitter: @' + escapeText(twitter) + '">' + BIRD + '</a>' : '';
    const label = /^[A-Za-z0-9-]+$/.test(name) ? '<a href="https://github.com/' + encodeURIComponent(name) + '" target="_blank" rel="noopener">' + name + '</a>' : escapeText(name);
-   return label + suffix;
+   return label + suffix + bird;
   };
   const linkedTitle = (names, mode) => names.map(ghLink).join(mode === 'or' ? ' | ' : ' + ');
   const legendHtml = '<span class="legend"><span class="key"><i class="swatch all"></i> all</span><span class="key"><i class="swatch some"></i> some</span></span>';
@@ -664,17 +681,21 @@ script
   };
   // Load public profile(s), or any dropped JSON/CSV. Cells fill in as data arrives.
   const load = async raw => {
-   const { groups, extra, text, tags } = parseUsers(raw);
+   const { groups, extra, text, tags, twitters } = parseUsers(raw);
    if (!groups.length) { say('Enter a GitHub username or profile URL.', true); return; }
    const token = ++loadToken;
    activeTags = tags || {};
+   activeTwitters = twitters || {};
    input.value = text;
    setLink(text);
    const wanted = [...new Set(groups.flatMap(group => group.names))];
    const fetched = {}, failed = {};
    const drawn = new Array(groups.length).fill(false);
    const sep = { and: ' + ', or: ' | ', merge: ', ' };
-   const labelOf = group => group.names.map(name => activeTags[name.toLowerCase()] ? name + '~' + activeTags[name.toLowerCase()] : name).join(sep[group.type] || ', ');
+   const labelOf = group => group.names.map(name => {
+    const key = name.toLowerCase();
+    return name + (activeTags[key] ? '~' + activeTags[key] : '') + (activeTwitters[key] ? '@' + activeTwitters[key] : '');
+   }).join(sep[group.type] || ', ');
    const settled = group => group.names.every(name => fetched[name] || failed[name]);
    const buildEntry = group => {
     const ok = group.names.filter(name => fetched[name]);
@@ -755,6 +776,7 @@ script
   const readFile = file => {
    loadToken++;
    activeTags = {};
+   activeTwitters = {};
    say('Reading ' + file.name + '…');
    file.text().then(text => {
     const days = toDays(parseArchive(text, file.name));
