@@ -7,6 +7,7 @@
 !s/qrcode/qrcode.js
 !s/bychn/bychn.js
 !s/ripper/lame.js
+!s/shrinker/mp4-muxer.js
 *.zip
 *.csv
 output/

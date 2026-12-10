@@ -1,0 +1,303 @@
+title Shrinker — Movie in. Smaller movie out.
+description Drop a movie. Slide to the file size you want. Get a much smaller MP4. Runs privately in your browser.
+baseUrl https://knowbooks.com/s/shrinker/
+openGraphImage og.png
+favicon favicon.svg
+permalink index.html
+htmlLang en
+buildHtml
+metaTags
+
+header
+ a Shrinker
+  href ./
+  addClass wordmark
+ a Source ↗
+  href https://github.com/breck7/knowbooks.com/tree/main/s/shrinker
+  addClass privacy
+main
+ div MOVIE → SMALLER MOVIE
+  addClass eyebrow
+ h1 Shrink the movie.
+ Drop a movie file. Slide to the size you want. Download a much smaller MP4.
+  addClass subtitle
+ button
+  id drop
+  type button
+  aria-label Choose or drop a movie file
+  span ↧
+   addClass drop-icon
+  strong Drop a movie here
+  span or click to choose
+ input
+  type file
+  id picker
+  addClass file-input
+ div
+  id fileinfo
+  addClass panel
+ div
+  id target
+  addClass panel
+ input
+  type range
+  id size
+  min 0
+  max 1000
+  value 0
+  aria-label Target file size
+  addClass panel
+ div Smaller file ← → Better picture
+  id scale
+  addClass panel
+ div
+  id plan
+  addClass panel
+ button Shrink it
+  id go
+  type button
+  addClass panel
+ div
+  id bar
+  addClass progress
+  div
+   id fill
+ div
+  id status
+  role status
+ div
+  id result
+ div Your file never leaves this browser. The audio stays at 128 kbps stereo. Only the picture shrinks.
+  addClass footnote
+footer
+ a Free software from Knowbooks.com
+  href ../index.html
+
+mp4-muxer.js
+script
+ (() => {
+  const $ = id => document.getElementById(id);
+  const picker = $('picker'), drop = $('drop'), status = $('status'), size = $('size'), go = $('go'), fill = $('fill'), result = $('result');
+  picker.accept = 'video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.ogv';
+  const AUDIO = 128000, FLOOR = 120000, SAFE = 0.97;
+  // [short side in pixels, frames per second, smallest video bits per second that looks fine at that size]
+  const tiers = [[1080, 30, 3000000], [720, 30, 1400000], [480, 30, 650000], [360, 24, 300000], [240, 15, 120000]];
+  const say = (message, error = false) => {status.textContent = message; status.classList.toggle('error', error);};
+  const mb = b => b >= 1e6 ? (b / 1e6).toFixed(b >= 1e7 ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+  const clock = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  let file, meta, active = false, url, outURL, lo, hi;
+  const release = () => {for (const u of [url, outURL]) if (u) URL.revokeObjectURL(u); url = outURL = null;};
+  const targetBytes = () => lo * Math.pow(hi / lo, size.value / 1000);
+  function planFor(bytes) {
+   const audio = meta.audio ? AUDIO : 0;
+   const vbr = Math.max(FLOOR / 2, (bytes * 8 / meta.duration - audio) * SAFE);
+   const tier = tiers.find(t => vbr >= t[2]) || tiers[4];
+   const short = Math.min(meta.w, meta.h), side = Math.min(tier[0], short), scale = side / short;
+   let fps = Math.min(tier[1], meta.fps);
+   if (vbr < 80000) fps = Math.min(fps, 12);
+   const even = n => Math.max(2, Math.round(n / 2) * 2);
+   return {vbr, side, fps, w: even(meta.w * scale), h: even(meta.h * scale), audio};
+  }
+  function describe() {
+   const bytes = targetBytes(), p = planFor(bytes);
+   $('target').textContent = mb(bytes);
+   $('plan').textContent = 'Original ' + mb(file.size) + ' → about ' + mb(bytes) + ' · ' + p.h + 'p-class ' + p.w + '×' + p.h + ' at ' + p.fps + ' fps · video ' + Math.round(p.vbr / 1000) + ' kbps · ' + (p.audio ? 'audio 128 kbps stereo' : 'no audio');
+  }
+  const probeFps = v => new Promise(done => {
+   if (!v.requestVideoFrameCallback) return done(30);
+   let first = null, last = 0, n = 0, over = false;
+   const finish = () => {if (over) return; over = true; v.pause(); done(n > 2 && last > first ? Math.max(10, Math.min(60, Math.round(n / (last - first)))) : 30);};
+   const step = (now, m) => {
+    if (first === null) first = m.mediaTime; else {n++; last = m.mediaTime;}
+    if (n >= 15 || m.mediaTime > Math.min(1.5, v.duration)) finish(); else v.requestVideoFrameCallback(step);
+   };
+   v.requestVideoFrameCallback(step);
+   v.play().catch(finish);
+   setTimeout(finish, 2500);
+  });
+  async function open(f) {
+   if (active || !f) return;
+   if (f.size > 1024 * 1024 * 1024) {say('This file is too large to shrink in the browser. Try a shorter clip.', true); return;}
+   active = true; drop.disabled = true; release(); result.textContent = ''; document.body.classList.remove('ready'); fill.style.width = '0';
+   try {
+    say(f.size > 80 * 1024 * 1024 ? 'Large files may run out of memory. Reading…' : 'Reading…');
+    url = URL.createObjectURL(f);
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    await new Promise((ok, no) => {v.onloadeddata = ok; v.onerror = () => no(new Error('This browser could not play that video. Try an MP4, MOV, or WEBM.'));});
+    if (!v.videoWidth || !isFinite(v.duration) || v.duration <= 0) throw new Error('That file has no video to shrink.');
+    const fps = await probeFps(v);
+    v.currentTime = 0;
+    say('Reading the audio…');
+    let abuf = null;
+    try {
+     const ctx = new (window.AudioContext || window.webkitAudioContext)({sampleRate: 48000});
+     abuf = await ctx.decodeAudioData(await f.arrayBuffer());
+     await ctx.close();
+    } catch {abuf = null;}
+    file = f; meta = {v, w: v.videoWidth, h: v.videoHeight, duration: v.duration, fps, abuf, audio: !!abuf};
+    const floorBytes = meta.duration * (FLOOR + (meta.audio ? AUDIO : 0)) / 8;
+    lo = floorBytes; hi = Math.max(f.size, floorBytes * 2);
+    const watchable = meta.duration * (tiers[3][2] / SAFE + 1000 + (meta.audio ? AUDIO : 0)) / 8;
+    size.value = Math.round(Math.max(0, Math.min(1, Math.log(watchable / lo) / Math.log(hi / lo))) * 1000);
+    $('fileinfo').textContent = f.name + ' · ' + mb(f.size) + ' · ' + clock(meta.duration) + ' · ' + meta.w + '×' + meta.h + ' · ~' + fps + ' fps';
+    describe();
+    document.body.classList.add('ready');
+    say(hi <= floorBytes * 2 ? 'This one is already close to as small as it gets.' : 'Pick a size, then press Shrink it.');
+   } catch (error) {
+    say(error.message || 'Could not read this file.', true);
+   } finally {
+    active = false; drop.disabled = false; picker.value = '';
+   }
+  }
+  async function shrink() {
+   if (active || !file) return;
+   active = true; go.disabled = size.disabled = drop.disabled = true; result.textContent = ''; fill.style.width = '0';
+   const started = performance.now(), p = planFor(targetBytes()), target = targetBytes();
+   try {
+    if (!window.VideoEncoder || !window.AudioEncoder || !window.VideoFrame) throw new Error('This browser cannot encode video. Try a recent Chrome, Edge, or Safari.');
+    let acfg = null, acodec = 'aac';
+    if (meta.audio) {
+     acfg = {codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: AUDIO};
+     if (!(await AudioEncoder.isConfigSupported(acfg)).supported) {
+      acfg = {codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: AUDIO}; acodec = 'opus';
+      if (!(await AudioEncoder.isConfigSupported(acfg)).supported) throw new Error('This browser cannot encode audio.');
+     }
+    }
+    let vcfg = null;
+    for (const codec of [p.w * p.h > 921600 ? 'avc1.640028' : 'avc1.64001f', 'avc1.4d001f', 'avc1.42001f']) {
+     for (const mode of ['constant', 'variable']) {
+      const c = {codec, width: p.w, height: p.h, bitrate: Math.round(p.vbr), framerate: p.fps, bitrateMode: mode, latencyMode: 'quality', avc: {format: 'avc'}};
+      if (!vcfg && (await VideoEncoder.isConfigSupported(c)).supported) vcfg = c;
+     }
+    }
+    if (!vcfg) throw new Error('This browser cannot encode H.264 video at this size.');
+    const muxer = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset',
+     video: {codec: 'avc', width: p.w, height: p.h, frameRate: p.fps},
+     audio: acfg ? {codec: acodec, sampleRate: 48000, numberOfChannels: 2} : undefined});
+    let failure = null;
+    const progress = (fraction, label) => {
+     fill.style.width = (fraction * 100).toFixed(1) + '%';
+     const spent = (performance.now() - started) / 1000;
+     say(label + ' ' + Math.round(fraction * 100) + '%' + (fraction > 0.05 ? ' · about ' + clock(spent / fraction - spent) + ' left' : ''));
+    };
+    if (acfg) {
+     const ae = new AudioEncoder({output: (c, m) => muxer.addAudioChunk(c, m), error: e => {failure = e;}});
+     ae.configure(acfg);
+     let L = meta.abuf.getChannelData(0), R = meta.abuf.numberOfChannels > 1 ? meta.abuf.getChannelData(1) : L;
+     if (meta.abuf.numberOfChannels > 2) {
+      const C = meta.abuf.getChannelData(2); L = L.map((x, i) => x + C[i] * 0.707); R = R.map((x, i) => x + C[i] * 0.707);
+     }
+     const total = Math.min(L.length, Math.ceil(meta.duration * 48000)), block = 8192;
+     for (let i = 0; i < total; i += block) {
+      const n = Math.min(block, total - i), d = new Float32Array(n * 2);
+      d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
+      const a = new AudioData({format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / 48000), data: d});
+      ae.encode(a); a.close();
+      if (failure) throw failure;
+      while (ae.encodeQueueSize > 16) await tick();
+      if ((i / block) % 16 === 0) {progress(i / total * 0.05, 'Encoding audio…'); await tick();}
+     }
+     await ae.flush(); ae.close();
+    }
+    const ve = new VideoEncoder({output: (c, m) => muxer.addVideoChunk(c, m), error: e => {failure = e;}});
+    ve.configure(vcfg);
+    const canvas = document.createElement('canvas'); canvas.width = p.w; canvas.height = p.h;
+    const g = canvas.getContext('2d'); g.imageSmoothingQuality = 'high';
+    const v = meta.v, frames = Math.max(1, Math.floor(meta.duration * p.fps)), step = 1e6 / p.fps;
+    for (let i = 0; i < frames; i++) {
+     const t = Math.min(meta.duration - 0.001, (i + 0.5) / p.fps);
+     await new Promise((ok, no) => {
+      const timer = setTimeout(() => no(new Error('The video stopped responding at ' + clock(t) + '.')), 20000);
+      v.onseeked = () => {clearTimeout(timer); ok();};
+      v.currentTime = t;
+     });
+     g.drawImage(v, 0, 0, p.w, p.h);
+     const frame = new VideoFrame(canvas, {timestamp: Math.round(i * step), duration: Math.round(step)});
+     ve.encode(frame, {keyFrame: i % (p.fps * 2) === 0});
+     frame.close();
+     if (failure) throw failure;
+     while (ve.encodeQueueSize > 6) await tick();
+     if (i % 5 === 0) {progress(0.05 + i / frames * 0.95, 'Shrinking the video…'); await tick();}
+    }
+    await ve.flush(); ve.close();
+    muxer.finalize();
+    const blob = new Blob([muxer.target.buffer], {type: 'video/mp4'});
+    outURL = URL.createObjectURL(blob);
+    const name = file.name.replace(/\.[^.]+$/, '') + '.shrunk.mp4';
+    fill.style.width = '100%';
+    const preview = document.createElement('video'); preview.src = outURL; preview.controls = true; preview.playsInline = true; preview.id = 'preview';
+    const a = document.createElement('a'); a.href = outURL; a.download = name; a.id = 'download'; a.textContent = 'Download ' + name + ' · ' + mb(blob.size);
+    const note = document.createElement('div'); note.id = 'note';
+    note.textContent = mb(file.size) + ' → ' + mb(blob.size) + ' (' + Math.round(blob.size / file.size * 100) + '% of the original, target ' + mb(target) + ') · ' + p.w + '×' + p.h + ' at ' + p.fps + ' fps · took ' + clock((performance.now() - started) / 1000);
+    result.replaceChildren(preview, a, note);
+    say('Done.');
+    result.dataset.bytes = blob.size;
+   } catch (error) {
+    say(error.message || 'Could not shrink this file.', true);
+   } finally {
+    active = false; go.disabled = size.disabled = drop.disabled = false;
+   }
+  }
+  drop.onclick = () => picker.click();
+  picker.onchange = () => open(picker.files[0]);
+  size.oninput = describe;
+  go.onclick = shrink;
+  for (const name of ['dragenter', 'dragover']) document.addEventListener(name, event => {event.preventDefault(); if (!active) drop.classList.add('dragging');});
+  document.addEventListener('dragleave', event => {if (!event.relatedTarget) drop.classList.remove('dragging');});
+  document.addEventListener('drop', event => {event.preventDefault(); drop.classList.remove('dragging'); if (event.dataTransfer.files.length !== 1) {if (!active) say('Drop one file at a time.', true); return;} open(event.dataTransfer.files[0]);});
+  window.addEventListener('pagehide', release);
+ })();
+
+css
+ :root { font-family: Arial, Helvetica, sans-serif; color: #292c28; background: #f8f6ee; color-scheme: light; }
+ * { box-sizing: border-box; }
+ body { margin: 0; padding: 24px 32px; min-height: 100svh; display: flex; flex-direction: column; }
+ a { color: inherit; }
+ header, footer, main { width: 100%; max-width: 640px; margin: auto; }
+ header { display: flex; justify-content: space-between; align-items: center; margin: 0 auto 28px; }
+ .wordmark { font-family: Georgia, serif; font-weight: 900; font-size: 31px; text-decoration: none; letter-spacing: -1.5px; }
+ .privacy { font-size: 12px; color: #66695d; text-decoration: none; }
+ .privacy:before { content: '●'; color: #688267; margin-right: 8px; }
+ .eyebrow { font-size: 10px; letter-spacing: 2px; font-weight: bold; color: #3c5a45; }
+ h1 { font-family: Georgia, serif; letter-spacing: -1.5px; font-weight: normal; font-size: clamp(32px, 6vw, 48px); margin: 12px 0; }
+ .subtitle { font-size: 15px; color: #76796f; margin-bottom: 24px; }
+ #drop { width: 100%; min-height: 200px; background: #fffef9; border: 1.5px dashed #b8b9a7; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: #292c28; }
+ #drop:hover, #drop.dragging { background: #eef3ea; border-color: #3c5a45; }
+ #drop strong { font-size: 17px; }
+ #drop span:last-child { font-size: 12px; color: #75796c; }
+ .drop-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #ececde; font-size: 30px; margin-bottom: 4px; }
+ body.ready #drop { min-height: 120px; padding: 16px; }
+ .panel { display: none; }
+ body.ready .panel { display: block; }
+ body.ready .progress { display: block; }
+ #fileinfo { font-size: 12px; color: #66695d; margin-top: 16px; word-break: break-all; }
+ #target { font-family: Georgia, serif; font-size: 40px; letter-spacing: -1.5px; margin-top: 8px; }
+ #size { width: 100%; margin: 8px 0 0; accent-color: #3c5a45; }
+ #scale { font-size: 11px; color: #808377; margin-top: 2px; }
+ #plan { font-size: 13px; line-height: 1.5; color: #4d5148; margin-top: 12px; }
+ #go { margin-top: 16px; padding: 12px 26px; border-radius: 10px; border: 0; background: #243d32; color: #f4efe4; font-weight: bold; font-size: 15px; cursor: pointer; }
+ #go:hover:not(:disabled) { background: #3c5a45; }
+ #go:disabled, #size:disabled { opacity: .5; cursor: default; }
+ .progress { display: none; height: 6px; border-radius: 3px; background: #e6e4d6; margin-top: 18px; overflow: hidden; }
+ #fill { height: 100%; width: 0; background: #688267; }
+ #status { font-size: 13px; line-height: 1.5; color: #76624a; margin-top: 12px; min-height: 1.5em; }
+ #status.error { color: #b0392b; }
+ #result { margin-top: 8px; }
+ #preview { display: block; width: 100%; max-height: 360px; background: #000; border-radius: 10px; }
+ #download { display: inline-block; margin-top: 12px; font-weight: bold; color: #243d32; }
+ #note { font-size: 12px; color: #66695d; margin-top: 6px; }
+ .footnote { font-size: 11px; color: #777b6f; margin-top: 16px; }
+ footer { font-size: 11px; color: #808377; margin: 28px auto 0; }
+ footer a { text-decoration: none; }
+ button { font: inherit; background: none; }
+ .file-input { display: none !important; }
+ button:focus-visible, a:focus-visible, #size:focus-visible { outline: 3px solid #3c5a45; outline-offset: 4px; }
+ @media (max-width: 700px) { body { padding: 16px; } .wordmark { font-size: 26px; } #drop { min-height: 160px; } }
+
+// Procedures
+// Build: from this folder run `node /Users/breck/scroll/scroll.js build`, same as ripper. It writes index.html.
+// Libraries: mp4-muxer.js is vendored from mp4-muxer 5.2.2 (MIT, see mp4-muxer.LICENSE). No CDNs, no web fonts, nothing hosted elsewhere. To update, download the new build file into this folder and keep the license beside it.
+// Approach: WebCodecs (VideoEncoder H.264 plus AudioEncoder AAC) with mp4-muxer. The video element is seeked frame by frame, so any format the browser can play works without a demuxer. Audio is decoded once with Web Audio and always encoded at 128 kbps stereo. Only the picture is shrunk.
+// Test: make a clip with `ffmpeg -f lavfi -i testsrc=size=1920x1080:rate=30 -f lavfi -i sine=frequency=440 -t 20 -c:v libx264 -c:a aac test.mp4`, open index.html in Chrome, drop it, try a few slider positions, and check the download with ffprobe.
