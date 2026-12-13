@@ -93,6 +93,7 @@ css
  body.scroll #particles{display:block}body.scroll #classic{display:none}
  body.html #htmlView{display:block}body.html #classic,body.html #particles{display:none}
  #accelerators{width:100%;border-collapse:collapse;font-size:15px}#accelerators td,#accelerators th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}#accelerators a{color:var(--sage);font-weight:600}
+ #accelerators input[type=checkbox]{width:auto;margin:0;accent-color:var(--sage);cursor:pointer}#accelerators tr.off td:not(:first-child){opacity:.45}
  dialog{max-width:720px;width:92vw;border:0;border-radius:16px;padding:24px;background:var(--paper)}dialog::backdrop{background:#0006}
  dialog label button,#closeMail{font-size:12px;border:1px solid var(--sage);background:none;border-radius:99px;padding:2px 10px;cursor:pointer}#closeMail{float:right;font-size:18px}
  #body{min-height:40vh;font:14px/1.5 ui-monospace,Menlo,monospace}
@@ -106,15 +107,45 @@ script
  const askers = q => accelerators.filter(a => q.askedBy.split(" ").includes(a.id)).map(a => a.firm)
  const $ = id => document.getElementById(id)
  let data = {}
+ // Filter: which accelerators are checked in the table at the bottom. Unchecked ones drop out, and questions
+ // none of the checked accelerators ask are hidden. Saved in the URL as ?filter=only:yc,blue or ?filter=not:thiel.
+ const accIds = accelerators.map(a => a.id)
+ let checked = new Set(accIds)
+ const isShown = q => q.askedBy.split(" ").some(id => checked.has(id))
+ const shownQuestions = () => questions.filter(isShown)
  // Patch (https://breck.lol/patch.html): rows split by &, cells by =. Each line of an answer is a cell.
  const enc = s => encodeURIComponent(s).replace(/%20/g, "+")
  const dec = s => decodeURIComponent(s.replace(/\+/g, "%20"))
  const toPatch = d => Object.keys(d).filter(k => d[k]).map(k => [k, ...d[k].split("\n")].map(enc).join("=")).join("&")
  const fromPatch = s => Object.fromEntries(s.replace(/^[?#]/, "").split("&").filter(r => r).map(r => r.split("=").map(dec)).map(([k, ...v]) => [k, v.join("\n")]))
  // Query strings over 1500 chars go in the hash so GitHub Pages/CDNs don't 414.
+ // Use the shorter list: only:checked if fewer are checked, otherwise not:unchecked. All checked means no filter.
+ const filterValue = () => {
+  const on = accIds.filter(id => checked.has(id)), off = accIds.filter(id => !checked.has(id))
+  if (!off.length) return ""
+  return on.length < off.length ? "only:" + on.join(",") : "not:" + off.join(",")
+ }
  const shareUrl = (d = data) => {
-  const qs = toPatch(d), base = location.origin + location.pathname
-  return qs ? base + (qs.length > 1500 ? "#" : "?") + qs : base
+  const qs = toPatch(d), f = filterValue(), base = location.origin + location.pathname
+  const query = [qs && qs.length <= 1500 ? qs : "", f ? "filter=" + f : ""].filter(Boolean).join("&")
+  return base + (query ? "?" + query : "") + (qs.length > 1500 ? "#" + qs : "")
+ }
+ // Answers come from the hash if it has any, else from the query. filter is not an answer.
+ const answersFromUrl = () => {
+  const strip = s => s.replace(/^[?#]/, "").split("&").filter(r => r && r.split("=")[0] !== "filter").join("&")
+  const hash = strip(location.hash)
+  return fromPatch(hash || strip(location.search))
+ }
+ // Clauses are separated by ; so more can be added later. only:/include: keep just those ids, not:/exclude: drop them.
+ const readFilter = () => {
+  checked = new Set(accIds)
+  const f = new URLSearchParams(location.search).get("filter") || ""
+  f.split(";").filter(Boolean).forEach(clause => {
+   const [op, list = ""] = clause.split(":")
+   const ids = list.split(",").filter(id => accIds.includes(id))
+   if (op === "only" || op === "include") checked = new Set(ids)
+   if (op === "not" || op === "exclude") ids.forEach(id => checked.delete(id))
+  })
  }
  // Scroll: one particle per answer. Multiline answers are indented one space.
  // Utils.linkify from scrollsdk — the same helper Scroll uses to auto-link URLs in paragraphs.
@@ -124,8 +155,8 @@ script
   return text.replace(/(([a-zA-Z0-9\-\_\.])+@[a-zA-Z\_]+?(\.[a-zA-Z]{2,6})+)/gim, '<a href="mailto:$1">$1</a>')
  }
  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
- const toHtml = d => questions.filter(q => d[q.id]).map(q => "<section><h2>" + esc(q.ask) + "</h2>" + d[q.id].split("\n").map(line => "<p>" + linkify(esc(line)) + "</p>").join("") + "</section>").join("")
- const toScroll = d => questions.filter(q => d[q.id]).map(q => q.field === "text" ? q.id + "\n " + d[q.id].replace(/\n/g, "\n ") : q.id + " " + d[q.id]).join("\n")
+ const toHtml = d => shownQuestions().filter(q => d[q.id]).map(q => "<section><h2>" + esc(q.ask) + "</h2>" + d[q.id].split("\n").map(line => "<p>" + linkify(esc(line)) + "</p>").join("") + "</section>").join("")
+ const toScroll = d => shownQuestions().filter(q => d[q.id]).map(q => q.field === "text" ? q.id + "\n " + d[q.id].replace(/\n/g, "\n ") : q.id + " " + d[q.id]).join("\n")
  const fromScroll = s => {
   const d = {}
   let key
@@ -137,18 +168,36 @@ script
  }
  const render = source => {
   if (source !== "form") questions.forEach(q => $("q-" + q.id).value = data[q.id] || "")
+  questions.forEach(q => $("row-" + q.id).hidden = !isShown(q))
   if (source !== "scroll") $("particles").value = toScroll(data)
   $("htmlView").innerHTML = toHtml(data)
   history.replaceState(null, "", shareUrl())
-  $("accelerators").innerHTML = "<tr><th>Accelerator</th><th>Based in</th><th>Invests</th><th>Startups funded</th><th>X</th><th>Answered</th></tr>" + accelerators.map(a => {
+  const all = checked.size === accIds.length
+  $("accelerators").innerHTML = "<tr><th><input type=checkbox id=checkAll title='Check or uncheck all' aria-label='Check or uncheck all'" + (all ? " checked" : "") + "></th><th>Accelerator</th><th>Based in</th><th>Invests</th><th>Startups funded</th><th>X</th><th>Answered</th></tr>" + accelerators.map(a => {
    const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id))
-   return `<tr><td><a href="${a.applyUrl}" target="_blank" rel="noopener">${a.firm} ↗</a></td><td>${a.basedIn}</td><td>${a.invests}</td><td>${a.funded}</td><td><a href="https://x.com/${a.x}" target="_blank" rel="noopener">@${a.x}</a></td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
+   const on = checked.has(a.id)
+   return `<tr class="${on ? "" : "off"}"><td><input type=checkbox data-acc="${a.id}" aria-label="Include ${a.firm}"${on ? " checked" : ""}></td><td><a href="${a.applyUrl}" target="_blank" rel="noopener">${a.firm} ↗</a></td><td>${a.basedIn}</td><td>${a.invests}</td><td>${a.funded}</td><td><a href="https://x.com/${a.x}" target="_blank" rel="noopener">@${a.x}</a></td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
   }).join("")
+  const box = $("checkAll")
+  box.indeterminate = !all && checked.size > 0
  }
  const showLimit = 7;
- $("classic").innerHTML = questions.map(q => `<label for="q-${q.id}">${q.ask}<small>${askers(q).slice(0, showLimit).join(" · ")}${askers(q).length > showLimit ? ` · <details><summary>+${askers(q).length - showLimit} more</summary> ${askers(q).slice(showLimit).join(" · ")}</details>` : ""}</small></label>` + (q.field === "text" ? `<textarea id="q-${q.id}"></textarea>` : `<input id="q-${q.id}">`)).join("")
+ $("classic").innerHTML = questions.map(q => `<div id="row-${q.id}"><label for="q-${q.id}">${q.ask}<small>${askers(q).slice(0, showLimit).join(" · ")}${askers(q).length > showLimit ? ` · <details><summary>+${askers(q).length - showLimit} more</summary> ${askers(q).slice(showLimit).join(" · ")}</details>` : ""}</small></label>` + (q.field === "text" ? `<textarea id="q-${q.id}"></textarea>` : `<input id="q-${q.id}">`) + "</div>").join("")
  $("classic").addEventListener("input", e => { data[e.target.id.slice(2)] = e.target.value; render("form") })
- $("particles").addEventListener("input", () => { data = fromScroll($("particles").value); render("scroll") })
+ // Hidden questions aren't in the Scroll text, so keep their answers.
+ $("particles").addEventListener("input", () => {
+  const next = fromScroll($("particles").value)
+  questions.filter(q => !isShown(q) && data[q.id]).forEach(q => next[q.id] = data[q.id])
+  data = next
+  render("scroll")
+ })
+ $("accelerators").addEventListener("change", e => {
+  const box = e.target
+  if (box.id === "checkAll") checked = new Set(box.checked ? accIds : [])
+  else if (box.dataset.acc) box.checked ? checked.add(box.dataset.acc) : checked.delete(box.dataset.acc)
+  else return
+  render()
+ })
  const mode = name => {
   document.body.classList.toggle("scroll", name === "scroll")
   document.body.classList.toggle("html", name === "html")
@@ -160,13 +209,14 @@ script
  $("scrollMode").onclick = () => mode("scroll")
  $("htmlMode").onclick = () => mode("html")
  $("copyLink").onclick = () => navigator.clipboard.writeText(shareUrl()).then(() => $("copyLink").textContent = "Copied!")
- data = fromPatch(location.hash || location.search)
+ data = answersFromUrl()
+ readFilter()
  render()
- window.addEventListener("hashchange", () => { data = fromPatch(location.hash || location.search); render() })
+ window.addEventListener("hashchange", () => { data = answersFromUrl(); readFilter(); render() })
  $("submit").onclick = () => {
-  $("bcc").value = accelerators.map(a => a.applyEmail).join(", ")
+  $("bcc").value = accelerators.filter(a => checked.has(a.id)).map(a => a.applyEmail).join(", ")
   $("subject").value = "Application for " + (data.company || "")
-  $("body").value = "Made with uncommonApp: " + shareUrl() + "\n\n" + questions.filter(q => data[q.id]).map(q => "## " + q.ask + "\n\n" + data[q.id]).join("\n\n")
+  $("body").value = "Made with uncommonApp: " + shareUrl() + "\n\n" + shownQuestions().filter(q => data[q.id]).map(q => "## " + q.ask + "\n\n" + data[q.id]).join("\n\n")
   $("mailto").href = "mailto:?bcc=" + encodeURIComponent($("bcc").value) + "&subject=" + encodeURIComponent($("subject").value) + "&body=" + encodeURIComponent($("body").value)
   $("mail").showModal()
  }
