@@ -1,163 +1,122 @@
-title Knowbook Store - Franchise Blueprints
-description A combinator workshop + retail space as plain text, with a 3D walkthrough, a 2D sketch and totals.
+title Knowbooks Franchise Blueprints
+description Five Floorcraft blueprints for Knowbooks Build a Book shops, all drawn from one layouts file.
 buildHtml
-buildConcepts blueprints.csv blueprints.json blueprints.tsv
 theme gazette
 
-../../scroll/microlangs/floorcraft.parsers
+microlangs/floorcraft.parsers
 
 printTitle
-floorcraft
 
-room Store
- width 24ft
- depth 20ft
- height 9ft
- floor #a9a49b
- walls #e7e0d4
- door south 8ft 9ft 7ft
- door west 15ft 3ft
- window north 3ft 4ft
- window east 4ft 3ft
- outlet north 2ft
- outlet north 13ft
- outlet east 12ft 240
- outlet south 2ft
+Five starting layouts for a Knowbooks Build a Book shop, all drawn from one file, layouts.scroll, where each plan is a column. Every plan has a velcro and magnet station and an item wall where people pick durable tools to put inside their Knowbooks, plus an optional card station with a basic printer, a laminator and a paper cutter. Optional items are drawn faded with a dashed outline, and each plan shows totals with and without them. Orbit or walk each 3D view.
 
-block workbench
-name Workbench
-kind bench
-width 8ft
-depth 30in
-height 36in
-x 9ft
-y 0
-price 180
+## 1. 3D Printer Store (16 × 14 ft)
+ id printerStore
 
-block miterSaw
-name Miter Saw
-brand DeWalt
-model DWS779 12"
-width 25in
-depth 30in
-height 26in
-on workbench
-x 6
-watts 1800
-volts 120
-amps 15
-price 499
-paint #f2c200
+A store built around one multicolor Bambu Lab X1-Carbon Combo with AMS, on a printer bench with a filament shelf.
 
-block benchVise
-name Vise
-width 8in
-depth 10in
-height 7in
-on workbench
-x 80
-y 18
-price 90
-paint #4a6fa5
+datatable layouts.scroll
+ delimiter particles
+ where printerLayout notEmpty
+ floorcraft
+  layout printerLayout
+  room 3D Printer Store
+   width 16ft
+   depth 14ft
+   height 9ft
+   floor #a9a49b
+   walls #e7e0d4
+   door south 6ft 3ft 7ft
+   window north 2ft 4ft
+   outlet north 2ft
+   outlet north 10ft
+   outlet east 6ft
 
-block xtoolLaserCutter
-name xTool Laser Cutter
-brand xTool
-model P2 55W CO2
-width 38in
-depth 23in
-height 13in
-on laserCart
-watts 1100
-volts 120
-price 499
-paint #3b3f46
-notes Vent the exhaust out the north window.
+## 2. Laser Cutter Store (16 × 14 ft)
+ id laserStore
 
-block laserCart
-name Laser Cart
-kind storage
-width 40in
-depth 26in
-height 30in
-x 1ft
-y 1ft
-price 120
+A store built around an xTool M2 laser on a cart, with a foam shelf for foam sheets.
 
-block tableSaw
-name Table Saw
-brand SawStop
-model PCS 3HP
-width 69in
-depth 40in
-height 34in
-x 9ft
-y 9ft
-watts 3100
-volts 240
-amps 13
-price 3399
-paint #d9534f
-notes Keep 8 feet of clear outfeed behind it.
+datatable layouts.scroll
+ delimiter particles
+ where laserLayout notEmpty
+ floorcraft
+  layout laserLayout
+  room Laser Cutter Store
+   width 16ft
+   depth 14ft
+   height 9ft
+   floor #a9a49b
+   walls #e7e0d4
+   door south 6ft 3ft 7ft
+   window north 2ft 4ft
+   outlet north 2ft
+   outlet north 10ft
+   outlet east 6ft
 
-block shelf
-name Steel Shelf
-kind shelf
-width 48in
-depth 24in
-height 72in
-x 20ft
-y 1ft
-shelves 4
-holds skillSaw drill
-price 160
+## 3. Full Woodshop (30 × 24 ft)
+ id woodshop
 
-block skillSaw
-name Circular Saw
-brand SKIL
-model 5280-01
-width 14in
-depth 10in
-height 10in
-level 2
-watts 1800
-volts 120
-amps 15
-price 60
-paint #5c7cfa
+Everything in the printer and laser stores, plus a table saw, band saw, miter saw, dust collector and lumber rack.
 
-block drill
-name Drill Kit
-brand Milwaukee
-model M18
-width 18in
-depth 14in
-height 5in
-level 3
-price 199
-paint #c0392b
+datatable layouts.scroll
+ delimiter particles
+ where woodshopLayout notEmpty
+ floorcraft
+  layout woodshopLayout
+  room Full Woodshop
+   width 30ft
+   depth 24ft
+   height 10ft
+   floor #a9a49b
+   walls #e7e0d4
+   door south 10ft 9ft 7ft
+   door west 18ft 3ft
+   window north 3ft 4ft
+   window east 6ft 3ft
+   outlet north 2ft
+   outlet north 16ft
+   outlet east 12ft 240
+   outlet south 2ft
 
-block dustCollector
-name Dust Collector
-brand Jet
-model DC-1100VX
-width 36in
-depth 22in
-height 75in
-x 21ft
-y 10ft
-watts 1500
-volts 120
-amps 12
-price 899
-paint #2f6f4e
+## 4. Combo Maker Store (20 × 16 ft)
+ id comboStore
 
-block lumberRack
-name Lumber Rack
-kind rack
-width 10ft
-depth 14in
-height 60in
-x 1ft
-y 18ft
-price 140
+The Bambu Lab printer and the xTool M2 together, with no woodworking tools.
+
+datatable layouts.scroll
+ delimiter particles
+ where comboLayout notEmpty
+ floorcraft
+  layout comboLayout
+  room Combo Maker Store
+   width 20ft
+   depth 16ft
+   height 9ft
+   floor #a9a49b
+   walls #e7e0d4
+   door south 8ft 3ft 7ft
+   window north 3ft 4ft
+   window east 4ft 3ft
+   outlet north 2ft
+   outlet north 12ft
+   outlet east 8ft
+
+## 5. Pop-up Kiosk (10 × 8 ft)
+ id kiosk
+
+A small pop-up with the xTool M2, a foam shelf, and compact stations.
+
+datatable layouts.scroll
+ delimiter particles
+ where kioskLayout notEmpty
+ floorcraft
+  layout kioskLayout
+  room Pop-up Kiosk
+   width 10ft
+   depth 8ft
+   height 8ft
+   floor #a9a49b
+   walls #e7e0d4
+   door south 3ft 4ft 7ft
+   outlet north 1ft
+   outlet east 4ft

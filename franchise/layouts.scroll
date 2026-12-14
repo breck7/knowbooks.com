@@ -1,0 +1,278 @@
+printerBench
+ name Printer Bench
+ kind bench
+ width 6ft
+ depth 30in
+ height 30in
+ price 150
+ printerLayout 6in 6in
+ woodshopLayout 17ft 6in price 120 width 36in
+ comboLayout 6in 6in price 120 width 36in
+bambuPrinter
+ name Bambu Lab X1-Carbon Combo
+ brand Bambu Lab
+ model X1-Carbon Combo with AMS
+ width 15.3in
+ depth 15.3in
+ height 27in
+ watts 350
+ volts 120
+ price 1449
+ color #3b3f46
+ notes Printer is 15.3 x 15.3 x 18 in; height shown includes the AMS multicolor unit on top.
+ printerLayout on printerBench 6in 6in
+ woodshopLayout on printerBench 6in 6in
+ comboLayout on printerBench 6in 6in
+filamentShelf
+ name Filament Shelf
+ kind shelf
+ width 36in
+ depth 18in
+ height 72in
+ shelves 4
+ price 140
+ printerLayout 10ft 6in
+ comboLayout 13ft 6in
+itemWall
+ name Item Wall
+ kind shelf
+ width 8ft
+ depth 16in
+ height 84in
+ shelves 5
+ price 450
+ color #b5651d
+ notes People pick durable tools and items from the wall to put inside their Knowbooks.
+ printerLayout 176in 4ft rotate 90
+ laserLayout 176in 4ft rotate 90
+ woodshopLayout 344in 3ft rotate 90
+ comboLayout 224in 4ft rotate 90
+ kioskLayout 6in 6ft width 5ft
+velcroMagnetStation
+ name Velcro and Magnet Station
+ kind bench
+ width 48in
+ depth 24in
+ height 36in
+ price 180
+ notes Cutting and applying velcro and magnets to Knowbook trays.
+ printerLayout 6in 8ft
+ laserLayout 6in 8ft
+ woodshopLayout 14ft 19ft width 6ft
+ comboLayout 6in 9ft
+ kioskLayout 82in 6in width 32in
+assemblyTable
+ name Assembly Table
+ kind bench
+ width 6ft
+ depth 30in
+ height 36in
+ price 160
+ printerLayout 6ft 8ft
+ laserLayout 6ft 8ft
+ comboLayout 6ft 9ft
+cardStationTable
+ name Card Station Table
+ kind bench
+ width 48in
+ depth 24in
+ height 30in
+ price 120
+ optional true
+ printerLayout 10ft 11ft
+ laserLayout 10ft 11ft
+ woodshopLayout 22ft 19ft
+ comboLayout 13ft 12ft
+ kioskLayout 6ft 5ft price 100 depth 20in width 40in
+cardPrinter
+ name Basic Printer
+ width 17in
+ depth 14in
+ height 7in
+ watts 15
+ volts 120
+ price 80
+ optional true
+ color #555555
+ printerLayout on cardStationTable 1in 4in
+ laserLayout on cardStationTable 1in 4in
+ woodshopLayout on cardStationTable 1in 4in
+ comboLayout on cardStationTable 1in 4in
+ kioskLayout on cardStationTable 1in 3in
+laminator
+ name Laminator
+ width 18in
+ depth 6in
+ height 4in
+ watts 400
+ volts 120
+ price 60
+ optional true
+ color #777777
+ printerLayout on cardStationTable 19in 8in
+ laserLayout on cardStationTable 19in 8in
+ woodshopLayout on cardStationTable 19in 8in
+ comboLayout on cardStationTable 19in 8in
+ kioskLayout on cardStationTable 20in 2in
+paperCutter
+ name Paper Cutter
+ width 15in
+ depth 12in
+ height 3in
+ price 40
+ optional true
+ color #999999
+ printerLayout on cardStationTable 33in 6in
+ laserLayout on cardStationTable 33in 6in
+ woodshopLayout on cardStationTable 33in 6in
+ comboLayout on cardStationTable 33in 6in
+ kioskLayout on cardStationTable 20in 8in
+laserCart
+ name Laser Cart
+ kind storage
+ width 30in
+ depth 26in
+ height 30in
+ price 120
+ laserLayout 6in 6in
+ woodshopLayout 6in 6in
+ comboLayout 5ft 6in
+ kioskLayout 6in 6in
+xtoolM2
+ name xTool M2 Laser
+ brand xTool
+ model M2 10W
+ width 24in
+ depth 22.4in
+ height 7.1in
+ watts 120
+ volts 120
+ price 499
+ color #4a6fa5
+ notes Vent the exhaust outside.
+ laserLayout on laserCart
+ woodshopLayout on laserCart
+ comboLayout on laserCart
+ kioskLayout on laserCart
+foamShelf
+ name Foam Shelf
+ kind shelf
+ width 36in
+ depth 18in
+ height 60in
+ shelves 4
+ price 150
+ notes Holds foam sheets for the laser. 36 x 18 in shelves fit common 12 x 18 in foam sheets.
+ laserLayout 4ft 6in
+ woodshopLayout 4ft 6in
+ comboLayout 9ft 6in
+ kioskLayout 42in 6in
+workbench
+ name Workbench
+ kind bench
+ width 8ft
+ depth 30in
+ height 36in
+ price 180
+ woodshopLayout 8ft 0
+miterSaw
+ name Miter Saw
+ brand DeWalt
+ model DWS779 12in
+ width 25in
+ depth 30in
+ height 26in
+ watts 1800
+ volts 120
+ amps 15
+ price 499
+ color #f2c200
+ woodshopLayout on workbench 6
+benchVise
+ name Vise
+ width 8in
+ depth 10in
+ height 7in
+ price 90
+ color #4a6fa5
+ woodshopLayout on workbench 80 18
+tableSaw
+ name Table Saw
+ brand SawStop
+ model PCS 3HP
+ width 69in
+ depth 40in
+ height 34in
+ watts 3100
+ volts 240
+ amps 13
+ price 3399
+ color #d9534f
+ notes Keep 8 feet of clear outfeed behind it.
+ woodshopLayout 11ft 10ft
+bandSaw
+ name Band Saw
+ brand Rikon
+ model 10-326 14in
+ width 28in
+ depth 24in
+ height 70in
+ watts 1100
+ volts 120
+ price 900
+ color #d97706
+ woodshopLayout 6in 9ft
+shelf
+ name Steel Shelf
+ kind shelf
+ width 48in
+ depth 24in
+ height 72in
+ shelves 4
+ holds skillSaw drill
+ price 160
+ woodshopLayout 24ft 6in
+skillSaw
+ name Circular Saw
+ brand SKIL
+ model 5280-01
+ width 14in
+ depth 10in
+ height 10in
+ watts 1800
+ volts 120
+ amps 15
+ price 60
+ color #5c7cfa
+ woodshopLayout level 2
+drill
+ name Drill Kit
+ brand Milwaukee
+ model M18
+ width 18in
+ depth 14in
+ height 5in
+ price 199
+ color #c0392b
+ woodshopLayout level 3
+dustCollector
+ name Dust Collector
+ brand Jet
+ model DC-1100VX
+ width 36in
+ depth 22in
+ height 75in
+ watts 1500
+ volts 120
+ amps 12
+ price 899
+ color #2f6f4e
+ woodshopLayout 26ft 12ft
+lumberRack
+ name Lumber Rack
+ kind rack
+ width 10ft
+ depth 14in
+ height 60in
+ price 140
+ woodshopLayout 6in 21ft

@@ -81,6 +81,36 @@ Enter a ZIP code on knowbooks.com to see the fee, then buy a franchise. Payment 
 Questions? founders@knowbooks.com or 1-808-724-1776.
  link tel:+18087241776 1-808-724-1776
 
+## Blueprints
+
+Five starting layouts for a Knowbooks Build a Book shop, written as plain text with Floorcraft, all in one file, layouts.scroll, with one column per plan. Every plan has a velcro and magnet station and an item wall where people pick durable tools to put inside their Knowbooks, plus an optional card station with a basic printer, a laminator and a paper cutter. Optional items are drawn faded with a dashed outline, and each plan shows totals with and without them. The blueprints page shows all five, and you can orbit or walk each 3D view.
+ link blueprints.html See all five blueprints
+
+### 1. 3D Printer Store (16 × 14 ft)
+
+A store built around one multicolor Bambu Lab X1-Carbon Combo with AMS, on a printer bench with a filament shelf. See the 3D Printer Store blueprint.
+ link blueprints.html#printerStore 3D Printer Store blueprint
+
+### 2. Laser Cutter Store (16 × 14 ft)
+
+A store built around an xTool M2 laser on a cart, with a foam shelf for foam sheets. See the Laser Cutter Store blueprint.
+ link blueprints.html#laserStore Laser Cutter Store blueprint
+
+### 3. Full Woodshop (30 × 24 ft)
+
+Everything in the printer and laser stores, plus a table saw, band saw, miter saw, dust collector and lumber rack. See the Full Woodshop blueprint.
+ link blueprints.html#woodshop Full Woodshop blueprint
+
+### 4. Combo Maker Store (20 × 16 ft)
+
+The Bambu Lab printer and the xTool M2 together, with no woodworking tools. See the Combo Maker Store blueprint.
+ link blueprints.html#comboStore Combo Maker Store blueprint
+
+### 5. Pop-up Kiosk (10 × 8 ft)
+
+A small pop-up with the xTool M2, a foam shelf, and compact stations. See the Pop-up Kiosk blueprint.
+ link blueprints.html#kiosk Pop-up Kiosk blueprint
+
 footer
  addClass about-footer
  a Knowbooks
