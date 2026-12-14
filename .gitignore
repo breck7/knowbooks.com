@@ -14,3 +14,6 @@ output/
 *.pdf
 *.txt
 *.xml
+*.json
+*.csv
+*.tsv
