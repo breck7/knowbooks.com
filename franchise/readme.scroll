@@ -3,6 +3,7 @@ description A brochure for people who want to buy a Knowbooks franchise. Knowboo
 baseUrl https://knowbooks.com/
 openGraphImage og.png
 favicon knowbooksLogo.svg
+permalink index.html
 buildHtml
 metaTags
 
