@@ -58,6 +58,10 @@ header
    role status
   div
    id meta
+  a Download data
+   id downloadData
+   href #
+   addClass download-data
 div
  id vizTitle
  addClass viz-title
@@ -123,6 +127,9 @@ css
  #status { min-height: 16px; margin: 0; font-size: 12px; color: #6fae87; }
  #status.bad { color: #ff9a8a; }
  #meta { margin: 0; font-size: 12px; color: #88b79c; }
+ a.download-data { font-size: 12px; color: #7fb894; text-decoration: none; }
+ a.download-data:hover { text-decoration: underline; text-underline-offset: 3px; }
+ a.download-data[hidden] { display: none; }
  #meta .legend, #stage .tag .legend { display: inline-flex; gap: 8px; margin-left: 8px; }
  .key { display: inline-flex; align-items: center; gap: 4px; }
  .swatch { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
@@ -529,6 +536,7 @@ script
    clearViews();
    input.value = '';
    meta.textContent = '';
+   setDownload([]);
    setLink('');
    say('');
    stage.style.setProperty('--cols', 1);
@@ -830,11 +838,45 @@ script
    }
    throw lastError;
   };
+  // Download data: CSV with the date, then one column per loaded user, one row per day.
+  const downloadLink = $('downloadData');
+  downloadLink.hidden = true;
+  let downloadSeries = [], downloadName = 'gitCoil';
+  const csvCell = value => { const s = String(value); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csvOf = series => {
+   const dates = series.flatMap(s => s.days.length ? [s.days[0].date, s.days[s.days.length - 1].date] : []).sort();
+   if (!dates.length) return '';
+   const maps = series.map(s => new Map(s.days.map(day => [day.date, day.count])));
+   const lines = [['date', ...series.map(s => s.name)].map(csvCell).join(',')];
+   for (let t = Date.parse(dates[0] + 'T00:00:00Z'), end = Date.parse(dates[dates.length - 1] + 'T00:00:00Z'); t <= end; t += 86400000) {
+    const iso = new Date(t).toISOString().slice(0, 10);
+    lines.push([iso, ...maps.map(map => map.get(iso) || 0)].join(','));
+   }
+   return lines.join('\n') + '\n';
+  };
+  const setDownload = (series, name) => {
+   downloadSeries = series.filter(s => s.days && s.days.length);
+   downloadName = name || 'gitCoil';
+   downloadLink.hidden = !downloadSeries.length;
+  };
+  downloadLink.addEventListener('click', event => {
+   event.preventDefault();
+   if (!downloadSeries.length) return;
+   const url = URL.createObjectURL(new Blob([csvOf(downloadSeries)], { type: 'text/csv;charset=utf-8' }));
+   const a = document.createElement('a');
+   a.href = url;
+   a.download = downloadName.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') + '.csv';
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   // Load public profile(s), or any dropped JSON/CSV. Cells fill in as data arrives.
   const load = async raw => {
    const { groups, extra, text, tags, twitters, texts } = parseUsers(raw);
    if (!groups.length) { say('Enter a GitHub username or profile URL.', true); return; }
    const token = ++loadToken;
+   setDownload([]);
    activeTags = tags || {};
    activeTwitters = twitters || {};
    input.value = text;
@@ -934,11 +976,13 @@ script
     }
     if (extra) notes.push('Only the first ' + MAX_USERS + ' usernames are shown.');
     if (errors.length) notes.push(errors.join(' '));
+    setDownload(wanted.filter(name => fetched[name]).map(name => ({ name, days: fetched[name] })), 'gitCoil-' + wanted.filter(name => fetched[name]).join('-'));
     say(notes.join(' '), errors.length > 0);
    });
   };
   const readFile = file => {
    loadToken++;
+   setDownload([]);
    activeTags = {};
    activeTwitters = {};
    say('Reading ' + file.name + '…');
@@ -947,6 +991,7 @@ script
     if (!days.length) throw new Error('No contributions in that file');
     setLink('');
     showAll([{ days, names: [file.name], tag: file.name }]);
+    setDownload([{ name: file.name, days }], 'gitCoil-' + file.name.replace(/\.[^.]+$/, ''));
     say('');
    }).catch(error => say(error.message || 'Could not read that file.', true));
   };
@@ -961,7 +1006,7 @@ script
   zoomClose.addEventListener('click', closeZoom);
   addEventListener('keydown', event => { if (event.key === 'Escape' && zoomIndex >= 0) closeZoom(); });
   loadThree();
-  window.gitCoil = { parseUsers, parseName, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS, streakOf, readCachedDays, writeCachedDays, clearUserCache };
+  window.gitCoil = { csvOf, parseUsers, parseName, compareDays, mergeDays, readQuery, encodeQueryValue, overlapStats, formatStats, usernameOf, fillRange, ramp, RAMPS, streakOf, readCachedDays, writeCachedDays, clearUserCache };
   load(shared || DEFAULT);
   addEventListener('popstate', () => { showTitle(); load(readQuery() || DEFAULT); });
  })();
