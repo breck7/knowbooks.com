@@ -53,6 +53,10 @@ investsParser
  cue invests
  description Standard investment, from official terms pages as of Oct 2026.
  extends abstractQuestionMeasureParser
+shortParser
+ cue short
+ description Short amount and location shown under the program name in the sidebar.
+ extends abstractQuestionMeasureParser
 
 // Accelerators. To be included a firm needs applyEmail and x; readme.scroll skips any without both.
 
@@ -64,6 +68,7 @@ applyUrl https://www.ycombinator.com/apply
 applyEmail apply@ycombinator.com
 basedIn San Francisco, CA, USA
 invests $500k ($125k for 7% + $375k uncapped MFN SAFE)
+short $500k · San Francisco
 
 id techstars
 firm Techstars
@@ -73,6 +78,7 @@ applyUrl https://www.techstars.com/accelerators
 applyEmail startups@techstars.com
 basedIn Programs worldwide (HQ Boulder, CO, USA)
 invests $220k ($20k for 5% + $200k uncapped MFN SAFE); $100k in Asia-Pacific
+short $220k · Global
 
 id 500global
 firm 500 Global
@@ -82,6 +88,7 @@ applyUrl https://500.co/accelerator
 applyEmail partnerships@500.co
 basedIn San Francisco, CA, USA (plus regional programs)
 invests Varies: 500 Fellowship up to $50k upfront, up to $1M more; $35k program fee
+short Up to $50k + $1M · SF
 
 id antler
 firm Antler
@@ -91,6 +98,7 @@ applyUrl https://www.antler.co/apply
 applyEmail applications@antler.co
 basedIn 25+ cities (HQ Singapore)
 invests Varies by city: e.g. $150k for ~10% in Singapore, up to $400k with matching
+short Varies by city · 25+ cities
 
 id ef
 firm Entrepreneur First
@@ -100,6 +108,7 @@ applyUrl https://www.joinef.com/
 applyEmail applications@joinef.com
 basedIn San Francisco, USA and London, UK
 invests Up to $250k ($125k for 8% + optional $125k MFN SAFE)
+short Up to $250k · SF & London
 
 id plugandplay
 firm Plug and Play
@@ -109,6 +118,7 @@ applyUrl https://www.plugandplaytechcenter.com/
 applyEmail info@pnptc.com
 basedIn Sunnyvale, CA, USA (plus 50+ locations)
 invests No standard check; most programs are equity-free, investments case by case
+short Equity-free · Sunnyvale, CA
 
 id masschallenge
 firm MassChallenge
@@ -118,6 +128,7 @@ applyUrl https://masschallenge.org/programs-all/
 applyEmail contact@masschallenge.org
 basedIn Boston, MA, USA (plus Switzerland, Israel, others)
 invests $0, equity-free (some programs award cash prizes)
+short $0, equity-free · Boston
 
 id spc
 firm South Park Commons
@@ -127,6 +138,7 @@ applyUrl https://www.southparkcommons.com/apply/
 applyEmail arian@southparkcommons.com
 basedIn San Francisco and New York, USA
 invests $1M ($400k for 7% + $600k in your next round)
+short $1M · SF & New York
 
 id blue
 firm Blue Startups
@@ -136,6 +148,7 @@ applyUrl https://www.bluestartups.com/apply/
 applyEmail admin@bluestartups.com
 basedIn Honolulu, Hawaiʻi, USA
 invests $25k–$100k SAFE by stage, up to $250k with follow-on, for 2–5%
+short $25k–$100k · Honolulu
 
 id elemental
 firm Elemental Impact
@@ -145,6 +158,7 @@ applyUrl https://elementalimpact.com/funding-opportunities/apply/
 applyEmail apply@elementalimpact.com
 basedIn Honolulu, Hawaiʻi, USA (invests globally)
 invests Varies: Strategy Track ~$350k, Project Track $1M–$3M, case by case
+short Varies · Honolulu
 
 id speedrun
 firm a16z speedrun
@@ -154,6 +168,7 @@ applyUrl https://speedrun.a16z.com/apply
 applyEmail sr-team@a16z.com
 basedIn San Francisco, CA, USA
 invests Up to $1M ($500k for 10% SAFE + up to $500k in your next round)
+short Up to $1M · San Francisco
 
 
 id pear
@@ -164,6 +179,7 @@ applyUrl https://pear.vc/pearx-application/
 applyEmail info@pear.vc
 basedIn SF Bay Area, CA, USA
 invests $500k–$2M, tailored per company, targeting ~7%
+short $500k–$2M · SF Bay Area
 
 id residency
 firm The Residency
@@ -173,6 +189,7 @@ applyUrl https://apply.livetheresidency.com/apply
 applyEmail support@livetheresidency.com
 basedIn San Francisco, plus NYC, London and other cities
 invests Founder residency: $120k SAFE at a flexible cap; you pay for the residency in equity or cash
+short $120k SAFE · San Francisco
 
 id 16vc
 firm 16VC
@@ -182,6 +199,7 @@ applyUrl https://16vc.notion.site/16VC-Accelerator-3d02d0512c558091a17ed9a67cbb1
 applyEmail pitch@16vc.co
 basedIn San Francisco, New York and London (on-site)
 invests $200k post-money SAFE, targeting ~6%
+short $200k SAFE · SF, NY & London
 
 id homebrew
 firm Homebrew
@@ -191,6 +209,7 @@ applyUrl https://homebrew.co
 applyEmail hunter@homebrew.co
 basedIn San Francisco, CA, USA
 invests $100k–$500k seed checks
+short $100k–$500k · San Francisco
 
 
 id marketplace
@@ -201,6 +220,7 @@ applyUrl https://obsessedwithmarketplaces.com/founders
 applyEmail contact@marketplace.capital
 basedIn USA
 invests $100k–$250k, marketplaces and network-effect businesses
+short $100k–$250k · USA
 
 id darkmode
 firm DarkMode Ventures
@@ -210,6 +230,7 @@ applyUrl https://darkmode.vc
 applyEmail amir@darkmode.vc
 basedIn USA
 invests $150k–$250k, enterprise AI and dev tools
+short $150k–$250k · USA
 
 id sarahsmith
 firm Sarah Smith Fund
@@ -219,6 +240,7 @@ applyUrl https://www.sarahsmith.fund
 applyEmail sarah@sarahsmith.fund
 basedIn Menlo Park, CA, USA
 invests $250k+ pre-seed
+short $250k+ · Menlo Park, CA
 
 id grahamwalker
 firm Graham & Walker
@@ -228,6 +250,7 @@ applyUrl https://www.grahamwalker.com/pitch
 applyEmail team@grahamwalker.com
 basedIn Seattle, WA, USA
 invests $50k–$400k
+short $50k–$400k · Seattle
 
 id greatoaks
 firm Great Oaks VC
@@ -237,6 +260,7 @@ applyUrl https://www.greatoaksvc.com
 applyEmail info@greatoaksvc.com
 basedIn New York City, NY, USA
 invests $50k–$500k, pre-seed to Series A
+short $50k–$500k · New York City
 
 id ridehome
 firm Ride Home Fund
@@ -246,6 +270,7 @@ applyUrl https://www.ridehomefund.com
 applyEmail brian@ridehomefund.com
 basedIn New York, NY, USA
 invests $75k–$250k
+short $75k–$250k · New York
 
 id drf
 firm Dorm Room Fund
@@ -255,6 +280,7 @@ applyUrl https://drf.vc/apply
 applyEmail info@dormroomfund.com
 basedIn US universities (student and recent-alumni founders)
 invests $90k–$250k, targeting ~1.3%
+short $90k–$250k · US universities
 
 id sterling
 firm Sterling Road
@@ -264,6 +290,7 @@ applyUrl https://apply.sterlingroad.com/
 applyEmail ash@sterlingroad.com
 basedIn San Francisco, CA, USA
 invests $50k first check, up to $150k; B2B, US/Canada/UK
+short $50k–$150k · San Francisco
 
 id notyet
 firm Not Yet Ventures
@@ -273,6 +300,7 @@ applyUrl https://notyet.vc/pitch/
 applyEmail pitch@apply.notyet.vc
 basedIn Charlottesville, VA, USA
 invests $30k; prefers student founders, US only
+short $30k · Charlottesville, VA
 
 id argon
 firm Argon Ventures
@@ -282,6 +310,7 @@ applyUrl https://www.argon.vc
 applyEmail info@argon.vc
 basedIn Cambridge, MA, USA
 invests $250k–$500k pre-seed, B2B
+short $250k–$500k · Cambridge, MA
 
 id tworavens
 firm Two Ravens
@@ -291,6 +320,7 @@ applyUrl https://airtable.com/appTzblALMnZZ6yGB/shr54i8eMjhbzmWfr
 applyEmail info@tworavens.vc
 basedIn Seattle, WA, USA
 invests $250k–$500k pre-seed
+short $250k–$500k · Seattle
 
 id vercelx
 firm Vercel X
@@ -300,6 +330,7 @@ applyUrl https://vercel.com/x/apply
 applyEmail guillermo@vercel.com
 basedIn San Francisco, CA, USA
 invests Zero equity. $9M+ credits from partners. 6 weeks in SF, Jan 19–Mar 2 2027. Deadline Nov 29.
+short $9M+ credits · San Francisco
 
 id thiel
 firm Thiel Fellowship
@@ -309,23 +340,44 @@ applyUrl https://thielfellowship.my.site.com/apply/s/
 applyEmail team@thielfellowship.org
 basedIn Los Angeles, CA, USA
 invests $250k grant over two years, zero equity. Age 22 or younger, no degree. Rolling.
+short $250k grant · Los Angeles
+
+id nsfseedfund
+firm NSF Seed Fund (America's Seed Fund)
+funded ~400
+x NSFSBIR
+applyUrl https://seedfund.nsf.gov/
+applyEmail sbir@nsf.gov
+basedIn Alexandria, VA, USA (funds startups in all 50 states and U.S. territories)
+invests Up to $2M in grants, zero equity: Phase I up to $305k, Phase II up to $1.25M, plus $500k+ in supplements
+short Grants ≤$2M · Alexandria, VA
+
+id sba7a
+firm SBA 7(a) Loans
+funded 77600
+x SBAgov
+applyUrl https://www.sba.gov/funding-programs/loans/7a-loans
+applyEmail answerdesk@sba.gov
+basedIn USA (SBA-guaranteed loans made through local lenders)
+invests SBA-guaranteed loans up to $5M through participating lenders; must be repaid
+short Loans ≤$5M · USA
 
 // Questions
 
 id name
 ask Your full name
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
+askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a
 
 id email
 ask Email
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
+askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a
 
 id phone
 ask Phone
 field line
-askedBy techstars plugandplay masschallenge speedrun blue
+askedBy techstars plugandplay masschallenge speedrun blue sba7a
 
 id linkedin
 ask LinkedIn or personal site
@@ -335,12 +387,12 @@ askedBy yc techstars antler ef plugandplay spc speedrun pear residency 16vc blue
 id location
 ask Where do you live now, and where will the company be based?
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental residency 16vc blue vercelx thiel
+askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental residency 16vc blue vercelx thiel sba7a
 
 id company
 ask Company name
 field line
-askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx
+askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund sba7a
 
 id url
 ask Company or product URL
@@ -360,17 +412,17 @@ askedBy 500global antler plugandplay masschallenge spc elemental 16vc homebrew m
 id problem
 ask What problem are you solving, for whom, and how do they get by today?
 field text
-askedBy techstars 500global masschallenge elemental speedrun pear blue vercelx
+askedBy techstars 500global masschallenge elemental speedrun pear blue vercelx nsfseedfund sba7a
 
 id make
 ask What are you going to make? What does it do?
 field text
-askedBy yc techstars 500global masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
+askedBy yc techstars 500global masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a
 
 id founders
 ask Who are the founders? How did you meet, who builds the product, and is everyone full-time?
 field text
-askedBy yc techstars 500global antler ef masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
+askedBy yc techstars 500global antler ef masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a
 
 id edge
 ask What is the most impressive thing you have built or done? Links welcome.
@@ -380,27 +432,27 @@ askedBy yc techstars antler ef spc speedrun residency thiel
 id progress
 ask How far along are you? Users, revenue, growth, and how long you have been at it.
 field text
-askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens nsfseedfund
 
 id whyYou
 ask Why this idea, why you, and why now?
 field text
-askedBy yc techstars elemental pear blue
+askedBy yc techstars elemental pear blue nsfseedfund
 
 id competitors
 ask Who are your competitors, and what do you understand that they don't?
 field text
-askedBy yc techstars 500global masschallenge blue
+askedBy yc techstars 500global masschallenge blue nsfseedfund sba7a
 
 id money
 ask How do you or will you make money? How much could you make?
 field text
-askedBy yc techstars 500global blue
+askedBy yc techstars 500global blue nsfseedfund sba7a
 
 id funding
 ask Legal entity, equity split, money raised so far, burn and runway.
 field text
-askedBy yc techstars 500global plugandplay masschallenge elemental pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx
+askedBy yc techstars 500global plugandplay masschallenge elemental pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund
 
 id ask
 ask What do you want from an accelerator? Name the milestone it would unlock.
@@ -461,3 +513,148 @@ id video
 ask One minute founder video link
 field line
 askedBy yc techstars masschallenge blue
+
+id uei
+ask Company Unique Entity ID (UEI) from SAM.gov
+field line
+askedBy nsfseedfund sba7a
+
+id techInnovation
+ask The technology innovation: what is it, what new scientific or engineering insight underpins it, and how does it differ from and beat existing solutions?
+field text
+askedBy nsfseedfund
+
+id techObjectives
+ask The technical objectives and challenges: what R&D will Phase I do to prove the technology is feasible, what are the technical risks and go/no-go barriers, and how will each be managed?
+field text
+askedBy nsfseedfund
+
+id rdPlan
+ask Phase I R&D plan: timeline, milestones, risk mitigation, and quantitative success criteria. How do the milestones relate to your commercial objectives?
+field text
+askedBy nsfseedfund
+
+id companyHistory
+ask When was the company founded? Revenue history for the past three years, plus government funding and private investment.
+field text
+askedBy nsfseedfund
+
+id vision
+ask If you have existing operations, how does this project fit in? What is your vision for the company and its expected impact over the next five years?
+field text
+askedBy nsfseedfund
+
+id broaderImpacts
+ask Broader impacts: what societal benefit will the technology bring, to which communities and on what timeline? How will benefits be measured, and how will you minimize unintended consequences?
+field text
+askedBy nsfseedfund
+
+id marketValidation
+ask What is your initial target market and its size? How have you validated that this market needs your technology?
+field text
+askedBy nsfseedfund
+
+id valueProp
+ask What is the value proposition of your technology? Describe your pathway to revenue and becoming self-sustaining.
+field text
+askedBy nsfseedfund
+
+id ipStrategy
+ask What is your intellectual property strategy, and why did you choose it?
+field text
+askedBy nsfseedfund
+
+id regulatory
+ask What are your plans to address regulatory (including permitting), safety, and ethical considerations?
+field text
+askedBy nsfseedfund
+
+id businessDetails
+ask Business legal name, DBA, EIN/TIN, entity type, NAICS code, and year operations began.
+field line
+askedBy sba7a
+
+id employees
+ask Number of existing employees, and FTE jobs saved or created because of the loan.
+field line
+askedBy sba7a
+
+id ownership
+ask Who owns the business? List each owner with 20% or more, their title, and ownership percentage.
+field text
+askedBy sba7a
+
+id loanRequest
+ask How much are you requesting, and what is the purpose of the loan? Break down the amount by use: equipment, real estate, working capital, inventory, business acquisition, debt refinancing, other.
+field text
+askedBy sba7a
+
+id otherBusinesses
+ask Do you or any owner own any other business? If yes, list them and the ownership percentages.
+field text
+askedBy sba7a
+
+id exports
+ask Are any of your products or services exported, or will the loan help you start exporting? If yes, estimated export sales and principal countries.
+field text
+askedBy sba7a
+
+id bankruptcy
+ask Is the business or any associate presently suspended, debarred, declared ineligible by a federal agency, or involved in any bankruptcy?
+field line
+askedBy sba7a
+
+id federalDefault
+ask Is the business, any associate, or any affiliate currently delinquent on, or ever defaulted on, an SBA or other federal loan?
+field line
+askedBy sba7a
+
+id criminal
+ask Is the business or any associate currently incarcerated, serving a sentence, or under indictment for a felony or any crime involving financial misconduct or a false statement?
+field line
+askedBy sba7a
+
+id applicationFees
+ask Have you paid or committed to pay a fee to the lender or a third party, referral agent, or broker to help prepare the loan application?
+field line
+askedBy sba7a
+
+id restrictedRevenue
+ask Are any revenues derived from gambling, loan packaging, lending, lobbying, or products, services, or performances of a prurient sexual nature?
+field line
+askedBy sba7a
+
+id conflicts
+ask Is any owner (or household member), or anyone connected to the business, an SBA employee or recent former SBA employee, member of Congress, senior federal employee or military officer, or advisory council member or SCORE volunteer?
+field line
+askedBy sba7a
+
+id legalAction
+ask Is the business, any owner, or any affiliate presently involved in any legal action (including divorce)?
+field line
+askedBy sba7a
+
+id businessPlan
+ask Business plan: executive summary, company description, organization and management, marketing and sales.
+field text
+askedBy sba7a
+
+id industryExperience
+ask What industry experience do the owners and managers have?
+field text
+askedBy sba7a
+
+id projections
+ask Financial projections: forecasted income, balance sheet, and cash flow for the next years, and how you will repay the loan. Include the last three to five years of financials if established.
+field text
+askedBy sba7a
+
+id creditHistory
+ask Describe your credit history.
+field text
+askedBy sba7a
+
+id collateral
+ask What collateral can you offer to secure the loan (home, car, inventory, or other property)?
+field text
+askedBy sba7a

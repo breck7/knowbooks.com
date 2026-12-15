@@ -20,6 +20,11 @@ header
  a uncommon<b>App</b>
   href ./
   addClass mark
+ button ☰ Programs
+  id sidebarToggle
+  addClass sidebarToggle
+  title Show or hide programs
+  aria-controls sidebar
  nav
   button Form
    id formMode
@@ -38,13 +43,13 @@ main
  section
   addClass hero
   h1 One application. Every accelerator.
-  <p class="hype">Free&nbsp;as&nbsp;in&nbsp;freedom<i>✦</i><a href="https://github.com/breck7/knowbooks.com/tree/main/s/uncommonApp" target="_blank" rel="noopener">Open&nbsp;source</a><i>✦</i>Public&nbsp;domain<i>✦</i>Zero&nbsp;tracking<i>✦</i>Runs&nbsp;offline</p>
+  <p class="hype">Free as in freedom<i>✦</i><a href="https://github.com/breck7/knowbooks.com/tree/main/s/uncommonApp" target="_blank" rel="noopener">Open source</a><i>✦</i>Public domain<i>✦</i>Zero tracking<i>✦</i>Runs offline</p>
   a ▶ Watch the explainer video
    href https://x.com/breckyunits/status/2116584615033135447
    target _blank
    rel noopener
    addClass video
-  For uncommon people: rare outliers who think they can lead. 30 questions, merged from the 28 top accelerators in the world. Type as a form or as one plain-text Scroll document. Every keystroke is saved in the URL, so send the link to a cofounder and edit together.
+  For uncommon people: rare outliers who think they can lead. 59 questions, merged from the 30 top accelerators and funding programs in the world. Type as a form or as one plain-text Scroll document. Every keystroke is saved in the URL, so send the link to a cofounder and edit together.
  div
   id classic
  textarea
@@ -53,13 +58,28 @@ main
   placeholder name Ada Lovelace
  article
   id htmlView
- section
-  addClass apply
-  h2 Then apply
-  table
-   id accelerators
 
 <dialog id="mail"><button id="closeMail">×</button><h2>Paste into your email</h2><label>BCC <button data-copy="bcc">Copy</button></label><input id="bcc" readonly><label>Subject <button data-copy="subject">Copy</button></label><input id="subject" readonly><label>Body <button data-copy="body">Copy</button></label><textarea id="body" readonly></textarea><p><a id="mailto">Open in my email app ↗</a></p></dialog>
+
+aside
+ id sidebar
+ aria-label Programs
+ div
+  addClass sidebarHeader
+  div
+   div
+    addClass sidebarHeading
+    Then apply
+   div
+    addClass sidebarSubheading
+    Check the programs to apply to. Unchecked ones drop out.
+  button ×
+   id sidebarClose
+   addClass sidebarClose
+   title Close programs
+   aria-label Close programs
+ table
+  id accelerators
 
 footer
  a Source ↗
@@ -97,17 +117,62 @@ css
  dialog{max-width:720px;width:92vw;border:0;border-radius:16px;padding:24px;background:var(--paper)}dialog::backdrop{background:#0006}
  dialog label button,#closeMail{font-size:12px;border:1px solid var(--sage);background:none;border-radius:99px;padding:2px 10px;cursor:pointer}#closeMail{float:right;font-size:18px}
  #body{min-height:40vh;font:14px/1.5 ui-monospace,Menlo,monospace}
- .hype{font:italic 600 15px/1.8 Georgia,serif;color:var(--sage);margin:0 0 14px}.hype i{color:var(--gold);font-style:normal;margin:0 10px}.hype a{color:inherit;text-decoration:none;border-bottom:1px solid var(--gold)}
+ .hype{font:italic 600 15px/1.8 Georgia,serif;color:var(--sage);margin:0 0 14px;white-space:normal}.hype i{color:var(--gold);font-style:normal;margin:0 10px}.hype a{color:inherit;text-decoration:none;border-bottom:1px solid var(--gold)}
  .video{display:inline-block;margin:0 0 12px;color:var(--sage);font-weight:600;text-decoration:none;border-bottom:2px solid var(--gold)}
  footer{text-align:center;padding:40px;color:var(--sage)}footer a{color:var(--sage)}
+ /* Programs sidebar, modeled on tryscroll's Examples sidebar */
+ :root{--sidebarWidth:586px;--headerHeight:57px}
+ .sidebarToggle{margin-right:auto;margin-left:14px;font:inherit;font-size:14px;border:1px solid var(--gold);background:none;color:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;white-space:nowrap}
+ .sidebarToggle.is-active{background:rgba(255,255,255,.14)}
+ #sidebar{position:fixed;top:var(--headerHeight);bottom:0;left:0;width:var(--sidebarWidth);background:var(--paper);border-right:1px solid rgba(0,0,0,.08);overflow-y:auto;overflow-x:hidden;z-index:3;transform:translateX(-100%);visibility:hidden;transition:transform 200ms ease,visibility 200ms}
+ html.sidebar-open #sidebar{transform:translateX(0);visibility:visible}
+ main,footer{transition:margin-left 200ms ease}
+ html.sidebar-open:not(.is-narrow) main,html.sidebar-open:not(.is-narrow) footer{margin-left:calc(var(--sidebarWidth) + max(0px, (100% - var(--sidebarWidth) - 760px)/2));margin-right:auto}
+ .sidebarHeader{position:sticky;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:16px 14px 12px 18px;background:var(--paper);border-bottom:1px solid var(--line);z-index:1}
+ .sidebarHeading{font:650 15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;color:var(--sage)}
+ .sidebarSubheading{font-size:12px;color:var(--sage);opacity:.8;margin-top:3px}
+ .sidebarClose{appearance:none;border:0;background:transparent;color:var(--sage);font-size:22px;line-height:1;width:32px;height:32px;border-radius:8px;cursor:pointer;flex:0 0 auto}
+ .sidebarClose:hover{background:var(--line);color:var(--ink)}
+ #sidebar #accelerators{width:100%;font-size:13.5px;margin:4px 0 24px}
+ #sidebar #accelerators td,#sidebar #accelerators th{padding:7px 6px;vertical-align:middle}
+ #sidebar #accelerators th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--sage)}
+ #sidebar #accelerators td:first-child,#sidebar #accelerators th:first-child{padding-left:16px;width:36px}
+ #sidebar #accelerators td:last-child,#sidebar #accelerators th:last-child{width:88px;padding-right:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--sage);font-size:12px}
+ #sidebar #accelerators a{text-decoration:none}
+ #sidebar #accelerators .subline{font-size:11.5px;line-height:1.3;color:#9a9a8c;white-space:nowrap}
+ #sidebar #accelerators .progName{font-weight:600;color:var(--sage);white-space:nowrap}
+ #sidebar #accelerators td:nth-child(2){white-space:nowrap}
+ #sidebar #accelerators .subline{margin-left:6px}
+ #sidebar #accelerators tr[data-acc-row]{cursor:pointer}
+ #sidebar #accelerators .subline .xicon{vertical-align:-1px;margin-left:2px}
+  #sidebar #accelerators .xicon{display:inline-flex;color:#9a9a8c;line-height:0;border-radius:3px}
+ #sidebar #accelerators .xicon:hover{color:var(--ink)}
+ #sidebar #accelerators tr[data-acc-row]:hover{background:rgba(89,109,95,.09)}
+ html.is-narrow #sidebar{width:min(var(--sidebarWidth),100vw);box-shadow:12px 0 40px rgba(0,0,0,.18);z-index:4}
+ html.is-narrow header{flex-wrap:wrap;row-gap:8px;padding:10px 14px}
+ html.is-narrow nav button{margin-left:4px;padding:5px 10px}
+ html.is-narrow #sidebar #accelerators td:nth-child(2){white-space:normal}
+ html.is-narrow #sidebar #accelerators .subline{white-space:normal;margin-left:0}
+ html.is-narrow #sidebar #accelerators .progName{white-space:nowrap}
 
 script
  const questions = window.uncommonApp.filter(c => c.ask)
  const accelerators = window.uncommonApp.filter(c => c.firm && c.applyEmail && c.x).sort((a, b) => parseInt(String(b.funded).replace("~", "")) - parseInt(String(a.funded).replace("~", "")))
+ // Funded count for the sidebar subline. ~ and other non-numeric values are shown as-is. NSF and SBA 7(a) counts are yearly.
+ const displayName = a => a.id === "nsfseedfund" ? "NSF Seed Fund" : a.firm
+ const fundedLabel = a => {
+  if (a.funded === undefined || String(a.funded).trim() === "") return ""
+  const raw = String(a.funded).trim()
+  const m = raw.match(/^(~?)(\d+)$/)
+  const n = m ? m[1] + Number(m[2]).toLocaleString("en-US") : raw
+  if (a.id === "nsfseedfund") return n + "/yr funded"
+  if (a.id === "sba7a") return (m && Number(m[2]) >= 1000 ? m[1] + (Number(m[2]) / 1000).toFixed(1).replace(/\.0$/, "") + "k" : n) + " loans/yr"
+  return n + " funded"
+ }
  const askers = q => accelerators.filter(a => q.askedBy.split(" ").includes(a.id)).map(a => a.firm)
  const $ = id => document.getElementById(id)
  let data = {}
- // Filter: which accelerators are checked in the table at the bottom. Unchecked ones drop out, and questions
+ // Filter: which accelerators are checked in the sidebar table. Unchecked ones drop out, and questions
  // none of the checked accelerators ask are hidden. Saved in the URL as ?filter=only:yc,blue or ?filter=not:thiel.
  const accIds = accelerators.map(a => a.id)
  let checked = new Set(accIds)
@@ -173,10 +238,11 @@ script
   $("htmlView").innerHTML = toHtml(data)
   history.replaceState(null, "", shareUrl())
   const all = checked.size === accIds.length
-  $("accelerators").innerHTML = "<tr><th><input type=checkbox id=checkAll title='Check or uncheck all' aria-label='Check or uncheck all'" + (all ? " checked" : "") + "></th><th>Accelerator</th><th>Based in</th><th>Invests</th><th>Startups funded</th><th>X</th><th>Answered</th></tr>" + accelerators.map(a => {
+  $("accelerators").innerHTML = "<tr><th><input type=checkbox id=checkAll title='Check or uncheck all' aria-label='Check or uncheck all'" + (all ? " checked" : "") + "></th><th>Program</th><th title='Questions answered'>Answered</th></tr>" + accelerators.map(a => {
    const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id))
    const on = checked.has(a.id)
-   return `<tr class="${on ? "" : "off"}"><td><input type=checkbox data-acc="${a.id}" aria-label="Include ${a.firm}"${on ? " checked" : ""}></td><td><a href="${a.applyUrl}" target="_blank" rel="noopener">${a.firm} ↗</a></td><td>${a.basedIn}</td><td>${a.invests}</td><td>${a.funded}</td><td><a href="https://x.com/${a.x}" target="_blank" rel="noopener">@${a.x}</a></td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
+   const tip = [a.applyUrl, a.basedIn, a.invests, "Startups funded: " + a.funded, "@" + a.x].join(" · ")
+   return `<tr data-acc-row="${a.id}" class="${on ? "" : "off"}" title="${esc(tip)}"><td><input type=checkbox data-acc="${a.id}" aria-label="Include ${a.firm}"${on ? " checked" : ""}></td><td><span class="progName">${esc(displayName(a))}</span> <span class="subline">${[a.short, fundedLabel(a)].filter(Boolean).map(esc).join(" · ")}${a.x ? " " + `<a class="xicon" href="https://x.com/${encodeURIComponent(a.x)}" target="_blank" rel="noopener" title="@${esc(a.x)} on X" aria-label="${esc(a.firm)} on X" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>` : ""}</span></td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
   }).join("")
   const box = $("checkAll")
   box.indeterminate = !all && checked.size > 0
@@ -198,6 +264,15 @@ script
   else return
   render()
  })
+ // Clicking anywhere on a program row toggles its checkbox (the checkbox itself toggles natively, so skip it).
+ $("accelerators").addEventListener("click", e => {
+  if (e.target.closest(".xicon") || e.target.matches("input")) return
+  const tr = e.target.closest("tr[data-acc-row]")
+  if (!tr) return
+  const box = tr.querySelector("input[data-acc]")
+  box.checked = !box.checked
+  box.dispatchEvent(new Event("change", { bubbles: true }))
+ })
  const mode = name => {
   document.body.classList.toggle("scroll", name === "scroll")
   document.body.classList.toggle("html", name === "html")
@@ -209,6 +284,34 @@ script
  $("scrollMode").onclick = () => mode("scroll")
  $("htmlMode").onclick = () => mode("html")
  $("copyLink").onclick = () => navigator.clipboard.writeText(shareUrl()).then(() => $("copyLink").textContent = "Copied!")
+ // Sidebar: opens by default on desktop, remembers open/closed in localStorage. Phone-width screens always start closed.
+ const SIDEBAR_KEY = "uncommonApp-sidebarOpen"
+ const isNarrow = () => window.innerWidth < 720
+ let sidebarOpen = false
+ const setSidebar = (open, persist = true) => {
+  sidebarOpen = open
+  document.documentElement.classList.toggle("sidebar-open", open)
+  $("sidebar").setAttribute("aria-hidden", open ? "false" : "true")
+  $("sidebarToggle").classList.toggle("is-active", open)
+  $("sidebarToggle").setAttribute("aria-expanded", open ? "true" : "false")
+  if (persist && !isNarrow()) try { localStorage.setItem(SIDEBAR_KEY, open ? "open" : "closed") } catch (e) {}
+ }
+ const syncNarrow = () => document.documentElement.classList.toggle("is-narrow", isNarrow())
+ const sidebarOnStart = () => {
+  if (isNarrow()) return false
+  try { return localStorage.getItem(SIDEBAR_KEY) !== "closed" } catch (e) { return true }
+ }
+ syncNarrow()
+ setSidebar(sidebarOnStart(), false)
+ $("sidebarToggle").onclick = () => setSidebar(!sidebarOpen)
+ $("sidebarClose").onclick = () => setSidebar(false)
+ window.addEventListener("resize", () => {
+  const wasNarrow = document.documentElement.classList.contains("is-narrow")
+  syncNarrow()
+  if (wasNarrow !== isNarrow()) setSidebar(sidebarOnStart(), false)
+  document.documentElement.style.setProperty("--headerHeight", document.querySelector("header").offsetHeight + "px")
+ })
+ document.documentElement.style.setProperty("--headerHeight", document.querySelector("header").offsetHeight + "px")
  data = answersFromUrl()
  readFilter()
  render()
