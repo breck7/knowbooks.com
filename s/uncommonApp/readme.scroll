@@ -49,7 +49,7 @@ main
    target _blank
    rel noopener
    addClass video
-  For uncommon people: rare outliers who think they can lead. 59 questions, merged from the 30 top accelerators and funding programs in the world. Type as a form or as one plain-text Scroll document. Every keystroke is saved in the URL, so send the link to a cofounder and edit together.
+  For uncommon people: rare outliers who think they can lead. 77 questions, merged from the 46 top accelerators and funding programs in the world. Type as a form or as one plain-text Scroll document. Every keystroke is saved in the URL, so send the link to a cofounder and edit together.
  div
   id classic
  textarea
@@ -141,6 +141,7 @@ css
  #sidebar #accelerators a{text-decoration:none}
  #sidebar #accelerators .subline{font-size:11.5px;line-height:1.3;color:#9a9a8c;white-space:nowrap}
  #sidebar #accelerators .progName{font-weight:600;color:var(--sage);white-space:nowrap}
+ #sidebar #accelerators a.progName:hover{text-decoration:underline}
  #sidebar #accelerators td:nth-child(2){white-space:nowrap}
  #sidebar #accelerators .subline{margin-left:6px}
  #sidebar #accelerators tr[data-acc-row]{cursor:pointer}
@@ -157,7 +158,8 @@ css
 
 script
  const questions = window.uncommonApp.filter(c => c.ask)
- const accelerators = window.uncommonApp.filter(c => c.firm && c.applyEmail && c.x).sort((a, b) => parseInt(String(b.funded).replace("~", "")) - parseInt(String(a.funded).replace("~", "")))
+ const fundedNum = a => { const n = parseInt(String(a.funded ?? "").replace("~", "")); return Number.isNaN(n) ? -1 : n }
+ const accelerators = window.uncommonApp.filter(c => c.firm && c.applyEmail && c.x).sort((a, b) => fundedNum(b) - fundedNum(a))
  // Funded count for the sidebar subline. ~ and other non-numeric values are shown as-is. NSF and SBA 7(a) counts are yearly.
  const displayName = a => a.id === "nsfseedfund" ? "NSF Seed Fund" : a.firm
  const fundedLabel = a => {
@@ -166,6 +168,7 @@ script
   const m = raw.match(/^(~?)(\d+)$/)
   const n = m ? m[1] + Number(m[2]).toLocaleString("en-US") : raw
   if (a.id === "nsfseedfund") return n + "/yr funded"
+  if (a.id === "afwerx") return n + " contracts"
   if (a.id === "sba7a") return (m && Number(m[2]) >= 1000 ? m[1] + (Number(m[2]) / 1000).toFixed(1).replace(/\.0$/, "") + "k" : n) + " loans/yr"
   return n + " funded"
  }
@@ -241,8 +244,8 @@ script
   $("accelerators").innerHTML = "<tr><th><input type=checkbox id=checkAll title='Check or uncheck all' aria-label='Check or uncheck all'" + (all ? " checked" : "") + "></th><th>Program</th><th title='Questions answered'>Answered</th></tr>" + accelerators.map(a => {
    const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id))
    const on = checked.has(a.id)
-   const tip = [a.applyUrl, a.basedIn, a.invests, "Startups funded: " + a.funded, "@" + a.x].join(" · ")
-   return `<tr data-acc-row="${a.id}" class="${on ? "" : "off"}" title="${esc(tip)}"><td><input type=checkbox data-acc="${a.id}" aria-label="Include ${a.firm}"${on ? " checked" : ""}></td><td><span class="progName">${esc(displayName(a))}</span> <span class="subline">${[a.short, fundedLabel(a)].filter(Boolean).map(esc).join(" · ")}${a.x ? " " + `<a class="xicon" href="https://x.com/${encodeURIComponent(a.x)}" target="_blank" rel="noopener" title="@${esc(a.x)} on X" aria-label="${esc(a.firm)} on X" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>` : ""}</span></td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
+   const tip = [a.applyUrl, a.basedIn, a.invests, a.funded !== undefined && String(a.funded).trim() !== "" ? "Startups funded: " + a.funded : "", "@" + a.x].filter(Boolean).join(" · ")
+   return `<tr data-acc-row="${a.id}" class="${on ? "" : "off"}" title="${esc(tip)}"><td><input type=checkbox data-acc="${a.id}" aria-label="Include ${a.firm}"${on ? " checked" : ""}></td><td><a class="progName" href="${esc(a.applyUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(displayName(a))}</a> <span class="subline">${[a.short, fundedLabel(a)].filter(Boolean).map(esc).join(" · ")}${a.x ? " " + `<a class="xicon" href="https://x.com/${encodeURIComponent(a.x)}" target="_blank" rel="noopener" title="@${esc(a.x)} on X" aria-label="${esc(a.firm)} on X" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>` : ""}</span></td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
   }).join("")
   const box = $("checkAll")
   box.indeterminate = !all && checked.size > 0
@@ -266,7 +269,7 @@ script
  })
  // Clicking anywhere on a program row toggles its checkbox (the checkbox itself toggles natively, so skip it).
  $("accelerators").addEventListener("click", e => {
-  if (e.target.closest(".xicon") || e.target.matches("input")) return
+  if (e.target.closest(".xicon") || e.target.closest(".progName") || e.target.matches("input")) return
   const tr = e.target.closest("tr[data-acc-row]")
   if (!tr) return
   const box = tr.querySelector("input[data-acc]")

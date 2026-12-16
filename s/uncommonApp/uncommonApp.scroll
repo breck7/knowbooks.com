@@ -362,117 +362,269 @@ basedIn USA (SBA-guaranteed loans made through local lenders)
 invests SBA-guaranteed loans up to $5M through participating lenders; must be repaid
 short Loans ≤$5M · USA
 
+id foundersinc
+firm Founders, Inc.
+funded 198
+x fdotinc
+applyUrl https://campus.f.inc/login?source=frontier
+applyEmail team@f.inc
+basedIn San Francisco, CA, USA
+invests $200k at a $3M valuation (6.67%), plus $2M+ in partner perks; Frontier I batch Jan 21–Apr 2, applications close Dec 20
+short $200k · San Francisco
+
+id hax
+firm HAX (SOSV)
+funded 440
+x hax_co
+applyUrl https://sosv.com/apply/hax/
+applyEmail info@hax.co
+basedIn Newark, NJ, USA
+invests Up to $550k initial pre-seed investment, hardware only, plus hands-on engineering; follow-on up to $5M
+short ≤$550k · Newark, NJ
+
+id discipulus
+firm Discipulus Ventures
+x DiscipulusVent
+applyUrl https://cometogundo.com/
+applyEmail jakob.diepenbrock@discipulusventures.com
+basedIn El Segundo, CA, USA
+invests $305,000 investment with acceptance; two-week founder residency in El Segundo for hard tech and defense
+short $305k · El Segundo
+
+id mhub
+firm mHUB
+funded 61
+x mHUBChicago
+applyUrl https://mhub.org/accelerator
+applyEmail team@mhub.org
+basedIn Chicago, IL, USA
+invests $200k initial investment for 6.5% equity (cash plus product-development and in-kind services); 6-month hardtech accelerator
+short $200k · Chicago
+
+id longjump
+firm LongJump VC
+funded 48
+x longjumpfund
+applyUrl https://tally.so/r/3qEA5Y
+applyEmail hello@longjump.vc
+basedIn Chicago, IL, USA
+invests $110k pre-seed: $100k on a $5M SAFE cap + $10k for 3% common equity; Midwest, especially Chicago
+short $110k · Chicago
+
+id archgrants
+firm Arch Grants
+funded 291
+x ArchGrants
+applyUrl https://archgrants.org/programs/startup-competition/
+applyEmail competition@archgrants.org
+basedIn St. Louis, MO, USA
+invests $75,000 equity-free grant, plus $25,000 for relocating to St. Louis; headquarters must stay in St. Louis for at least one year
+short $75k grant · St. Louis
+
+id afwerx
+firm AFWERX
+funded 9400
+x AFWERX
+applyUrl https://afwerx.com/get-funded/
+applyEmail afrl.rgv.SBIRSTTR@us.af.mil
+basedIn USA (Department of the Air Force SBIR/STTR)
+invests Non-dilutive SBIR/STTR awards: Phase I up to $323k, Phase II up to $2.1M
+short SBIR ≤$2.1M · USA
+
+id darpa
+firm DARPA SBIR/STTR
+x DARPA
+applyUrl https://www.darpa.mil/work-with-us/communities/small-business/sbir-sttr-topics
+applyEmail sbir@darpa.mil
+basedIn USA (DARPA Small Business Programs Office)
+invests Non-dilutive SBIR/STTR awards on DARPA topics, e.g. Phase I $250k over 8 months
+short SBIR awards · USA
+
+id armyxtech
+firm Army xTech
+x USARMYPIT
+applyUrl https://xtech.army.mil/
+applyEmail usarmy.xtech@army.mil
+basedIn USA (U.S. Army)
+invests Prize competitions: e.g. xTech Search 10 awards up to $1M in cash prizes, plus a chance to submit a Phase I Army SBIR/STTR proposal worth up to $300k
+short Prizes ≤$1M · USA
+
+id neo
+firm Neo Residency
+funded 275
+x neo
+applyUrl https://portal.neo.com/residency/apply
+applyEmail accelerator@neo.com
+basedIn San Francisco, CA, USA
+invests $750K uncapped SAFE; Neo gets participation rights up to 5% in your next equity round. Students get a $40K grant each.
+short $750k · San Francisco
+
+id embed
+firm Conviction Embed
+x conviction
+applyUrl https://embed.conviction.com/
+applyEmail embed@conviction.com
+basedIn San Francisco, CA, USA
+invests $250K on an uncapped, no-discount MFN SAFE, plus $1M+ in cloud and compute credits
+short $250k · San Francisco
+
+id afore
+firm Afore Capital
+x AforeVC
+applyUrl https://www.afore.vc/afore-alpha
+applyEmail jack@afore.vc
+basedIn San Francisco, CA, USA
+invests Pre-seed checks ~$50k–$2M; Founders-in-Residence $50k–$750k+ for eight weeks in Afore's SF office
+short $50k–$2M · San Francisco
+
+id zfellows
+firm Z Fellows
+x zfellows
+applyUrl https://docs.google.com/forms/u/0/d/1z5HG9Pj0hIxS2oZL_wcJS5QqDZlcVbkhYGHp5Kp_IGM/viewform
+applyEmail team@zfellows.com
+basedIn Mostly virtual; last day in San Francisco or New York
+invests $10,000, optional, at a $1B valuation cap; one-week program
+short $10k · SF & NYC
+
+id hf0
+firm HF0
+x hf0
+applyUrl https://www.hf0.com/apply
+applyEmail info@hf0.com
+basedIn San Francisco, CA, USA
+invests 12-week live-in residency for repeat founders; current terms not published on its site
+short Residency · San Francisco
+
+id aihouse
+firm AI House (formerly AI2 Incubator)
+funded 47
+x aihouseseattle
+applyUrl https://apply.aihouse.vc/apply
+applyEmail info@aihouse.vc
+basedIn Seattle, WA, USA
+invests Target of $1M up front in a single check, for common stock
+short $1M · Seattle
+
+id founderscoop
+firm Founders' Co-op
+x founderscoop
+applyUrl https://www.founderscoop.com/apply/
+applyEmail chris@founderscoop.com
+basedIn Seattle, WA, USA
+invests Typically $1–1.5M as the first institutional check, usually for at least 10%; Pacific Northwest
+short $1M–$1.5M · Seattle
+
 // Questions
 
 id name
 ask Your full name
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a
+askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a hax zfellows longjump embed aihouse afore founderscoop discipulus hf0 mhub foundersinc neo archgrants afwerx darpa armyxtech
 
 id email
 ask Email
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a
+askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a hax longjump embed aihouse afore founderscoop discipulus hf0 mhub foundersinc neo archgrants afwerx darpa armyxtech
 
 id phone
 ask Phone
 field line
-askedBy techstars plugandplay masschallenge speedrun blue sba7a
+askedBy techstars plugandplay masschallenge speedrun blue sba7a zfellows longjump founderscoop hf0
 
 id linkedin
 ask LinkedIn or personal site
 field line
-askedBy yc techstars antler ef plugandplay spc speedrun pear residency 16vc blue vercelx thiel
+askedBy yc techstars antler ef plugandplay spc speedrun pear residency 16vc blue vercelx thiel hax longjump embed aihouse afore founderscoop discipulus
 
 id location
 ask Where do you live now, and where will the company be based?
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental residency 16vc blue vercelx thiel sba7a
+askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental residency 16vc blue vercelx thiel sba7a hax zfellows longjump aihouse afore mhub
 
 id company
 ask Company name
 field line
-askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund sba7a
+askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund sba7a hax zfellows longjump embed afore founderscoop mhub foundersinc neo archgrants afwerx darpa armyxtech
 
 id url
 ask Company or product URL
 field line
-askedBy yc techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel
+askedBy yc techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel hax zfellows longjump embed founderscoop mhub
 
 id oneLiner
 ask Describe what you do in one sentence (50 characters is best).
 field line
-askedBy yc 500global antler plugandplay masschallenge 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy yc 500global antler plugandplay masschallenge 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens hax longjump embed
 
 id stage
 ask Stage: idea, prototype, launched, revenue, preseed, seed, seriesA...
 field line
-askedBy 500global antler plugandplay masschallenge spc elemental 16vc homebrew marketplace darkmode sarahsmith grahamwalker greatoaks ridehome drf sterling notyet argon tworavens
+askedBy 500global antler plugandplay masschallenge spc elemental 16vc homebrew marketplace darkmode sarahsmith grahamwalker greatoaks ridehome drf sterling notyet argon tworavens longjump
 
 id problem
 ask What problem are you solving, for whom, and how do they get by today?
 field text
-askedBy techstars 500global masschallenge elemental speedrun pear blue vercelx nsfseedfund sba7a
+askedBy techstars 500global masschallenge elemental speedrun pear blue vercelx nsfseedfund sba7a zfellows embed
 
 id make
 ask What are you going to make? What does it do?
 field text
-askedBy yc techstars 500global masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a
+askedBy yc techstars 500global masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a zfellows longjump embed aihouse afore founderscoop darpa armyxtech
 
 id founders
 ask Who are the founders? How did you meet, who builds the product, and is everyone full-time?
 field text
-askedBy yc techstars 500global antler ef masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a
+askedBy yc techstars 500global antler ef masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a hax longjump embed aihouse afore founderscoop
 
 id edge
 ask What is the most impressive thing you have built or done? Links welcome.
 field text
-askedBy yc techstars antler ef spc speedrun residency thiel
+askedBy yc techstars antler ef spc speedrun residency thiel zfellows longjump embed
 
 id progress
 ask How far along are you? Users, revenue, growth, and how long you have been at it.
 field text
-askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens nsfseedfund
+askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens nsfseedfund embed afore founderscoop longjump
 
 id whyYou
 ask Why this idea, why you, and why now?
 field text
-askedBy yc techstars elemental pear blue nsfseedfund
+askedBy yc techstars elemental pear blue nsfseedfund zfellows longjump embed aihouse afore
 
 id competitors
 ask Who are your competitors, and what do you understand that they don't?
 field text
-askedBy yc techstars 500global masschallenge blue nsfseedfund sba7a
+askedBy yc techstars 500global masschallenge blue nsfseedfund sba7a zfellows longjump embed founderscoop
 
 id money
 ask How do you or will you make money? How much could you make?
 field text
-askedBy yc techstars 500global blue nsfseedfund sba7a
+askedBy yc techstars 500global blue nsfseedfund sba7a longjump founderscoop aihouse darpa
 
 id funding
 ask Legal entity, equity split, money raised so far, burn and runway.
 field text
-askedBy yc techstars 500global plugandplay masschallenge elemental pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund
+askedBy yc techstars 500global plugandplay masschallenge elemental pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund hax longjump embed
 
 id ask
 ask What do you want from an accelerator? Name the milestone it would unlock.
 field text
-askedBy yc techstars 500global masschallenge elemental blue vercelx
+askedBy yc techstars 500global masschallenge elemental blue vercelx longjump embed zfellows
 
 id ideas
 ask Other ideas you considered.
 field text
-askedBy yc ef spc
+askedBy yc ef spc embed
 
 id otherAccelerators
 ask Have you participated in other accelerators? Which?
 field line
-askedBy vercelx
+askedBy vercelx zfellows longjump
 
 id anythingElse
 ask Anything else we should know?
 field text
-askedBy vercelx
+askedBy vercelx longjump embed zfellows
 
 id fieldProblem
 ask What is the most important problem facing your field?
@@ -487,7 +639,7 @@ askedBy thiel
 id obsessed
 ask What are you currently obsessed with that is totally unrelated to your project?
 field text
-askedBy thiel
+askedBy thiel embed zfellows
 
 id moneyFeelings
 ask How do you feel about money?
@@ -507,27 +659,27 @@ askedBy thiel
 id deck
 ask Pitch deck link
 field line
-askedBy techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens thiel
+askedBy techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens thiel hax embed afore archgrants
 
 id video
 ask One minute founder video link
 field line
-askedBy yc techstars masschallenge blue
+askedBy yc techstars masschallenge blue hax zfellows longjump embed
 
 id uei
 ask Company Unique Entity ID (UEI) from SAM.gov
 field line
-askedBy nsfseedfund sba7a
+askedBy nsfseedfund sba7a darpa
 
 id techInnovation
 ask The technology innovation: what is it, what new scientific or engineering insight underpins it, and how does it differ from and beat existing solutions?
 field text
-askedBy nsfseedfund
+askedBy nsfseedfund founderscoop darpa armyxtech
 
 id techObjectives
 ask The technical objectives and challenges: what R&D will Phase I do to prove the technology is feasible, what are the technical risks and go/no-go barriers, and how will each be managed?
 field text
-askedBy nsfseedfund
+askedBy nsfseedfund darpa armyxtech
 
 id rdPlan
 ask Phase I R&D plan: timeline, milestones, risk mitigation, and quantitative success criteria. How do the milestones relate to your commercial objectives?
@@ -537,7 +689,7 @@ askedBy nsfseedfund
 id companyHistory
 ask When was the company founded? Revenue history for the past three years, plus government funding and private investment.
 field text
-askedBy nsfseedfund
+askedBy nsfseedfund darpa
 
 id vision
 ask If you have existing operations, how does this project fit in? What is your vision for the company and its expected impact over the next five years?
@@ -552,7 +704,7 @@ askedBy nsfseedfund
 id marketValidation
 ask What is your initial target market and its size? How have you validated that this market needs your technology?
 field text
-askedBy nsfseedfund
+askedBy nsfseedfund longjump
 
 id valueProp
 ask What is the value proposition of your technology? Describe your pathway to revenue and becoming self-sustaining.
@@ -562,7 +714,7 @@ askedBy nsfseedfund
 id ipStrategy
 ask What is your intellectual property strategy, and why did you choose it?
 field text
-askedBy nsfseedfund
+askedBy nsfseedfund darpa
 
 id regulatory
 ask What are your plans to address regulatory (including permitting), safety, and ethical considerations?
@@ -637,7 +789,7 @@ askedBy sba7a
 id businessPlan
 ask Business plan: executive summary, company description, organization and management, marketing and sales.
 field text
-askedBy sba7a
+askedBy sba7a archgrants
 
 id industryExperience
 ask What industry experience do the owners and managers have?
@@ -658,3 +810,94 @@ id collateral
 ask What collateral can you offer to secure the loan (home, car, inventory, or other property)?
 field text
 askedBy sba7a
+
+id incorporated
+ask Where is your company incorporated?
+field line
+askedBy hax
+
+id links
+ask Share any other links: demo, data room, GitHub, social profiles, or supporting documents.
+field line
+askedBy hax embed zfellows founderscoop
+
+
+id customers
+ask Who are your customers, how do you know they want this, and how will you acquire them?
+field text
+askedBy longjump founderscoop
+
+id risks
+ask What are the biggest unknowns or risks in your idea, and how will you mitigate them?
+field text
+askedBy founderscoop darpa zfellows
+
+id birthday
+ask Birthday
+field line
+askedBy zfellows
+
+id technical
+ask Are you technical?
+field line
+askedBy zfellows
+
+id schoolWork
+ask Are you in school or working? Or both? Where at?
+field line
+askedBy zfellows
+
+id pastWork
+ask What have you worked on in the past?
+field text
+askedBy zfellows
+
+id drives
+ask What drives you?
+field text
+askedBy zfellows
+
+id growingUp
+ask What non-traditional things were you doing growing up?
+field text
+askedBy zfellows
+
+id dreamCofounder
+ask Who would you co-found a company with if you could pick anyone in your network?
+field text
+askedBy zfellows
+
+id hackedSystem
+ask Tell us about a time you hacked a non-computer system to your advantage.
+field text
+askedBy longjump
+
+id whyVC
+ask Why is venture capital the right kind of money for this business, rather than revenue, debt, or grants?
+field text
+askedBy longjump
+
+id stack
+ask If your project is software, what development stack will you use?
+field line
+askedBy founderscoop
+
+id timeline
+ask How long until you have a prototype? A beta? A version you can charge for?
+field line
+askedBy founderscoop
+
+id moat
+ask Why would your idea be hard for someone else to duplicate?
+field text
+askedBy founderscoop aihouse
+
+id teamCapabilities
+ask Management and capabilities: key personnel, team expertise, organizational experience, existing IP, and facilities.
+field text
+askedBy darpa
+
+id armyBenefits
+ask How would your technology benefit the Army, and what are its dual-use applications in commercial and defense markets?
+field text
+askedBy armyxtech
