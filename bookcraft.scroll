@@ -1,0 +1,165 @@
+title Bookcraft: design a Knowbook in plain text
+description Bookcraft is a microlanguage for designing Knowbooks, books without pages, and seeing them in 3D.
+baseUrl https://knowbooks.com/
+openGraphImage og.png
+favicon knowbooksLogo.svg
+buildHtml
+metaTags
+microlangs/bookcraft.parsers
+
+css
+ body { max-width: 980px; margin: 0 auto; padding: 24px 18px 80px; background: #fbf7ef; color: #2b2620; font: 16px/1.55 Georgia, serif; }
+ h1 { font-weight: 400; font-size: 44px; letter-spacing: -0.02em; margin: 10px 0 4px; }
+ h2 { font-weight: 400; font-size: 26px; margin: 48px 0 0; }
+ .scrollCodeBlock, pre { font-size: 13px; }
+
+# Bookcraft
+A Knowbook is a book without pages. It is a book box: 2 covers and 4 sides, cut down the middle so each half holds a laser-cut foam tray of durable objects, hinged by a leather spine. Bookcraft is a small language for writing down a design and seeing it in 3D.
+
+Drag to turn a book, right drag to pan, scroll to zoom, and click an object to lift it out of its tray. Each design also gets a spec sheet and a cut list. These designs are examples, not catalog products.
+
+## Koa and albizia, tan leather, magnets
+
+bookcraft Magnets
+ title Magnets
+ imprint Knowbooks
+ width 5in
+ height 10in
+ length 2in
+ coverWood koa
+ sideWood albizia
+ coverRounding 2mm
+ coverGrit 220
+ coverFinished oil
+ spineMaterial tan leather
+ spineOverlap 2cm
+ sideGrooves 6 1mm
+ edgeOverlap 1/8in
+ lock magnets 2 6mm
+ velcro 4 3/4in
+ camera 35 28
+
+## Trays and objects
+
+bookcraft Magnets, open
+ title Magnets
+ imprint Knowbooks
+ coverWood koa
+ sideWood albizia
+ spineMaterial tan leather
+ lock magnets 2 6mm
+ open 180
+ camera 20 50
+ tray front
+  foam #3a3d40
+  item Bar magnet
+   shape box 3in 3/4in 3/8in
+   material magnet
+   at 2in 1.25in
+  item Compass
+   shape cylinder 1.75in 1/2in
+   material brass
+   at 2in 3.25in
+  item Steel ball
+   shape sphere 3/4in
+   material steel
+   at 1.2in 5.5in
+  item Paper clips
+   shape box 1.25in 1in 1/4in
+   material steel
+   at 2.75in 5.5in
+ tray back
+  foam #2d4a6b
+  item Lodestone
+   shape sphere 1.25in
+   material stone
+   at 2in 1.5in
+  item Iron filings jar
+   shape cylinder 1.25in 3/4in
+   material glass
+   at 2in 4in
+  item Horseshoe magnet
+   shape box 2in 1.5in 3/8in
+   material magnet
+   at 2in 6.4in
+
+## Walnut with a brass clasp
+
+bookcraft Capital
+ title Capital
+ imprint Knowbooks
+ coverWood walnut
+ sideWood maple
+ spineMaterial oxblood leather
+ coverFinished wax
+ coverGrit 320
+ sideGrooves 8 0.8mm
+ lock clasp
+ camera 50 22
+
+## Albizia with a leather strap
+
+bookcraft Carpentry
+ title Carpentry
+ imprint Knowbooks
+ coverWood albizia
+ sideWood albizia
+ coverGrit 80
+ coverFinished none
+ spineMaterial brown leather
+ lock strap
+ camera 40 25
+
+## 3D printed
+
+bookcraft Pocket Lab
+ build printed
+ printMaterial pla
+ printColor #2f5d50
+ layerHeight 0.2mm
+ width 4in
+ height 7in
+ length 1.6in
+ coverRounding 1.5mm
+ spineMaterial black tpu
+ sideGrooves 6 0.6mm
+ title Pocket Lab
+ lock clasp
+ open 180
+ objectsOut
+ camera 15 45
+ tray front
+  foam #d8d2c4
+  item Magnifier
+   shape cylinder 1.5in 0.4in
+   material glass
+  item Tweezers
+   shape box 3.5in 0.4in 0.3in
+   material steel
+   rotate 90
+ tray back
+  foam #d8d2c4
+  item Specimen jar
+   shape cylinder 1.25in 0.75in
+   material glass
+  item Ruler
+   shape box 0.6in 4.5in 0.12in
+   material wood
+
+## Write your own
+Import the language, then write a design. Every setting is optional.
+
+code
+ microlangs/bookcraft.parsers
+ 
+ bookcraft My Knowbook
+  coverWood koa
+  sideWood albizia
+  spineMaterial tan leather
+  lock magnets 2 6mm
+  tray front
+   item Bar magnet
+    shape box 3in 3/4in 3/8in
+    material magnet
+
+Settings: width, height, length, coverThickness, sideThickness, coverRounding, coverGrit, coverFinished, coverWood, sideWood, spineMaterial, spineThickness, spineOverlap, sideGrooves, edgeOverlap, build, printMaterial, printColor, layerHeight, lock, velcro, title, imprint, titleColor, open, objectsOut, traysOut, camera, spin and viewHeight. A tray takes foam, depth, base and clearance, and each item takes shape, at, rotate, color and material. The full reference is in microlangs/bookcraft.parsers.

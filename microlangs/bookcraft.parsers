@@ -1,0 +1,1194 @@
+// Bookcraft: a microlanguage for designing Knowbooks.
+// A Knowbook is a book without pages. It is a book box: 2 covers and 4 sides, cut down the middle into 2 halves hinged by a leather spine.
+// Each half can hold a laser-cut foam tray with pockets for durable objects. Velcro pads in the corners hold each tray in.
+// Write "bookcraft" and a name, then one setting per line. Every setting is optional and has a default.
+// Lengths take a unit: 5in, 1/4in, 6mm, 2cm or 0.5ft. No unit means inches.
+// width runs from the spine to the fore edge, height from the head to the foot, and length is the closed thickness, covers included.
+// Add a "tray front" or "tray back" with an "item" line per object. Each item has a shape and optionally where it goes.
+// "build printed" makes a 3D printed Knowbook instead of a wood one.
+// bookcraft renders a 3D view you can orbit (drag), pan (right drag or shift drag) and zoom (scroll or pinch).
+// Click an object to lift it out of its tray. Buttons open the book and lift the objects or trays out. A spec sheet and cut list follow.
+// three.js loads from a CDN when the view scrolls into sight.
+// Scroll reads files in 64KB chunks and, as of scrollsdk today, splits a block when a chunk ends exactly on a newline. If a build fails with a syntax error after an edit, add or remove a character in this comment.
+//
+// microlangs/bookcraft.parsers
+// bookcraft Magnets
+//  coverWood koa
+//  sideWood albizia
+//  spineMaterial tan leather
+//  lock magnets 4 6mm
+//  tray front
+//   item Bar magnet
+//    shape box 3in 3/4in 3/8in
+//    material magnet
+
+bookcraftLengthAtom
+ description A length: 5in, 1/4in, 6mm, 2cm or 0.5ft. No unit means inches.
+ extends stringAtom
+ paint constant.numeric
+ regex \-?[0-9]*\.?[0-9]+(/[0-9]+)?(in|ft|cm|mm|m)?
+bookcraftWoodAtom
+ enum koa albizia walnut mahogany cherry maple oak monkeypod mango milo ash birch
+ paint constant.language
+bookcraftFinishAtom
+ enum oil wax lacquer none
+ paint keyword
+bookcraftBuildAtom
+ enum wood printed
+ paint keyword
+bookcraftPrintMaterialAtom
+ enum pla petg silk woodfill tpu resin
+ paint keyword
+bookcraftLockAtom
+ enum magnets clasp strap none
+ paint keyword
+bookcraftHalfAtom
+ enum front back
+ paint keyword
+bookcraftShapeAtom
+ enum box cylinder sphere cone
+ paint keyword
+bookcraftMaterialAtom
+ enum steel brass copper aluminum glass wood plastic rubber stone paper magnet
+ paint keyword
+
+// Settings
+abstractBookcraftSettingParser
+ atoms cueAtom
+bookcraftWidthParser
+ description Cover width, from the spine to the fore edge. Default 5in.
+ extends abstractBookcraftSettingParser
+ cue width
+ atoms cueAtom bookcraftLengthAtom
+bookcraftHeightParser
+ description Cover height, from the head to the foot. Default 10in.
+ extends abstractBookcraftSettingParser
+ cue height
+ atoms cueAtom bookcraftLengthAtom
+bookcraftLengthParser
+ description Closed thickness, both covers included. Each half is half of this. Default 2in.
+ extends abstractBookcraftSettingParser
+ cue length
+ atoms cueAtom bookcraftLengthAtom
+bookcraftCoverThicknessParser
+ description Thickness of each cover board. Default 1/4in.
+ extends abstractBookcraftSettingParser
+ cue coverThickness
+ atoms cueAtom bookcraftLengthAtom
+bookcraftSideThicknessParser
+ description Thickness of the 4 side pieces in each half. Default 1/4in.
+ extends abstractBookcraftSettingParser
+ cue sideThickness
+ atoms cueAtom bookcraftLengthAtom
+bookcraftCoverRoundingParser
+ description Round-over sanded onto the cover edges. Default 2mm.
+ extends abstractBookcraftSettingParser
+ cue coverRounding
+ atoms cueAtom bookcraftLengthAtom
+bookcraftCoverGritParser
+ description Last sanding grit on the covers: 60 is rough, 220 is smooth. Default 220.
+ extends abstractBookcraftSettingParser
+ cue coverGrit
+ atoms cueAtom integerAtom
+bookcraftCoverFinishedParser
+ description Cover finish: oil, wax, lacquer or none. Default oil.
+ extends abstractBookcraftSettingParser
+ cue coverFinished
+ atoms cueAtom bookcraftFinishAtom
+bookcraftCoverWoodParser
+ description Wood for the covers. Default koa.
+ extends abstractBookcraftSettingParser
+ cue coverWood
+ atoms cueAtom bookcraftWoodAtom
+bookcraftSideWoodParser
+ description Wood for the sides. Default albizia, which is light.
+ extends abstractBookcraftSettingParser
+ cue sideWood
+ atoms cueAtom bookcraftWoodAtom
+bookcraftSpineMaterialParser
+ description Color then material of the spine, like tan leather (the default), black leather or navy canvas.
+ extends abstractBookcraftSettingParser
+ cue spineMaterial
+ atoms cueAtom
+ catchAllAtomType stringAtom
+bookcraftSpineThicknessParser
+ description Thickness of the spine material. The covers are notched this deep under the overlap so the spine sits flush. Default 1.5mm.
+ extends abstractBookcraftSettingParser
+ cue spineThickness
+ atoms cueAtom bookcraftLengthAtom
+bookcraftSpineOverlapParser
+ description How far the spine wraps onto each cover. Default 2cm.
+ extends abstractBookcraftSettingParser
+ cue spineOverlap
+ atoms cueAtom bookcraftLengthAtom
+bookcraftSideGroovesParser
+ description Page-like grooves cut along each side piece on the table saw, then the groove width. 0 for none. Default 6 1mm.
+ extends abstractBookcraftSettingParser
+ cue sideGrooves
+ atoms cueAtom integerAtom
+ catchAllAtomType bookcraftLengthAtom
+bookcraftEdgeOverlapParser
+ description How far the covers stick out past the sides at the head, foot and fore edge, like a real book. Default 1/8in.
+ extends abstractBookcraftSettingParser
+ cue edgeOverlap
+ atoms cueAtom bookcraftLengthAtom
+bookcraftBuildParser
+ description How the covers and sides are made: wood (the default) or printed for a 3D printed Knowbook.
+ extends abstractBookcraftSettingParser
+ cue build
+ atoms cueAtom bookcraftBuildAtom
+bookcraftPrintMaterialParser
+ description Filament or resin for a printed Knowbook: pla, petg, silk, woodfill, tpu or resin. Default pla.
+ extends abstractBookcraftSettingParser
+ cue printMaterial
+ atoms cueAtom bookcraftPrintMaterialAtom
+bookcraftPrintColorParser
+ description Color of a printed Knowbook. Default #2f5d50.
+ extends abstractBookcraftSettingParser
+ cue printColor
+ atoms cueAtom colorAtom
+bookcraftLayerHeightParser
+ description Print layer height, shown as fine lines on a printed Knowbook. Default 0.2mm.
+ extends abstractBookcraftSettingParser
+ cue layerHeight
+ atoms cueAtom bookcraftLengthAtom
+bookcraftLockParser
+ description How the book stays shut: magnets (the default), clasp, strap or none. Magnets take a count, a diameter and a thickness: lock magnets 4 6mm 3mm.
+ extends abstractBookcraftSettingParser
+ cue lock
+ atoms cueAtom bookcraftLockAtom
+ catchAllAtomType stringAtom
+bookcraftVelcroParser
+ description Velcro pads in each half that hold the tray, then the pad size. Default 4 3/4in, one in each corner.
+ extends abstractBookcraftSettingParser
+ cue velcro
+ atoms cueAtom integerAtom
+ catchAllAtomType bookcraftLengthAtom
+bookcraftTitleParser
+ description Title engraved on the front cover.
+ extends abstractBookcraftSettingParser
+ cue title
+ atoms cueAtom
+ catchAllAtomType stringAtom
+bookcraftImprintParser
+ description Small line at the foot of the front cover, like KNOWBOOKS.
+ extends abstractBookcraftSettingParser
+ cue imprint
+ atoms cueAtom
+ catchAllAtomType stringAtom
+bookcraftTitleColorParser
+ description Color of the engraved title. Default #d9b86a, gold.
+ extends abstractBookcraftSettingParser
+ cue titleColor
+ atoms cueAtom colorAtom
+bookcraftOpenParser
+ description How far the book starts open, in degrees: 0 is closed, 180 is flat. Default 0.
+ extends abstractBookcraftSettingParser
+ cue open
+ atoms cueAtom numberAtom
+bookcraftObjectsOutParser
+ description Start with the objects lifted out of their trays.
+ extends abstractBookcraftSettingParser
+ cue objectsOut
+ atoms cueAtom
+bookcraftTraysOutParser
+ description Start with the trays lifted out, showing the velcro pads.
+ extends abstractBookcraftSettingParser
+ cue traysOut
+ atoms cueAtom
+bookcraftCameraParser
+ description Starting camera: degrees around, degrees up, then optional distance in cm. Default 35 30.
+ extends abstractBookcraftSettingParser
+ cue camera
+ atoms cueAtom numberAtom
+ catchAllAtomType numberAtom
+bookcraftSpinParser
+ description Slowly turn the book.
+ extends abstractBookcraftSettingParser
+ cue spin
+ atoms cueAtom
+bookcraftViewHeightParser
+ description Height of the 3D view in pixels. Default 520.
+ extends abstractBookcraftSettingParser
+ cue viewHeight
+ atoms cueAtom integerAtom
+
+// Trays
+abstractBookcraftTraySettingParser
+ atoms cueAtom
+bookcraftTrayFoamParser
+ description Foam color. Default #3a3d40, charcoal.
+ extends abstractBookcraftTraySettingParser
+ cue foam
+ atoms cueAtom colorAtom
+bookcraftTrayDepthParser
+ description Total foam thickness. Default fills the half, less the velcro.
+ extends abstractBookcraftTraySettingParser
+ cue depth
+ atoms cueAtom bookcraftLengthAtom
+bookcraftTrayBaseParser
+ description Thickness of the solid foam layer under the pockets. Default 1/8in.
+ extends abstractBookcraftTraySettingParser
+ cue base
+ atoms cueAtom bookcraftLengthAtom
+bookcraftTrayClearanceParser
+ description Gap around the tray and around each pocket. Default 1mm.
+ extends abstractBookcraftTraySettingParser
+ cue clearance
+ atoms cueAtom bookcraftLengthAtom
+abstractBookcraftItemSettingParser
+ atoms cueAtom
+bookcraftItemShapeParser
+ description box width depth height, cylinder diameter height, sphere diameter, or cone diameter height. The pocket is laser cut to match.
+ extends abstractBookcraftItemSettingParser
+ cue shape
+ atoms cueAtom bookcraftShapeAtom
+ catchAllAtomType bookcraftLengthAtom
+bookcraftItemAtParser
+ description Where the center of the object goes, measured from the spine side and the head of the tray. Leave it out to pack objects in rows.
+ extends abstractBookcraftItemSettingParser
+ cue at
+ atoms cueAtom bookcraftLengthAtom bookcraftLengthAtom
+bookcraftItemRotateParser
+ description Turn the object and its pocket, in degrees.
+ extends abstractBookcraftItemSettingParser
+ cue rotate
+ atoms cueAtom numberAtom
+bookcraftItemColorParser
+ description Color of the object.
+ extends abstractBookcraftItemSettingParser
+ cue color
+ atoms cueAtom colorAtom
+bookcraftItemMaterialParser
+ description What the object is made of: steel, brass, copper, aluminum, glass, wood, plastic, rubber, stone, paper or magnet. Default plastic.
+ extends abstractBookcraftItemSettingParser
+ cue material
+ atoms cueAtom bookcraftMaterialAtom
+bookcraftItemParser
+ description A durable object in the tray. The name follows "item". Its pocket is laser cut into the foam.
+ cue item
+ atoms cueAtom
+ catchAllAtomType stringAtom
+ inScope abstractBookcraftItemSettingParser slashCommentParser
+bookcraftTrayParser
+ description A laser-cut foam tray for the front or back half, holding items.
+ cue tray
+ atoms cueAtom bookcraftHalfAtom
+ inScope abstractBookcraftTraySettingParser bookcraftItemParser slashCommentParser
+
+// The renderer
+bookcraftParser
+ description Design a Knowbook, a book box with 2 covers, 4 sides, a leather spine and foam trays, and render it in 3D with a spec sheet and cut list.
+ extends abstractScrollParser
+ cue bookcraft
+ atoms cueAtom
+ catchAllAtomType stringAtom
+ inScope abstractBookcraftSettingParser bookcraftTrayParser slashCommentParser
+ example
+  bookcraft Magnets
+   title Magnets
+   coverWood koa
+   sideWood albizia
+   spineMaterial tan leather
+   lock magnets 2 6mm
+   tray front
+    item Bar magnet
+     shape box 3in 3/4in 3/8in
+     material magnet
+ javascript
+  esc(text) {
+   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+  }
+  toMm(text) {
+   const match = String(text === undefined ? "" : text).trim().match(/^(-?[0-9]*\.?[0-9]+)(?:\/([0-9]*\.?[0-9]+))?(in|ft|cm|mm|m)?$/)
+   if (!match) return NaN
+   let value = parseFloat(match[1])
+   if (match[2]) value = value / parseFloat(match[2])
+   const factors = { in: 25.4, ft: 304.8, cm: 10, mm: 1, m: 1000 }
+   return Math.round(value * factors[match[3] || "in"] * 1000) / 1000
+  }
+  mm(value) {
+   const rounded = Math.round(value * 10) / 10
+   return rounded + " mm"
+  }
+  inches(value) {
+   return String(Math.round((value / 25.4) * 100) / 100)
+  }
+  get uid() {
+   return "bookcraft" + this._getUid()
+  }
+  get design() {
+   if (this._design) return this._design
+   const warnings = []
+   const has = cue => this.getParticle(cue) !== undefined
+   const atom = (cue, index) => {
+    const particle = this.getParticle(cue)
+    return particle ? particle.getAtom(index) : undefined
+   }
+   const len = (cue, fallback, index) => {
+    const value = this.toMm(index ? atom(cue, index) : this.get(cue))
+    return isNaN(value) ? this.toMm(fallback) : value
+   }
+   const leathers = { russet: "#b26541", black: "#1f2a29", brown: "#5e3e33", oxblood: "#80322f", navy: "#3c475d", olive: "#5d563a", tan: "#ad5831", white: "#ece6da", natural: "#c9a27a" }
+   const spineWords = (this.get("spineMaterial") || "tan leather").toLowerCase().split(/\s+/).filter(word => word)
+   const spineKinds = ["leather", "canvas", "cloth", "linen", "suede", "tpu", "printed"]
+   const spineKind = spineWords.find(word => spineKinds.includes(word)) || "leather"
+   const spineColorName = spineWords.filter(word => word !== spineKind).join(" ") || (spineKind === "tpu" ? "black" : "tan")
+   const build = this.get("build") === "printed" ? "printed" : "wood"
+   const d = {
+    name: this.getAtomsFrom(1).join(" ") || this.get("title") || "Knowbook",
+    build,
+    width: len("width", "5in"),
+    height: len("height", "10in"),
+    length: len("length", "2in"),
+    coverThickness: len("coverThickness", "1/4in"),
+    sideThickness: len("sideThickness", "1/4in"),
+    coverRounding: len("coverRounding", "2mm"),
+    coverGrit: parseInt(this.get("coverGrit")) || 220,
+    coverFinished: this.get("coverFinished") || "oil",
+    coverWood: this.get("coverWood") || "koa",
+    sideWood: this.get("sideWood") || "albizia",
+    spine: { kind: spineKind, colorName: spineColorName, color: leathers[spineColorName] || spineColorName },
+    spineThickness: len("spineThickness", "1.5mm"),
+    spineOverlap: len("spineOverlap", "2cm"),
+    grooves: { count: has("sideGrooves") ? Math.max(0, parseInt(atom("sideGrooves", 1)) || 0) : 6, width: len("sideGrooves", "1mm", 2) },
+    edgeOverlap: len("edgeOverlap", "1/8in"),
+    print: { material: this.get("printMaterial") || "pla", color: this.get("printColor") || "#2f5d50", layer: len("layerHeight", "0.2mm") },
+    lock: { type: atom("lock", 1) || "magnets", count: parseInt(atom("lock", 2)) || 2, diameter: len("lock", "6mm", 3), thickness: len("lock", "3mm", 4) },
+    velcro: { count: has("velcro") ? Math.max(0, parseInt(atom("velcro", 1)) || 0) : 4, size: len("velcro", "3/4in", 2), thickness: 2.5 },
+    title: this.get("title") || "",
+    imprint: this.get("imprint") || "",
+    titleColor: this.get("titleColor") || "#d9b86a",
+    view: {
+     open: Math.max(0, Math.min(180, parseFloat(this.get("open")) || 0)),
+     objectsOut: has("objectsOut"),
+     traysOut: has("traysOut"),
+     camera: [parseFloat(atom("camera", 1)), parseFloat(atom("camera", 2)), parseFloat(atom("camera", 3))].map(value => (isNaN(value) ? null : value)),
+     spin: has("spin"),
+     height: parseInt(this.get("viewHeight")) || 520
+    },
+    trays: [],
+    warnings
+   }
+   if (d.view.camera[0] === null) d.view.camera[0] = 35
+   if (d.view.camera[1] === null) d.view.camera[1] = 30
+   const half = d.length / 2
+   const wallHeight = half - d.coverThickness
+   d.half = half
+   d.wallHeight = wallHeight
+   if (wallHeight <= 0) warnings.push("length " + this.mm(d.length) + " leaves no room for sides: each half is only " + this.mm(half) + " and the cover alone is " + this.mm(d.coverThickness) + ".")
+   if (d.coverRounding > d.coverThickness / 2) warnings.push("coverRounding is more than half the cover thickness, so it is drawn at " + this.mm(d.coverThickness / 2) + ".")
+   if (d.spineOverlap > d.width / 2) warnings.push("spineOverlap covers more than half the cover.")
+   if (d.spineThickness >= d.coverThickness) warnings.push("spineThickness is as thick as the cover, so the notch would cut through it.")
+   if (d.lock.type === "magnets" && d.lock.diameter > d.sideThickness) warnings.push("Magnets " + this.mm(d.lock.diameter) + " across are wider than the " + this.mm(d.sideThickness) + " sides they sit in.")
+   const velcroHeight = d.velcro.count ? d.velcro.thickness : 0
+   const shapes = { box: 3, cylinder: 2, sphere: 1, cone: 2 }
+   const materialColors = { steel: "#b9bec5", brass: "#c9a24a", copper: "#b87333", aluminum: "#d5d8dc", glass: "#e8f2f4", wood: "#a0602c", plastic: "#e0e0e0", rubber: "#2b2b2b", stone: "#77706a", paper: "#f1ead8", magnet: "#c0392b" }
+   this.filter(particle => particle.getAtom(0) === "tray").forEach(trayParticle => {
+    const side = trayParticle.getAtom(1) === "back" ? "back" : "front"
+    const get = (cue, fallback) => {
+     const value = this.toMm(trayParticle.get(cue))
+     return isNaN(value) ? fallback : value
+    }
+    const clearance = get("clearance", 1)
+    const tray = {
+     side,
+     foam: trayParticle.get("foam") || "#3a3d40",
+     clearance,
+     base: get("base", 3.175),
+     depth: get("depth", Math.max(1, wallHeight - velcroHeight - 0.5)),
+     x0: d.sideThickness + clearance,
+     z0: d.edgeOverlap + d.sideThickness + clearance,
+     items: []
+    }
+    tray.width = d.width - d.edgeOverlap - 2 * d.sideThickness - 2 * clearance
+    tray.length = d.height - 2 * d.edgeOverlap - 2 * d.sideThickness - 2 * clearance
+    if (tray.base >= tray.depth) tray.base = tray.depth / 3
+    if (tray.depth + velcroHeight > wallHeight + 0.01) warnings.push("The " + side + " tray is " + this.mm(tray.depth) + " deep but the half only has " + this.mm(wallHeight - velcroHeight) + " above the velcro.")
+    if (d.trays.some(other => other.side === side)) warnings.push("There are 2 " + side + " trays. Only the first one is drawn.")
+    let cursorX = 6, cursorZ = 6, rowDepth = 0
+    trayParticle.filter(particle => particle.getAtom(0) === "item").forEach(itemParticle => {
+     const name = itemParticle.getAtomsFrom(1).join(" ") || "Object"
+     const shapeParticle = itemParticle.getParticle("shape")
+     const shape = shapeParticle && shapes[shapeParticle.getAtom(1)] ? shapeParticle.getAtom(1) : "box"
+     const sizes = shapeParticle ? shapeParticle.getAtomsFrom(2).map(text => this.toMm(text)).filter(value => !isNaN(value) && value > 0) : []
+     const defaults = { box: [25.4, 25.4, 12.7], cylinder: [25.4, 12.7], sphere: [25.4], cone: [25.4, 25.4] }[shape]
+     const size = defaults.map((value, index) => (sizes[index] !== undefined ? sizes[index] : value))
+     const material = itemParticle.get("material") || "plastic"
+     const angle = parseFloat(itemParticle.get("rotate")) || 0
+     const radians = (angle * Math.PI) / 180
+     const footprint = shape === "box" ? [Math.abs(size[0] * Math.cos(radians)) + Math.abs(size[1] * Math.sin(radians)), Math.abs(size[0] * Math.sin(radians)) + Math.abs(size[1] * Math.cos(radians))] : [size[0], size[0]]
+     const tall = shape === "box" ? size[2] : shape === "sphere" ? size[0] : size[1]
+     const at = itemParticle.getParticle("at")
+     let x, z
+     if (at && !isNaN(this.toMm(at.getAtom(1))) && !isNaN(this.toMm(at.getAtom(2)))) {
+      x = this.toMm(at.getAtom(1))
+      z = this.toMm(at.getAtom(2))
+     } else {
+      if (cursorX + footprint[0] > tray.width - 6 && cursorX > 6) {
+       cursorX = 6
+       cursorZ += rowDepth + 6
+       rowDepth = 0
+      }
+      x = cursorX + footprint[0] / 2
+      z = cursorZ + footprint[1] / 2
+      cursorX += footprint[0] + 6
+      rowDepth = Math.max(rowDepth, footprint[1])
+     }
+     const it = { name, shape, size, material, color: itemParticle.get("color") || materialColors[material] || "#e0e0e0", rotate: angle, x, z, height: tall, footprint }
+     if (x - footprint[0] / 2 < 0 || z - footprint[1] / 2 < 0 || x + footprint[0] / 2 > tray.width || z + footprint[1] / 2 > tray.length) warnings.push(name + " does not fit inside the " + side + " tray, which is " + this.mm(tray.width) + " × " + this.mm(tray.length) + ".")
+     tray.items.forEach(other => {
+      if (Math.abs(other.x - x) * 2 < other.footprint[0] + footprint[0] && Math.abs(other.z - z) * 2 < other.footprint[1] + footprint[1]) warnings.push(name + " overlaps " + other.name + " in the " + side + " tray.")
+     })
+     const above = velcroHeight + tray.base + tall - wallHeight
+     if (above > 0.5) warnings.push(name + " sticks " + this.mm(above) + " above the cut, into the other half. Check the other tray has room for it.")
+     tray.items.push(it)
+    })
+    if (!d.trays.some(other => other.side === side)) d.trays.push(tray)
+   })
+   this._design = d
+   return d
+  }
+  get partsList() {
+   const d = this.design
+   const parts = []
+   const size = values => values.map(value => Math.round(value * 10) / 10).join(" × ") + " mm"
+   const sideLength = d.height - 2 * d.edgeOverlap
+   const shortLength = d.width - d.edgeOverlap - 2 * d.sideThickness
+   const groove = d.grooves.count ? ", " + d.grooves.count + " grooves" : ""
+   if (d.build === "printed") {
+    parts.push(["Printed half (cover and 4 sides)", 2, size([d.width, d.height, d.half]), d.print.material.toUpperCase() + ", " + d.print.layer + " mm layers" + groove])
+   } else {
+    parts.push(["Cover", 2, size([d.width, d.height, d.coverThickness]), d.coverWood + ", " + this.mm(d.coverRounding) + " round-over, " + d.coverGrit + " grit, " + d.coverFinished + ", notched " + this.mm(d.spineOverlap) + " × " + this.mm(d.spineThickness) + " for the spine"])
+    parts.push(["Spine side and fore edge side", 4, size([sideLength, d.wallHeight, d.sideThickness]), d.sideWood + groove + " (fore edge)"])
+    parts.push(["Head and foot side", 4, size([shortLength, d.wallHeight, d.sideThickness]), d.sideWood + groove])
+   }
+   parts.push(["Spine", 1, size([d.length + 2 * d.spineOverlap, d.height, d.spineThickness]), d.spine.colorName + " " + d.spine.kind])
+   d.trays.forEach(tray => parts.push(["Foam tray, " + tray.side, 1, size([tray.width, tray.length, tray.depth]), tray.items.length + " pockets, laser cut, " + this.mm(tray.base) + " base"]))
+   if (d.velcro.count) parts.push(["Velcro pad", d.velcro.count * 2, size([d.velcro.size, d.velcro.size]), d.velcro.count + " per half, in the corners"])
+   if (d.lock.type === "magnets") parts.push(["Magnet", d.lock.count * 2, "⌀" + size([d.lock.diameter, d.lock.thickness]), d.lock.count + " per half, in the fore edge side"])
+   if (d.lock.type === "clasp") parts.push(["Brass clasp", 1, "", "hasp on the front half, loop on the back"])
+   if (d.lock.type === "strap") parts.push(["Strap with snap", 1, size([20, d.length + 40]), d.spine.colorName + " " + d.spine.kind])
+   return parts
+  }
+  get specHtml() {
+   const d = this.design
+   const { esc } = this
+   const rows = []
+   const row = (label, value) => rows.push("<dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd>")
+   row("Size", this.inches(d.width) + " × " + this.inches(d.height) + " × " + this.inches(d.length) + " in (" + [d.width, d.height, d.length].map(value => Math.round(value * 10) / 10).join(" × ") + " mm), " + this.mm(d.half) + " per half")
+   if (d.build === "printed") row("Build", "3D printed " + d.print.material.toUpperCase() + ", " + d.print.color + ", " + d.print.layer + " mm layers")
+   else {
+    row("Covers", d.coverWood + ", " + this.mm(d.coverThickness) + " thick, " + this.mm(d.coverRounding) + " round-over, " + d.coverGrit + " grit, " + (d.coverFinished === "none" ? "unfinished" : d.coverFinished))
+    row("Sides", d.sideWood + ", " + this.mm(d.sideThickness) + " thick")
+   }
+   row("Spine", d.spine.colorName + " " + d.spine.kind + ", " + this.mm(d.spineThickness) + " thick, overlaps each cover " + this.mm(d.spineOverlap))
+   row("Page grooves", d.grooves.count ? d.grooves.count + " per side, " + this.mm(d.grooves.width) + " wide" : "none")
+   row("Edge overlap", this.mm(d.edgeOverlap))
+   row("Lock", d.lock.type === "magnets" ? d.lock.count + " magnets per half, ⌀" + this.mm(d.lock.diameter) : d.lock.type)
+   row("Velcro", d.velcro.count ? d.velcro.count + " pads per half, " + this.mm(d.velcro.size) : "none")
+   d.trays.forEach(tray => row("Tray, " + tray.side, tray.items.length ? tray.items.map(it => it.name).join(", ") : "empty"))
+   const parts = this.partsList.map(part => "<tr><td>" + esc(part[0]) + "</td><td>" + part[1] + "</td><td>" + esc(part[2]) + "</td><td>" + esc(part[3]) + "</td></tr>").join("")
+   let html = '<div class="bc-spec"><dl>' + rows.join("") + "</dl>"
+   html += '<details><summary>Cut list</summary><table><thead><tr><th>Part</th><th>Qty</th><th>Size</th><th>Notes</th></tr></thead><tbody>' + parts + "</tbody></table></details>"
+   if (d.warnings.length) html += '<ul class="bc-warnings">' + d.warnings.map(warning => "<li>⚠️ " + esc(warning) + "</li>").join("") + "</ul>"
+   return html + "</div>"
+  }
+  get css() {
+   return ".bookcraft{font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:#2b2620;margin:16px 0}.bc-stage{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#fdf9f1 0%,#efe5d3 55%,#d6c4a6 100%);box-shadow:inset 0 0 0 1px #0000001a}.bc-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}.bc-stage canvas:active{cursor:grabbing}.bc-name{position:absolute;left:14px;top:10px;font:600 16px Georgia,serif;letter-spacing:.02em;pointer-events:none}.bc-help{position:absolute;right:12px;top:11px;font-size:11px;color:#6b6256;text-align:right;pointer-events:none}.bc-hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bc-hud button{font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid #00000026;background:#ffffffcc;color:#2b2620;cursor:pointer}.bc-hud button.on{background:#2b2620;color:#fbf6ec}.bc-hud label{display:flex;align-items:center;gap:6px;font-size:12px;background:#ffffffcc;border:1px solid #00000026;border-radius:999px;padding:3px 10px}.bc-hud input{width:110px;accent-color:#8a4a22}.bc-tip{position:absolute;pointer-events:none;background:#2b2620eb;color:#fbf6ec;font-size:12px;padding:4px 8px;border-radius:6px;display:none;max-width:300px}.bc-spec dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:10px 2px}.bc-spec dt{color:#6b6256}.bc-spec dd{margin:0}.bc-spec table{border-collapse:collapse;font-size:13px;margin:6px 0}.bc-spec th,.bc-spec td{text-align:left;padding:3px 10px 3px 0;border-bottom:1px solid #0000001a;vertical-align:top}.bc-spec summary{cursor:pointer;color:#6b6256}.bc-warnings{color:#8a3b12;padding-left:18px}@container (max-width:560px){.bc-help{display:none}.bc-hud input{width:70px}}"
+  }
+  buildHtml() {
+   const d = this.design
+   const { uid, esc } = this
+   const json = JSON.stringify(d).replace(/</g, "\\u003c")
+   const hasTrays = d.trays.length > 0
+   let html = "<style>" + this.css + '</style><div class="bookcraft" id="' + uid + '">'
+   html += '<div class="bc-stage" style="height:' + d.view.height + 'px"><canvas tabindex="0" aria-label="3D view of the ' + esc(d.name) + ' Knowbook"></canvas><div class="bc-name">' + esc(d.name) + '</div><div class="bc-help">Drag to turn · right drag to pan · scroll to zoom' + (hasTrays ? "<br>Click an object to lift it out" : "") + '</div><div class="bc-tip"></div>'
+   html += '<div class="bc-hud"><button type="button" data-bc="open">Open</button><label>Open <input type="range" min="0" max="180" step="1" value="' + d.view.open + '" data-bc="angle" aria-label="How far open, in degrees"></label>'
+   if (hasTrays) html += '<button type="button" data-bc="objects">Objects out</button><button type="button" data-bc="trays">Trays out</button>'
+   html += '<button type="button" data-bc="spin">Spin</button><button type="button" data-bc="reset">Reset view</button></div></div>'
+   html += this.specHtml
+   html += "<script>(window.bookcraftLoadThree=window.bookcraftLoadThree||function(){return window.bookcraftThreePromise||(window.bookcraftThreePromise=window.THREE?Promise.resolve():new Promise(function(ok,fail){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';s.onload=ok;s.onerror=fail;document.head.appendChild(s)}))})();(function(start,root,design){var go=function(){window.bookcraftLoadThree().catch(function(){}).then(function(){start(root,design)})};if(!window.IntersectionObserver)return go();var io=new IntersectionObserver(function(entries){if(entries.some(function(e){return e.isIntersecting})){io.disconnect();go()}},{rootMargin:'300px'});io.observe(root)})(" + this.clientApp.toString() + ",document.getElementById('" + uid + "')," + json + ")<\/script>"
+   return html + "</div>"
+  }
+  buildTxt() {
+   const d = this.design
+   return d.name + ": " + this.inches(d.width) + " × " + this.inches(d.height) + " × " + this.inches(d.length) + " in " + (d.build === "printed" ? "3D printed " + d.print.material : d.coverWood + " and " + d.sideWood) + " Knowbook with a " + d.spine.colorName + " " + d.spine.kind + " spine"
+  }
+  get clientApp() {
+   return function (root, d) {
+    var THREE = window.THREE
+    var stage = root.querySelector(".bc-stage")
+    var canvas = stage.querySelector("canvas")
+    var tip = stage.querySelector(".bc-tip")
+    var help = stage.querySelector(".bc-help")
+    if (!THREE) {
+     help.textContent = "The 3D view needs three.js, which did not load. The spec sheet below still works."
+     return
+    }
+    var PI = Math.PI
+    // Read colors as sRGB, like CSS, while this view is built. The old setting comes back at the end.
+    var legacyColors = THREE.ColorManagement ? THREE.ColorManagement.legacyMode : true
+    if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false
+    var S = 0.1
+    var W = d.width * S, H = d.height * S, L = d.length * S, T = d.coverThickness * S, ST = d.sideThickness * S, E = d.edgeOverlap * S
+    var SP = d.spineThickness * S, OV = d.spineOverlap * S, HALF = L / 2, WH = Math.max(0.05, HALF - T)
+    var R = Math.min(d.coverRounding * S, T / 2 - 0.01)
+    var VT = d.velcro.count ? d.velcro.thickness * S : 0
+    var printed = d.build === "printed"
+    var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)) }
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.outputEncoding = THREE.sRGBEncoding
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.0
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    var anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+    var scene = new THREE.Scene()
+    var camera = new THREE.PerspectiveCamera(30, 1, 0.5, 3000)
+    // A soft studio, baked into an environment map for reflections.
+    var pmrem = new THREE.PMREMGenerator(renderer)
+    var studio = new THREE.Scene()
+    var room = new THREE.Mesh(new THREE.BoxGeometry(60, 34, 60), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x7a7068), side: THREE.BackSide }))
+    room.position.y = 14
+    studio.add(room)
+    var panel = function (w, h, x, y, z, rx, ry, k, color) {
+     var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color || 0xffffff).multiplyScalar(k), side: THREE.DoubleSide }))
+     mesh.position.set(x, y, z)
+     mesh.rotation.set(rx, ry, 0)
+     studio.add(mesh)
+    }
+    panel(26, 26, 0, 30.9, 0, PI / 2, 0, 2.6, 0xfff3e2)
+    panel(16, 20, -29.9, 13, 6, 0, PI / 2, 1.4)
+    panel(16, 20, 29.9, 13, -8, 0, -PI / 2, 0.8, 0xe2ebff)
+    panel(36, 7, 0, 9, -29.9, 0, 0, 0.7)
+    panel(40, 5, 0, 22, 29.9, 0, PI, 0.9, 0xfff6ea)
+    panel(8, 30, 20, 16, -29.9, 0, 0, 0.6)
+    scene.environment = pmrem.fromScene(studio, 0.04).texture
+    scene.add(new THREE.HemisphereLight(0xfff6ea, 0x5e4e3e, 0.12))
+    var key = new THREE.DirectionalLight(0xfff0dc, 1.25)
+    key.position.set(-28, 60, 34)
+    key.castShadow = true
+    key.shadow.mapSize.set(2048, 2048)
+    var reach = Math.max(W * 2.4, H * 1.2, 30)
+    key.shadow.camera.left = -reach
+    key.shadow.camera.right = reach
+    key.shadow.camera.top = reach
+    key.shadow.camera.bottom = -reach
+    key.shadow.camera.near = 1
+    key.shadow.camera.far = 200
+    key.shadow.bias = -0.0003
+    key.shadow.normalBias = 0.015
+    key.shadow.radius = 5
+    scene.add(key)
+    scene.add(key.target)
+    var fill = new THREE.DirectionalLight(0xfff4e8, 0.5)
+    fill.position.set(35, 30, 60)
+    scene.add(fill)
+    var rim = new THREE.DirectionalLight(0xdfe8ff, 0.45)
+    rim.position.set(40, 25, -40)
+    scene.add(rim)
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ opacity: 0.26 }))
+    ground.rotation.x = -PI / 2
+    ground.receiveShadow = true
+    scene.add(ground)
+    // Procedural textures
+    var rng = function (seed) {
+     var s = seed % 2147483647
+     if (s <= 0) s += 2147483646
+     return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 }
+    }
+    var makeNoise = function (seed) {
+     var random = rng(seed), table = new Float32Array(65536)
+     for (var i = 0; i < 65536; i++) table[i] = random()
+     return function (x, y) {
+      var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi
+      var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf)
+      var x0 = xi & 255, y0 = yi & 255, x1 = (x0 + 1) & 255, y1 = (y0 + 1) & 255
+      var a = table[y0 * 256 + x0], b = table[y0 * 256 + x1], c = table[y1 * 256 + x0], e = table[y1 * 256 + x1]
+      return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v
+     }
+    }
+    var fbm = function (noise, x, y, octaves) {
+     var value = 0, amp = 0.5, freq = 1, total = 0
+     for (var i = 0; i < octaves; i++) { value += amp * noise(x * freq, y * freq); total += amp; freq *= 2.03; amp *= 0.5 }
+     return value / total
+    }
+    var rgb = function (color) { var c = new THREE.Color(color); if (THREE.ColorManagement && !THREE.ColorManagement.legacyMode) c.convertLinearToSRGB(); return [c.r * 255, c.g * 255, c.b * 255] }
+    var WOODS = {
+     koa: { pal: ["#3a1806", "#5a2a10", "#6e3818", "#86481f", "#a0602c"], freq: 1.5, warp: 1.5, sharp: 1.5, contrast: 0.55, fiber: 0.3, curl: 0.03, curlFreq: 6, seed: 11 },
+     albizia: { pal: ["#a9895c", "#c3a274", "#d2b487", "#dfc598", "#ebd6ad"], freq: 0.9, warp: 2.2, sharp: 1, contrast: 0.32, fiber: 0.5, pores: 1, seed: 23 },
+     walnut: { pal: ["#3a1a0a", "#4c240f", "#5c2d14", "#6c3a1d", "#80492a"], freq: 1.3, warp: 1.8, sharp: 1.3, contrast: 0.55, fiber: 0.3, seed: 31 },
+     mahogany: { pal: ["#2a0806", "#3a0f0a", "#4a160f", "#5a1f16", "#6c2b20"], freq: 2.2, warp: 0.8, sharp: 1.2, contrast: 0.45, fiber: 0.25, curl: 0.1, curlFreq: 2.5, seed: 41 },
+     cherry: { pal: ["#3e1408", "#5c2414", "#74321c", "#8a4326", "#a05632"], freq: 1.4, warp: 1.2, sharp: 1.2, contrast: 0.45, fiber: 0.3, seed: 53 },
+     maple: { pal: ["#c4a070", "#d6b586", "#e3c79b", "#edd6ae", "#f5e5c4"], freq: 1.1, warp: 1.4, sharp: 1, contrast: 0.3, fiber: 0.3, curl: 0.07, curlFreq: 9, seed: 61 },
+     oak: { pal: ["#86663c", "#a3804d", "#b89461", "#caa876", "#dabd8f"], freq: 1, warp: 2.5, sharp: 1.6, contrast: 0.6, fiber: 0.35, pores: 1, seed: 71 },
+     monkeypod: { pal: ["#3b2614", "#5a3a1f", "#7a5530", "#9a7246", "#b89260"], freq: 0.7, warp: 2.8, sharp: 1.2, contrast: 0.8, fiber: 0.35, seed: 83 },
+     mango: { pal: ["#8a7450", "#a48c61", "#b9a277", "#cbb68b", "#dbc89f"], freq: 1, warp: 3, sharp: 1, contrast: 0.4, fiber: 0.35, spalt: 1, seed: 97 },
+     milo: { pal: ["#4a2c1a", "#6a4128", "#8a5a3a", "#a7744e", "#c08f66"], freq: 1.8, warp: 1.6, sharp: 1.4, contrast: 0.6, fiber: 0.3, seed: 101 },
+     ash: { pal: ["#a8906a", "#bea47c", "#cdb48d", "#dac39f", "#e6d3b2"], freq: 1, warp: 2, sharp: 1.6, contrast: 0.55, fiber: 0.3, pores: 1, seed: 107 },
+     birch: { pal: ["#cdb08a", "#dbc19c", "#e6d0ad", "#eedcbc", "#f5e7cd"], freq: 0.6, warp: 1.5, sharp: 1, contrast: 0.2, fiber: 0.25, seed: 113 }
+    }
+    // Paints wood (or a printed surface) onto a canvas. "across" and "along" are in cm; grain runs along canvas y when alongY, else along x.
+    // Grooves are lines at fractions of the canvas height. Returns a color canvas and a bump canvas.
+    var surface = function (opts) {
+     var pw = opts.pw, ph = opts.ph
+     var color = document.createElement("canvas"), bump = document.createElement("canvas")
+     color.width = bump.width = pw
+     color.height = bump.height = ph
+     var cctx = color.getContext("2d"), bctx = bump.getContext("2d")
+     var cimg = cctx.createImageData(pw, ph), bimg = bctx.createImageData(pw, ph)
+     var spec = WOODS[opts.wood] || WOODS.koa
+     var noiseA = makeNoise(spec.seed + (opts.seed || 0)), noiseB = makeNoise(spec.seed + 7 + (opts.seed || 0)), noiseC = makeNoise(spec.seed + 13)
+     var random = rng(spec.seed * 31 + (opts.seed || 0) + 5)
+     var pal = (opts.printColor ? [opts.printColor, opts.printColor, opts.printColor, opts.printColor, opts.printColor] : spec.pal).map(rgb)
+     var grit = opts.grit || 220
+     var gritAmp = clamp(160 / grit, 0.4, 3) * 14
+     var grooves = opts.grooves || []
+     var grooveHalf = (opts.grooveWidth || 0.1) / 2
+     var layer = opts.layer || 0
+     for (var py = 0; py < ph; py++) {
+      for (var px = 0; px < pw; px++) {
+       var cu = (px / pw) * opts.w, cv = (py / ph) * opts.h
+       var across = opts.alongY ? cu : cv, along = opts.alongY ? cv : cu
+       var v, ring = 0.5
+       if (opts.printColor) {
+        v = 0.5 + (noiseA(cu * 3, cv * 3) - 0.5) * 0.06
+        if (layer && !opts.alongY) v += Math.sin((cv / layer) * PI * 2) * 0.035
+        if (layer && opts.alongY) v += Math.sin(((cu + cv) / 0.045) * PI) * 0.02
+       } else {
+        var warp = fbm(noiseA, across * 0.55, along * 0.07, 3)
+        ring = 0.5 + 0.5 * Math.sin((across * spec.freq + warp * spec.warp * 2.2) * PI * 2)
+        ring = Math.pow(ring, spec.sharp)
+        var fiber = fbm(noiseB, across * 5, along * 0.18, 2)
+        v = 0.55 + spec.contrast * (ring - 0.5) + spec.fiber * (fiber - 0.5)
+        if (spec.curl) v += spec.curl * Math.sin(along * spec.curlFreq + warp * 5)
+        if (spec.pores && noiseC(across * 28, along * 1.6) > 0.8) v -= 0.16
+        if (spec.spalt) { var sp = Math.abs(fbm(noiseC, across * 0.8, along * 0.8, 3) - 0.5); if (sp < 0.012) v -= 0.5 }
+       }
+       v = clamp(v, 0, 0.999)
+       var f = v * 4, i0 = Math.floor(f), t = f - i0, c0 = pal[i0], c1 = pal[Math.min(4, i0 + 1)]
+       var r = c0[0] + (c1[0] - c0[0]) * t, g = c0[1] + (c1[1] - c0[1]) * t, b = c0[2] + (c1[2] - c0[2]) * t
+       var height = 150 + (ring - 0.5) * 30 + (random() - 0.5) * gritAmp
+       for (var k = 0; k < grooves.length; k++) {
+        var dist = Math.abs(cv - grooves[k] * opts.h)
+        if (dist < grooveHalf) {
+         var depth = Math.pow(1 - dist / grooveHalf, 0.6)
+         r *= 1 - 0.42 * depth
+         g *= 1 - 0.42 * depth
+         b *= 1 - 0.42 * depth
+         height -= 120 * depth
+        }
+       }
+       var o = (py * pw + px) * 4
+       cimg.data[o] = r
+       cimg.data[o + 1] = g
+       cimg.data[o + 2] = b
+       cimg.data[o + 3] = 255
+       bimg.data[o] = bimg.data[o + 1] = bimg.data[o + 2] = clamp(height, 0, 255)
+       bimg.data[o + 3] = 255
+      }
+     }
+     cctx.putImageData(cimg, 0, 0)
+     bctx.putImageData(bimg, 0, 0)
+     return { color: color, bump: bump }
+    }
+    var texture = function (canvasElement, isColor, repeat) {
+     var tex = new THREE.CanvasTexture(canvasElement)
+     if (isColor) tex.encoding = THREE.sRGBEncoding
+     tex.anisotropy = anisotropy
+     if (repeat) { tex.wrapS = tex.wrapT = THREE.RepeatWrapping }
+     return tex
+    }
+    var tile = function (size, seed, paint) {
+     var c = document.createElement("canvas"), b = document.createElement("canvas")
+     c.width = c.height = b.width = b.height = size
+     var cctx = c.getContext("2d"), bctx = b.getContext("2d"), cimg = cctx.createImageData(size, size), bimg = bctx.createImageData(size, size)
+     var noise = makeNoise(seed), random = rng(seed + 1)
+     for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+      var out = paint(x / size, y / size, noise, random)
+      var o = (y * size + x) * 4
+      cimg.data[o] = cimg.data[o + 1] = cimg.data[o + 2] = 255 * out[0]
+      cimg.data[o + 3] = 255
+      bimg.data[o] = bimg.data[o + 1] = bimg.data[o + 2] = 255 * out[1]
+      bimg.data[o + 3] = 255
+     }
+     cctx.putImageData(cimg, 0, 0)
+     bctx.putImageData(bimg, 0, 0)
+     return { color: texture(c, true, true), bump: texture(b, false, true) }
+    }
+    // Leather: a pebbled grain. Foam: open cells. Velcro: hooks. Tile-friendly noise, tinted by the material color.
+    var leatherTiles = tile(512, 7, function (x, y, n) {
+     var tileN = function (fx, fy, s) { return (n(fx * s, fy * s) * (1 - fx) * (1 - fy) + n((fx - 1) * s, fy * s) * fx * (1 - fy) + n(fx * s, (fy - 1) * s) * (1 - fx) * fy + n((fx - 1) * s, (fy - 1) * s) * fx * fy) }
+     var pebble = tileN(x, y, 64), broad = tileN(x, y, 8)
+     return [0.88 + 0.08 * broad + 0.05 * pebble, clamp(0.3 + pebble * 0.5 + broad * 0.2, 0, 1)]
+    })
+    var foamTiles = tile(256, 17, function (x, y, n, random) {
+     var tileN = function (s) { return n(x * s, y * s) * (1 - x) * (1 - y) + n((x - 1) * s, y * s) * x * (1 - y) + n(x * s, (y - 1) * s) * (1 - x) * y + n((x - 1) * s, (y - 1) * s) * x * y }
+     var cell = tileN(40), fine = tileN(110)
+     var pore = Math.pow(1 - Math.abs(cell - 0.5) * 2, 6)
+     return [0.86 + 0.1 * fine + 0.06 * cell - 0.12 * pore, clamp(0.55 + 0.3 * fine - 0.35 * pore, 0, 1)]
+    })
+    var velcroTiles = tile(128, 29, function (x, y, n, random) {
+     var hook = random()
+     return [0.75 + 0.25 * hook, hook]
+    })
+    var paddedRepeat = function (tiles, cm) {
+     var color = tiles.color.clone(), bump = tiles.bump.clone()
+     color.repeat.set(1 / cm, 1 / cm)
+     bump.repeat.set(1 / cm, 1 / cm)
+     color.needsUpdate = bump.needsUpdate = true
+     return { color: color, bump: bump }
+    }
+    // Materials
+    var finish = { oil: { color: 0xf6e8dc, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.45 }, wax: { color: 0xfff6ec, roughness: 0.42, clearcoat: 0.12, clearcoatRoughness: 0.6 }, lacquer: { color: 0xffffff, roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.15 }, none: { color: 0xffffff, roughness: 0.85, clearcoat: 0, clearcoatRoughness: 1 } }[d.coverFinished] || { color: 0xffffff, roughness: 0.5, clearcoat: 0.2, clearcoatRoughness: 0.5 }
+    var gritRough = clamp((150 - d.coverGrit) / 300, -0.08, 0.25)
+    var printLook = { pla: { roughness: 0.48, metalness: 0, clearcoat: 0.1 }, petg: { roughness: 0.28, metalness: 0, clearcoat: 0.35 }, silk: { roughness: 0.3, metalness: 0.45, clearcoat: 0.2 }, woodfill: { roughness: 0.8, metalness: 0, clearcoat: 0 }, tpu: { roughness: 0.65, metalness: 0, clearcoat: 0 }, resin: { roughness: 0.22, metalness: 0, clearcoat: 0.5 } }[d.print.material] || { roughness: 0.48, metalness: 0, clearcoat: 0.1 }
+    var grooveSpots = []
+    for (var gi = 0; gi < d.grooves.count; gi++) grooveSpots.push((gi + 1) / (d.grooves.count + 1))
+    var coverSurface = printed ? surface({ printColor: d.print.color, layer: d.print.layer * S, w: W, h: H, pw: 512, ph: Math.round(512 * H / W), alongY: true, grit: 400 }) : surface({ wood: d.coverWood, w: W, h: H, pw: 512, ph: Math.min(1400, Math.round(512 * H / W)), alongY: true, grit: d.coverGrit })
+    var coverMat = function (mirror) {
+     var map = texture(coverSurface.color, true), bump = texture(coverSurface.bump, false)
+     map.repeat.set((mirror ? -1 : 1) / W, 1 / H)
+     bump.repeat.copy(map.repeat)
+     if (mirror) { map.offset.x = 1; bump.offset.x = 1 }
+     if (printed) return new THREE.MeshPhysicalMaterial({ map: map, bumpMap: bump, bumpScale: 0.004, roughness: printLook.roughness, metalness: printLook.metalness, clearcoat: printLook.clearcoat, clearcoatRoughness: 0.4 })
+     return new THREE.MeshPhysicalMaterial({ map: map, bumpMap: bump, bumpScale: 0.006 + Math.max(0, gritRough) * 0.03, color: finish.color, roughness: clamp(finish.roughness + gritRough, 0.1, 1), clearcoat: finish.clearcoat, clearcoatRoughness: finish.clearcoatRoughness })
+    }
+    var wallLength = Math.max(H, W)
+    var wallOpts = printed ? { printColor: d.print.color, layer: d.print.layer * S, w: wallLength, h: WH, pw: 1024, ph: 256, grit: 400 } : { wood: d.sideWood, w: wallLength, h: WH, pw: 1024, ph: 192, grit: 220, seed: 3 }
+    var plainSide = surface(wallOpts)
+    wallOpts.grooves = grooveSpots
+    wallOpts.grooveWidth = d.grooves.width * S
+    var groovedSide = grooveSpots.length ? surface(wallOpts) : plainSide
+    var sideMats = {}
+    var sideMat = function (grooved, length) {
+     var keyName = (grooved ? "g" : "p") + length.toFixed(2)
+     if (sideMats[keyName]) return sideMats[keyName]
+     var src = grooved ? groovedSide : plainSide
+     var map = texture(src.color, true), bump = texture(src.bump, false)
+     map.repeat.set(length / wallLength, 1)
+     bump.repeat.copy(map.repeat)
+     var options = printed ? { map: map, bumpMap: bump, bumpScale: 0.002, roughness: printLook.roughness, metalness: printLook.metalness, clearcoat: printLook.clearcoat } : { map: map, bumpMap: bump, bumpScale: grooved ? 0.012 : 0.004, color: finish.color, roughness: clamp(finish.roughness + 0.05, 0.1, 1), clearcoat: finish.clearcoat * 0.6, clearcoatRoughness: 0.5 }
+     sideMats[keyName] = new THREE.MeshPhysicalMaterial(options)
+     return sideMats[keyName]
+    }
+    var leather = paddedRepeat(leatherTiles, 6)
+    var spineLook = { leather: { roughness: 0.55, sheen: 0.4, bump: 0.012 }, suede: { roughness: 0.95, sheen: 0.8, bump: 0.02 }, canvas: { roughness: 0.9, sheen: 0.5, bump: 0.02 }, cloth: { roughness: 0.9, sheen: 0.6, bump: 0.02 }, linen: { roughness: 0.9, sheen: 0.6, bump: 0.02 }, tpu: { roughness: 0.6, sheen: 0, bump: 0.008 }, printed: { roughness: 0.5, sheen: 0, bump: 0.008 } }[d.spine.kind] || { roughness: 0.55, sheen: 0.4, bump: 0.012 }
+    var leatherMat = new THREE.MeshPhysicalMaterial({ color: d.spine.color, map: leather.color, bumpMap: leather.bump, bumpScale: spineLook.bump * 0.2, roughness: spineLook.roughness, sheen: spineLook.sheen * 0.35, sheenColor: new THREE.Color(d.spine.color).lerp(new THREE.Color(0xffffff), 0.3), sheenRoughness: 0.6, clearcoat: d.spine.kind === "leather" ? 0.15 : 0, clearcoatRoughness: 0.6 })
+    var foamTex = paddedRepeat(foamTiles, 4)
+    var velcroTex = paddedRepeat(velcroTiles, 1.2)
+    var velcroMat = new THREE.MeshStandardMaterial({ color: 0x34343a, map: velcroTex.color, bumpMap: velcroTex.bump, bumpScale: 0.003, roughness: 0.95 })
+    var magnetMat = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, metalness: 1, roughness: 0.22, envMapIntensity: 2.2 })
+    var brassMat = new THREE.MeshStandardMaterial({ color: 0xe2bd62, metalness: 1, roughness: 0.18, envMapIntensity: 2.8 })
+    // Geometry helpers. A slab is a rounded box from x0..x1, y0..y1, z0..z1. UVs on its faces are in cm.
+    var roundRect = function (shape, x0, y0, x1, y1, r) {
+     r = Math.max(0, Math.min(r, (x1 - x0) / 2, (y1 - y0) / 2))
+     shape.moveTo(x0 + r, y0)
+     shape.lineTo(x1 - r, y0)
+     if (r) shape.quadraticCurveTo(x1, y0, x1, y0 + r)
+     shape.lineTo(x1, y1 - r)
+     if (r) shape.quadraticCurveTo(x1, y1, x1 - r, y1)
+     shape.lineTo(x0 + r, y1)
+     if (r) shape.quadraticCurveTo(x0, y1, x0, y1 - r)
+     shape.lineTo(x0, y0 + r)
+     if (r) shape.quadraticCurveTo(x0, y0, x0 + r, y0)
+     return shape
+    }
+    var extrudeY = function (shape, y0, y1, r) {
+     var depth = Math.max(0.002, y1 - y0 - 2 * r)
+     var geometry = new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: r > 0, bevelThickness: r, bevelSize: r, bevelSegments: r > 0 ? 5 : 1, curveSegments: 8 })
+     geometry.rotateX(PI / 2)
+     geometry.translate(0, y0 + depth + r, 0)
+     return geometry
+    }
+    var slab = function (x0, x1, y0, y1, z0, z1, r) {
+     r = Math.max(0, Math.min(r || 0, (y1 - y0) / 2 - 0.001, (x1 - x0) / 2 - 0.001, (z1 - z0) / 2 - 0.001))
+     return extrudeY(roundRect(new THREE.Shape(), x0 + r, z0 + r, x1 - r, z1 - r, r * 0.6), y0, y1, r)
+    }
+    var mesh = function (geometry, material, label, parent) {
+     var m = new THREE.Mesh(geometry, material)
+     m.castShadow = true
+     m.receiveShadow = true
+     m.userData.label = label
+     if (parent) parent.add(m)
+     return m
+    }
+    var box = function (x0, x1, y0, y1, z0, z1, materials, label, parent) {
+     var m = mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), materials, label, parent)
+     m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+     return m
+    }
+    var mmText = function (cm) { return Math.round(cm * 100) / 10 + " mm" }
+    var coverLabel = printed ? "Printed " + d.print.material.toUpperCase() + " cover · " + d.print.layer + " mm layers" : d.coverWood + " cover · " + mmText(T) + " · " + mmText(R) + " round-over · " + d.coverGrit + " grit · " + (d.coverFinished === "none" ? "unfinished" : d.coverFinished)
+    var sideLabel = (printed ? "Printed side" : d.sideWood + " side") + (d.grooves.count ? " · " + d.grooves.count + " page grooves" : "")
+    var spineLabel = d.spine.colorName + " " + d.spine.kind + " spine · " + mmText(SP) + " · wraps " + mmText(OV) + " onto each cover, which is notched to sit flush"
+    // One half of the book, open face up: spine edge at x = 0, cover from y = 0 to T, sides up to HALF, head at z = 0.
+    var trays = []
+    var items = []
+    var buildHalf = function (side) {
+     var group = new THREE.Group()
+     var front = side === "front"
+     mesh(slab(0, W, 0, T, 0, H, R), coverMat(front), coverLabel, group)
+     var sideLength = H - 2 * E, shortLength = W - E - 2 * ST
+     var plainLong = sideMat(false, sideLength), plainShort = sideMat(false, shortLength)
+     var grooveLong = sideMat(true, sideLength), grooveShort = sideMat(true, shortLength)
+     var y0 = T - 0.01
+     box(0, ST, y0, HALF, E, H - E, [plainLong, plainLong, plainLong, plainLong, plainLong, plainLong], sideLabel.split(" · ")[0] + " (spine side)", group)
+     box(W - E - ST, W - E, y0, HALF, E, H - E, [grooveLong, plainLong, plainLong, plainLong, plainLong, plainLong], sideLabel + " (fore edge)", group)
+     box(ST, W - E - ST, y0, HALF, E, E + ST, [plainShort, plainShort, plainShort, plainShort, plainShort, grooveShort], sideLabel + (front ? " (foot)" : " (head)"), group)
+     box(ST, W - E - ST, y0, HALF, H - E - ST, H - E, [plainShort, plainShort, plainShort, plainShort, grooveShort, plainShort], sideLabel + (front ? " (head)" : " (foot)"), group)
+     mesh(slab(-SP, 0.02, -0.03, HALF, -0.02, H + 0.02, SP * 0.45), leatherMat, spineLabel, group)
+     mesh(slab(-SP, OV, -0.03, SP - 0.03, -0.02, H + 0.02, SP * 0.45), leatherMat, spineLabel, group)
+     if (d.lock.type === "magnets") {
+      var mr = d.lock.diameter * S / 2, mt = d.lock.thickness * S
+      for (var mi = 0; mi < d.lock.count; mi++) {
+       var mz = E + ST + (sideLength - 2 * ST) * ((mi + 0.5) / d.lock.count)
+       var magnet = mesh(new THREE.CylinderGeometry(mr, mr, mt, 32), magnetMat, "Magnet · ⌀" + mmText(mr * 2) + " · set flush in the fore edge side", group)
+       magnet.position.set(W - E - ST / 2, HALF - mt / 2 + 0.012, mz)
+      }
+     }
+     if (d.lock.type === "clasp") {
+      if (front) {
+       box(W - E, W - E + 0.12, HALF - 1.3, HALF + 0.9, H / 2 - 1, H / 2 + 1, brassMat, "Brass clasp", group)
+      } else {
+       var loop = mesh(new THREE.TorusGeometry(0.45, 0.09, 12, 32), brassMat, "Brass clasp loop", group)
+       loop.position.set(W - E + 0.12, HALF - 0.6, H / 2)
+       loop.rotation.y = PI / 2
+      }
+     }
+     if (d.lock.type === "strap") {
+      box(W - E, W - E + SP, -0.02, HALF, H / 2 - 1, H / 2 + 1, leatherMat, "Strap", group)
+      if (front) {
+       box(W - 3, W + 0.05, -0.03 - SP, -0.03, H / 2 - 1, H / 2 + 1, leatherMat, "Strap", group)
+       var snap = mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.2, 32), brassMat, "Snap", group)
+       snap.position.set(W - 2, -0.03 - SP - 0.1, H / 2)
+      }
+     }
+     // Velcro pads in the corners of the cover, under the tray.
+     var vs = d.velcro.size * S, vx0 = ST + 0.15, vx1 = W - E - ST - 0.15 - vs, vz0 = E + ST + 0.15, vz1 = H - E - ST - 0.15 - vs
+     var spots = [[vx0, vz0], [vx1, vz1], [vx1, vz0], [vx0, vz1], [vx0, (vz0 + vz1) / 2], [vx1, (vz0 + vz1) / 2], [(vx0 + vx1) / 2, vz0], [(vx0 + vx1) / 2, vz1]]
+     for (var vi = 0; vi < Math.min(d.velcro.count, spots.length); vi++) mesh(slab(spots[vi][0], spots[vi][0] + vs, T - 0.01, T + VT, spots[vi][1], spots[vi][1] + vs, 0.05), velcroMat, "Velcro pad · " + mmText(vs) + " · holds the tray", group)
+     // The tray
+     var tray = d.trays.filter(function (t) { return t.side === side })[0]
+     if (tray) {
+      var trayGroup = new THREE.Group()
+      group.add(trayGroup)
+      var tx0 = tray.x0 * S, tz0 = tray.z0 * S, tw = tray.width * S, tl = tray.length * S, base = tray.base * S, depth = tray.depth * S, gap = tray.clearance * S
+      var ty0 = T + VT, ty1 = ty0 + depth
+      var foamColor = new THREE.Color(tray.foam)
+      var foamFace = new THREE.MeshStandardMaterial({ color: foamColor, map: foamTex.color, bumpMap: foamTex.bump, bumpScale: 0.012, roughness: 0.96 })
+      var foamCut = new THREE.MeshStandardMaterial({ color: foamColor.clone().multiplyScalar(0.62), map: foamTex.color, bumpMap: foamTex.bump, bumpScale: 0.012, roughness: 1 })
+      var foamFloor = new THREE.MeshStandardMaterial({ color: foamColor.clone().multiplyScalar(0.5), map: foamTex.color, roughness: 1 })
+      var foamLabel = "Laser-cut foam tray · " + tray.items.length + " pocket" + (tray.items.length === 1 ? "" : "s") + " · " + mmText(depth)
+      mesh(slab(tx0, tx0 + tw, ty0, ty0 + base, tz0, tz0 + tl, 0.02), [foamFloor, foamCut], foamLabel, trayGroup)
+      var shape = roundRect(new THREE.Shape(), tx0, tz0, tx0 + tw, tz0 + tl, 0.15)
+      var zOf = function (z) { return front ? H - (tz0 + z) : tz0 + z }
+      tray.items.forEach(function (it) {
+       var cx = tx0 + it.x * S, cz = zOf(it.z * S), angle = ((front ? -1 : 1) * it.rotate * PI) / 180
+       var hole = new THREE.Path()
+       if (it.shape === "box") {
+        var a = (it.size[0] * S) / 2 + gap, b = (it.size[1] * S) / 2 + gap, c = Math.cos(angle), s = Math.sin(angle)
+        var corners = [[-a, -b], [a, -b], [a, b], [-a, b]].map(function (p) { return [cx + p[0] * c + p[1] * s, cz - p[0] * s + p[1] * c] })
+        hole.moveTo(corners[0][0], corners[0][1])
+        for (var ci = 1; ci < 4; ci++) hole.lineTo(corners[ci][0], corners[ci][1])
+        hole.lineTo(corners[0][0], corners[0][1])
+       } else {
+        hole.absarc(cx, cz, (it.size[0] * S) / 2 + gap, 0, PI * 2, true)
+       }
+       shape.holes.push(hole)
+      })
+      var soft = Math.min(0.08, (depth - base) / 4)
+      var top = new THREE.ExtrudeGeometry(shape, { depth: depth - base - soft, bevelEnabled: true, bevelThickness: soft, bevelSize: soft, bevelOffset: -soft, bevelSegments: 3, curveSegments: 28 })
+      top.rotateX(PI / 2)
+      top.translate(0, ty1 - soft, 0)
+      mesh(top, [foamFace, foamCut], foamLabel, trayGroup)
+      tray.items.forEach(function (it) {
+       var material = itemMaterial(it)
+       var geometry, lift
+       var sz = it.size.map(function (v) { return v * S })
+       if (it.shape === "box") { geometry = new THREE.BoxGeometry(sz[0], sz[2], sz[1]); lift = sz[2] / 2 }
+       else if (it.shape === "cylinder") { geometry = new THREE.CylinderGeometry(sz[0] / 2, sz[0] / 2, sz[1], 48); lift = sz[1] / 2 }
+       else if (it.shape === "sphere") { geometry = new THREE.SphereGeometry(sz[0] / 2, 48, 32); lift = sz[0] / 2 }
+       else { geometry = new THREE.ConeGeometry(sz[0] / 2, sz[1], 48); lift = sz[1] / 2 }
+       var m = mesh(geometry, material, it.name + " · click to lift it " + "out", trayGroup)
+       var restY = ty0 + base + lift + 0.005
+       m.position.set(tx0 + it.x * S, restY, zOf(it.z * S))
+       m.rotation.y = ((front ? -1 : 1) * it.rotate * PI) / 180
+       var entry = { mesh: m, restY: restY, restRot: m.rotation.y, out: 0, target: d.view.objectsOut ? 1 : 0, rise: WH + 1.5 + lift, phase: items.length * 1.7, name: it.name }
+       m.userData.item = entry
+       items.push(entry)
+      })
+      trays.push({ group: trayGroup, out: 0, target: d.view.traysOut ? 1 : 0, rise: WH + 2.6 })
+     }
+     return group
+    }
+    var itemMaterial = function (it) {
+     var color = new THREE.Color(it.color)
+     var m = it.material
+     if (m === "steel" || m === "aluminum") return new THREE.MeshStandardMaterial({ color: color, metalness: 1, roughness: m === "steel" ? 0.25 : 0.35, envMapIntensity: 2.2 })
+     if (m === "brass" || m === "copper") return new THREE.MeshStandardMaterial({ color: color.clone().lerp(new THREE.Color(0xf3d27a), 0.35), metalness: 1, roughness: 0.18, envMapIntensity: 2.8 })
+     if (m === "glass") return new THREE.MeshPhysicalMaterial({ color: color, metalness: 0, roughness: 0.08, transmission: 0.6, opacity: 0.9, transparent: true, thickness: 0.8, sheen: 0.4, sheenColor: new THREE.Color(0xffffff), ior: 1.5, attenuationColor: new THREE.Color(0xcfe8e4), attenuationDistance: 2, clearcoat: 1, envMapIntensity: 1.8 })
+     if (m === "wood") { var wood = surface({ wood: "koa", w: 4, h: 4, pw: 128, ph: 128, alongY: true, seed: 9 }); return new THREE.MeshPhysicalMaterial({ map: texture(wood.color, true), roughness: 0.5, clearcoat: 0.2 }) }
+     if (m === "rubber") return new THREE.MeshStandardMaterial({ color: color, roughness: 0.9 })
+     if (m === "stone") return new THREE.MeshStandardMaterial({ color: color, roughness: 0.95, bumpMap: foamTex.bump, bumpScale: 0.006 })
+     if (m === "paper") return new THREE.MeshStandardMaterial({ color: color, roughness: 1 })
+     if (m === "magnet") return new THREE.MeshPhysicalMaterial({ color: color, roughness: 0.4, clearcoat: 0.6 })
+     return new THREE.MeshPhysicalMaterial({ color: color, roughness: 0.45, clearcoat: 0.3 })
+    }
+    // The title, engraved in gold on the front cover.
+    var titleDecal = null
+    if (d.title || d.imprint) {
+     var tw = W - OV, tc = document.createElement("canvas")
+     tc.width = 512
+     tc.height = Math.round(512 * H / tw)
+     var tctx = tc.getContext("2d")
+     tctx.fillStyle = "#fff"
+     tctx.textAlign = "center"
+     tctx.textBaseline = "middle"
+     var spaced = function (text, y, px, spacing) {
+      tctx.font = px + "px Georgia, 'Times New Roman', serif"
+      var chars = text.split(""), widths = chars.map(function (ch) { return tctx.measureText(ch).width + spacing }), total = widths.reduce(function (a, b) { return a + b }, 0) - spacing
+      var x = (tc.width - total) / 2
+      tctx.textAlign = "left"
+      chars.forEach(function (ch, i) { tctx.fillText(ch, x, y); x += widths[i] })
+     }
+     if (d.title) {
+      var title = d.title.toUpperCase(), px = 60
+      tctx.font = px + "px Georgia, serif"
+      while (px > 14 && tctx.measureText(title).width + title.length * px * 0.12 > tc.width * 0.82) { px -= 2; tctx.font = px + "px Georgia, serif" }
+      spaced(title, tc.height * 0.27, px, px * 0.12)
+     }
+     if (d.imprint) spaced(d.imprint.toUpperCase(), tc.height * 0.9, 22, 4)
+     var titleTex = texture(tc, true)
+     var titleMat = new THREE.MeshStandardMaterial({ map: titleTex, color: d.titleColor, transparent: true, alphaTest: 0.25, metalness: 0.6, roughness: 0.3, polygonOffset: true, polygonOffsetFactor: -2 })
+     titleDecal = new THREE.Mesh(new THREE.PlaneGeometry(tw, H), titleMat)
+     titleDecal.rotation.x = PI / 2
+     titleDecal.position.set(OV + tw / 2, -0.012, H / 2)
+     titleDecal.userData.label = "Engraved title"
+    }
+    // Assemble: the back half lies on the table; the front half hinges on the spine at x = -SP, y = HALF.
+    var book = new THREE.Group()
+    scene.add(book)
+    var back = buildHalf("back")
+    book.add(back)
+    var front = buildHalf("front")
+    if (titleDecal) front.add(titleDecal)
+    var hinge = new THREE.Group()
+    hinge.position.set(-SP, HALF, 0)
+    book.add(hinge)
+    front.rotation.y = PI
+    front.position.set(-SP, -HALF, H)
+    hinge.add(front)
+    // Camera and controls: drag to orbit, right drag or shift drag to pan, scroll or pinch to zoom.
+    var rad = function (deg) { return (deg * PI) / 180 }
+    var fit = Math.max(W * 2.2, H * 1.1) * 1.55 + 8
+    var home = { az: rad(d.view.camera[0]), el: rad(d.view.camera[1]), dist: d.view.camera[2] || fit }
+    var view = { az: home.az, el: home.el, dist: home.dist, tx: 0, ty: 0, tz: 0 }
+    var shown = { az: view.az, el: view.el, dist: view.dist, tx: 0, ty: 0, tz: 0 }
+    var state = { open: rad(d.view.open), openTarget: rad(d.view.open), spin: d.view.spin }
+    var placeCamera = function () {
+     var openness = state.open / PI
+     var cx = -((1 - openness) * (W / 2) + openness * -SP)
+     book.position.set(cx, 0.04, -H / 2)
+     var lifted = items.reduce(function (sum, entry) { return Math.max(sum, entry.out * entry.rise) }, 0) + trays.reduce(function (sum, t) { return Math.max(sum, t.out * t.rise) }, 0)
+     var ty = shown.ty + L * (0.45 - 0.25 * openness) + lifted * 0.45
+     camera.position.set(shown.tx + shown.dist * Math.cos(shown.el) * Math.sin(shown.az), ty + shown.dist * Math.sin(shown.el), shown.tz + shown.dist * Math.cos(shown.el) * Math.cos(shown.az))
+     camera.lookAt(shown.tx, ty, shown.tz)
+    }
+    var pointers = {}, mode = null, downX = 0, downY = 0, travel = 0
+    var raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), hovered = null
+    var pick = function (event) {
+     var rect = canvas.getBoundingClientRect()
+     ndc.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
+     raycaster.setFromCamera(ndc, camera)
+     var hits = raycaster.intersectObject(book, true).filter(function (hit) { return hit.object.userData.label && hit.object.visible })
+     return hits.length ? hits[0].object : null
+    }
+    var setHover = function (object, event) {
+     if (hovered && hovered.userData.item) hovered.material.emissive && hovered.material.emissive.setHex(0)
+     hovered = object
+     if (!object) { tip.style.display = "none"; canvas.style.cursor = ""; return }
+     if (object.userData.item && object.material.emissive) object.material.emissive.setHex(0x3a2a10)
+     var rect = stage.getBoundingClientRect()
+     tip.textContent = object.userData.item ? object.userData.item.name + (object.userData.item.target ? " · click to put it back" : " · click to lift it out") : object.userData.label
+     tip.style.display = "block"
+     tip.style.left = Math.min(rect.width - 220, event.clientX - rect.left + 14) + "px"
+     tip.style.top = event.clientY - rect.top + 14 + "px"
+     canvas.style.cursor = object.userData.item ? "pointer" : ""
+    }
+    canvas.addEventListener("contextmenu", function (event) { event.preventDefault() })
+    canvas.addEventListener("pointerdown", function (event) {
+     canvas.setPointerCapture(event.pointerId)
+     pointers[event.pointerId] = { x: event.clientX, y: event.clientY }
+     mode = event.button === 2 || event.button === 1 || event.shiftKey || event.ctrlKey || event.metaKey ? "pan" : "orbit"
+     downX = event.clientX
+     downY = event.clientY
+     travel = 0
+     if (state.spin) setSpin(false)
+    })
+    canvas.addEventListener("pointermove", function (event) {
+     var last = pointers[event.pointerId]
+     if (!last) { setHover(pick(event), event); return }
+     var ids = Object.keys(pointers)
+     var dx = event.clientX - last.x, dy = event.clientY - last.y
+     travel += Math.abs(dx) + Math.abs(dy)
+     if (ids.length === 2) {
+      var other = pointers[ids[0] == event.pointerId ? ids[1] : ids[0]]
+      var before = Math.hypot(last.x - other.x, last.y - other.y), after = Math.hypot(event.clientX - other.x, event.clientY - other.y)
+      if (before > 0) view.dist = clamp(view.dist * (before / after), 8, 400)
+      pan(dx / 2, dy / 2)
+     } else if (mode === "pan") pan(dx, dy)
+     else {
+      view.az -= dx * 0.008
+      view.el = clamp(view.el + dy * 0.006, -0.05, 1.52)
+     }
+     last.x = event.clientX
+     last.y = event.clientY
+     tip.style.display = "none"
+    })
+    var pan = function (dx, dy) {
+     var scale = (view.dist * 0.0011)
+     view.tx -= Math.cos(view.az) * dx * scale
+     view.tz += Math.sin(view.az) * dx * scale
+     view.ty += dy * scale
+    }
+    var release = function (event) {
+     if (!pointers[event.pointerId]) return
+     delete pointers[event.pointerId]
+     if (travel < 6 && event.type === "pointerup") {
+      var object = pick(event)
+      if (object && object.userData.item) {
+       var entry = object.userData.item
+       entry.target = entry.target ? 0 : 1
+       if (entry.target && state.openTarget < rad(170)) setOpen(PI)
+       syncButtons()
+       setHover(object, event)
+      }
+     }
+    }
+    canvas.addEventListener("pointerup", release)
+    canvas.addEventListener("pointercancel", release)
+    canvas.addEventListener("pointerleave", function () { if (!Object.keys(pointers).length) setHover(null) })
+    canvas.addEventListener("wheel", function (event) {
+     event.preventDefault()
+     view.dist = clamp(view.dist * Math.exp(event.deltaY * 0.0012), 8, 400)
+    }, { passive: false })
+    canvas.addEventListener("dblclick", function () { resetView() })
+    // Buttons
+    var hud = function (name) { return stage.querySelector('[data-bc="' + name + '"]') }
+    var openButton = hud("open"), angle = hud("angle"), objectsButton = hud("objects"), traysButton = hud("trays"), spinButton = hud("spin"), resetButton = hud("reset")
+    var setOpen = function (radians) { state.openTarget = clamp(radians, 0, PI); syncButtons() }
+    var setSpin = function (on) { state.spin = on; syncButtons() }
+    var resetView = function () { view.az = home.az; view.el = home.el; view.dist = home.dist; view.tx = view.ty = view.tz = 0 }
+    var syncButtons = function () {
+     var isOpen = state.openTarget > rad(5)
+     openButton.textContent = isOpen ? "Close" : "Open"
+     angle.value = Math.round((state.openTarget * 180) / PI)
+     var anyOut = items.some(function (entry) { return entry.target })
+     if (objectsButton) { objectsButton.textContent = anyOut ? "Objects in" : "Objects out"; objectsButton.classList.toggle("on", anyOut) }
+     var traysOut = trays.some(function (t) { return t.target })
+     if (traysButton) { traysButton.textContent = traysOut ? "Trays in" : "Trays out"; traysButton.classList.toggle("on", traysOut) }
+     spinButton.classList.toggle("on", !!state.spin)
+    }
+    openButton.addEventListener("click", function () {
+     var closing = state.openTarget > rad(5)
+     if (closing) { items.forEach(function (entry) { entry.target = 0 }); trays.forEach(function (t) { t.target = 0 }) }
+     setOpen(closing ? 0 : PI)
+    })
+    angle.addEventListener("input", function () { setOpen(rad(parseFloat(angle.value))) })
+    if (objectsButton) objectsButton.addEventListener("click", function () {
+     var out = !items.some(function (entry) { return entry.target })
+     items.forEach(function (entry) { entry.target = out ? 1 : 0 })
+     if (out && state.openTarget < rad(170)) setOpen(PI)
+     syncButtons()
+    })
+    if (traysButton) traysButton.addEventListener("click", function () {
+     var out = !trays.some(function (t) { return t.target })
+     trays.forEach(function (t) { t.target = out ? 1 : 0 })
+     if (out && state.openTarget < rad(170)) setOpen(PI)
+     syncButtons()
+    })
+    spinButton.addEventListener("click", function () { setSpin(!state.spin) })
+    resetButton.addEventListener("click", resetView)
+    syncButtons()
+    // Animation
+    var visible = true
+    if (window.IntersectionObserver) new IntersectionObserver(function (entries) { visible = entries[entries.length - 1].isIntersecting }).observe(stage)
+    var resize = function () {
+     var w = stage.clientWidth, h = stage.clientHeight
+     if (!w || !h) return
+     renderer.setSize(w, h, false)
+     camera.aspect = w / h
+     camera.updateProjectionMatrix()
+    }
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage)
+    resize()
+    var clock = new THREE.Clock(), time = 0
+    var step = function (dt) {
+     time += dt
+     var k = 1 - Math.exp(-dt * 6), kc = 1 - Math.exp(-dt * 10)
+     if (state.spin) view.az += dt * 0.35
+     state.open += (state.openTarget - state.open) * k
+     hinge.rotation.z = state.open - PI
+     trays.forEach(function (t) { t.out += (t.target - t.out) * k; t.group.position.y = t.out * t.rise })
+     items.forEach(function (entry) {
+      entry.out += (entry.target - entry.out) * k
+      var bob = Math.sin(time * 1.6 + entry.phase) * 0.25 * entry.out
+      entry.mesh.position.y = entry.restY + entry.out * entry.rise + bob
+      entry.mesh.rotation.y = entry.restRot + entry.out * (0.6 + time * 0.35)
+      entry.mesh.rotation.x = entry.out * Math.sin(time * 0.9 + entry.phase) * 0.12
+     })
+     shown.az += (view.az - shown.az) * kc
+     shown.el += (view.el - shown.el) * kc
+     shown.dist += (view.dist - shown.dist) * kc
+     shown.tx += (view.tx - shown.tx) * kc
+     shown.ty += (view.ty - shown.ty) * kc
+     shown.tz += (view.tz - shown.tz) * kc
+     placeCamera()
+    }
+    var frame = function () {
+     requestAnimationFrame(frame)
+     var dt = Math.min(clock.getDelta(), 0.05)
+     if (!visible) return
+     step(dt)
+     renderer.render(scene, camera)
+    }
+    // For tests and other scripts: root.bookcraft.set({ open: 180, objectsOut: true, traysOut: false, camera: [35, 30, 80] }) then .snap()
+    root.bookcraft = {
+     set: function (o) {
+      if (o.open !== undefined) setOpen(rad(o.open))
+      if (o.objectsOut !== undefined) items.forEach(function (entry) { entry.target = o.objectsOut ? 1 : 0 })
+      if (o.traysOut !== undefined) trays.forEach(function (t) { t.target = o.traysOut ? 1 : 0 })
+      if (o.camera) { view.az = rad(o.camera[0]); view.el = rad(o.camera[1]); if (o.camera[2]) view.dist = o.camera[2] }
+      if (o.spin !== undefined) setSpin(o.spin)
+      syncButtons()
+     },
+     snap: function () {
+      state.open = state.openTarget
+      trays.forEach(function (t) { t.out = t.target })
+      items.forEach(function (entry) { entry.out = entry.target })
+      shown.az = view.az; shown.el = view.el; shown.dist = view.dist; shown.tx = view.tx; shown.ty = view.ty; shown.tz = view.tz
+      step(0.0001)
+      renderer.render(scene, camera)
+     },
+     scene: scene,
+     items: items,
+     screenOf: function (name) {
+      var entry = items.filter(function (e) { return e.name === name })[0]
+      if (!entry) return null
+      var p = new THREE.Vector3()
+      entry.mesh.getWorldPosition(p)
+      p.project(camera)
+      var rect = canvas.getBoundingClientRect()
+      return { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height, out: entry.target }
+     },
+     tip: function () { return tip.style.display === "none" ? "" : tip.textContent },
+     camera: camera
+    }
+    if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = legacyColors
+    root.bookcraft.snap()
+    frame()
+   }
+  }
