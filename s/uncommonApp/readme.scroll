@@ -78,6 +78,25 @@ aside
    addClass sidebarClose
    title Close programs
    aria-label Close programs
+ div
+  addClass sidebarTools
+  input
+   id programFilter
+   type search
+   placeholder Filter programs…
+   aria-label Filter programs
+   autocomplete off
+  span
+   id exportLinks
+   addClass exportLinks
+   a CSV
+    href #
+    id exportCsv
+    title Download the programs shown as CSV
+   a JSON
+    href #
+    id exportJson
+    title Download the programs shown as JSON
  table
   id accelerators
 
@@ -136,41 +155,99 @@ css
  #sidebar #accelerators{width:100%;font-size:13.5px;margin:4px 0 24px}
  #sidebar #accelerators td,#sidebar #accelerators th{padding:7px 6px;vertical-align:middle}
  #sidebar #accelerators th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--sage)}
- #sidebar #accelerators td:first-child,#sidebar #accelerators th:first-child{padding-left:16px;width:36px}
- #sidebar #accelerators td:last-child,#sidebar #accelerators th:last-child{width:88px;padding-right:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--sage);font-size:12px}
+ #sidebar #accelerators td,#sidebar #accelerators th{padding-left:2px;padding-right:2px}
+ #sidebar #accelerators td:first-child,#sidebar #accelerators th:first-child{padding-left:10px;padding-right:3px;width:26px}
+ #sidebar #accelerators td:last-child,#sidebar #accelerators th:last-child{padding-right:4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--sage);font-size:12px}
  #sidebar #accelerators a{text-decoration:none}
  #sidebar #accelerators .subline{font-size:11.5px;line-height:1.3;color:#9a9a8c;white-space:nowrap}
  #sidebar #accelerators .progName{font-weight:600;color:var(--sage);white-space:nowrap}
  #sidebar #accelerators a.progName:hover{text-decoration:underline}
  #sidebar #accelerators td:nth-child(2){white-space:nowrap}
- #sidebar #accelerators .subline{margin-left:6px}
  #sidebar #accelerators tr[data-acc-row]{cursor:pointer}
- #sidebar #accelerators .subline .xicon{vertical-align:-1px;margin-left:2px}
+ #sidebar #accelerators .xicon{vertical-align:-1px;margin-left:5px}
   #sidebar #accelerators .xicon{display:inline-flex;color:#9a9a8c;line-height:0;border-radius:3px}
  #sidebar #accelerators .xicon:hover{color:var(--ink)}
  #sidebar #accelerators tr[data-acc-row]:hover{background:rgba(89,109,95,.09)}
  html.is-narrow #sidebar{width:min(var(--sidebarWidth),100vw);box-shadow:12px 0 40px rgba(0,0,0,.18);z-index:4}
  html.is-narrow header{flex-wrap:wrap;row-gap:8px;padding:10px 14px}
  html.is-narrow nav button{margin-left:4px;padding:5px 10px}
- html.is-narrow #sidebar #accelerators td:nth-child(2){white-space:normal}
- html.is-narrow #sidebar #accelerators .subline{white-space:normal;margin-left:0}
- html.is-narrow #sidebar #accelerators .progName{white-space:nowrap}
+ html.is-narrow #sidebar #accelerators .details,html.is-narrow #sidebar #accelerators .funded{white-space:normal}
+ html.is-narrow #sidebar #accelerators,html.is-narrow #sidebar #accelerators tbody{display:block}
+ html.is-narrow #sidebar #accelerators tr{display:flex;flex-wrap:wrap;align-items:baseline;position:relative;padding:5px 52px 5px 0;border-bottom:1px solid var(--line)}
+ html.is-narrow #sidebar #accelerators td,html.is-narrow #sidebar #accelerators th{border-bottom:0;padding-top:1px;padding-bottom:1px}
+ html.is-narrow #sidebar #accelerators td:first-child,html.is-narrow #sidebar #accelerators th:first-child{width:36px;padding-left:16px;padding-right:6px}
+ html.is-narrow #sidebar #accelerators td.details{margin-left:4px}
+ html.is-narrow #sidebar #accelerators tr>td:last-child,html.is-narrow #sidebar #accelerators tr>th:last-child{position:absolute;right:10px;top:5px;padding-right:0}
+ html.is-narrow #sidebar #accelerators tr:first-child>th:last-child{top:7px}
+ html.is-narrow #sidebar #accelerators tr:first-child{display:table-row;position:static;padding:0}
+ html.is-narrow #sidebar #accelerators tr:first-child>th{display:table-cell;border-bottom:1px solid var(--line);padding-top:7px;padding-bottom:7px}
+ html.is-narrow #sidebar #accelerators tr:first-child>th:last-child{position:static}
+ html.is-narrow #sidebar #accelerators .details,html.is-narrow #sidebar #accelerators .funded,html.is-narrow #sidebar #accelerators .progName{white-space:nowrap}
+ #sidebar #accelerators th[data-sort]{cursor:pointer;user-select:none;white-space:nowrap}
+ #sidebar #accelerators th[data-sort]:hover{color:var(--ink)}
+ #sidebar #accelerators th[data-sort]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+ #sidebar #accelerators th[aria-sort=ascending] .arrow::after{content:"▴"}
+ #sidebar #accelerators th[aria-sort=descending] .arrow::after{content:"▾"}
+ #sidebar #accelerators th .arrow{font-size:9px;letter-spacing:0}
+ .sidebarTools{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 12px;border-bottom:1px solid var(--line)}
+ #programFilter{flex:1 1 auto;min-width:0;font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink)}
+ #programFilter:focus{outline:2px solid var(--gold);outline-offset:-1px}
+ .exportLinks{flex:0 0 auto;font-size:12px;color:var(--sage);white-space:nowrap}
+ .exportLinks a{color:var(--sage);text-decoration:none;border-bottom:1px solid var(--gold);margin-left:8px;cursor:pointer}
+ .exportLinks a:hover{color:var(--ink)}
+ #sidebar #accelerators td.amount,#sidebar #accelerators td.funded{text-align:right;font-variant-numeric:tabular-nums}
+ #sidebar #accelerators th[data-sort=amount],#sidebar #accelerators th[data-sort=funded]{text-align:right}
+ #sidebar #accelerators td.type,#sidebar #accelerators td.city,#sidebar #accelerators td.state{white-space:nowrap}
+ #sidebar #accelerators .noMatch{color:#9a9a8c;font-size:12px;padding:12px 6px}
 
 script
  const questions = window.uncommonApp.filter(c => c.ask)
- const fundedNum = a => { const n = parseInt(String(a.funded ?? "").replace("~", "")); return Number.isNaN(n) ? -1 : n }
+ const fundedNum = a => { const n = parseInt(String(a.funded ?? ""), 10); return Number.isNaN(n) ? -1 : n }
  const accelerators = window.uncommonApp.filter(c => c.firm && c.applyEmail && c.x).sort((a, b) => fundedNum(b) - fundedNum(a))
- // Funded count for the sidebar subline. ~ and other non-numeric values are shown as-is. NSF and SBA 7(a) counts are yearly.
+ // Funded count for the sidebar: the integer only, with thousands separators. NSF and SBA 7(a) counts are yearly.
  const displayName = a => a.id === "nsfseedfund" ? "NSF Seed Fund" : a.firm
  const fundedLabel = a => {
   if (a.funded === undefined || String(a.funded).trim() === "") return ""
   const raw = String(a.funded).trim()
-  const m = raw.match(/^(~?)(\d+)$/)
-  const n = m ? m[1] + Number(m[2]).toLocaleString("en-US") : raw
-  if (a.id === "nsfseedfund") return n + "/yr funded"
-  if (a.id === "afwerx") return n + " contracts"
-  if (a.id === "sba7a") return (m && Number(m[2]) >= 1000 ? m[1] + (Number(m[2]) / 1000).toFixed(1).replace(/\.0$/, "") + "k" : n) + " loans/yr"
-  return n + " funded"
+  return /^\d+$/.test(raw) ? Number(raw).toLocaleString("en-US") : raw
+ }
+ // Amount in $ millions, shown compactly: 0.5, 1, 2.1, 0.075.
+ const amountLabel = a => {
+  const n = amountNum(a)
+  if (n === null) return ""
+  if (n === 0) return "$0"
+  const trim = v => String(Number(v.toFixed(3)))
+  return n >= 1 ? "$" + trim(n) + "M" : "$" + trim(n * 1000) + "K"
+ }
+ const amountNum = a => a.amount === undefined || String(a.amount).trim() === "" || Number.isNaN(Number(a.amount)) ? null : Number(a.amount)
+ // Sidebar text filter: every whitespace-separated word must appear in the program's name, city, state, type, amount or funded count.
+ let textFilter = ""
+ const filterText = a => [displayName(a), a.firm, a.city, a.state, a.type, a.amount, amountLabel(a), fundedLabel(a), a.basedIn, a.short].filter(Boolean).join(" ").toLowerCase()
+ const matchesFilter = a => textFilter.split(/\s+/).filter(Boolean).every(w => filterText(a).includes(w))
+ // Sidebar sorting. Default: most funded first (the original order). Click a header to sort by it, click again to reverse.
+ const sortCols = {
+  name: { value: a => displayName(a).toLowerCase(), dir: 1 },
+  type: { value: a => (a.type || "").toLowerCase(), dir: 1 },
+  amount: { value: a => amountNum(a), dir: -1 },
+  city: { value: a => (a.city || "").toLowerCase(), dir: 1 },
+  state: { value: a => (a.state || "").toLowerCase(), dir: 1 },
+  funded: { value: a => a.funded === undefined || String(a.funded).trim() === "" ? null : fundedNum(a), dir: -1 },
+  answered: { value: a => { const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id)); return asked.length ? asked.filter(q => data[q.id]).length / asked.length : 0 }, dir: -1 },
+ }
+ let sortKey = "funded", sortDir = -1
+ const sortedAccelerators = () => accelerators.map((a, i) => [a, i]).sort(([a, i], [b, j]) => {
+  const col = sortCols[sortKey], va = col.value(a), vb = col.value(b)
+  const ea = va === null || va === "", eb = vb === null || vb === ""
+  if (ea || eb) return ea && eb ? i - j : ea ? 1 : -1
+  const c = typeof va === "number" ? va - vb : va.localeCompare(vb)
+  return c ? c * sortDir : i - j
+ }).map(([a]) => a)
+ const visibleAccelerators = () => sortedAccelerators().filter(matchesFilter)
+ const sortHeader = (key, label, title) => `<th data-sort="${key}" tabindex="0" title="Sort by ${title || label}"${sortKey === key ? ` aria-sort="${sortDir === 1 ? "ascending" : "descending"}"` : ""}>${label}<span class="arrow"></span></th>`
+ const setSort = key => {
+  if (sortKey === key) sortDir = -sortDir
+  else { sortKey = key; sortDir = sortCols[key].dir }
+  render()
  }
  const askers = q => accelerators.filter(a => q.askedBy.split(" ").includes(a.id)).map(a => a.firm)
  const $ = id => document.getElementById(id)
@@ -240,15 +317,18 @@ script
   if (source !== "scroll") $("particles").value = toScroll(data)
   $("htmlView").innerHTML = toHtml(data)
   history.replaceState(null, "", shareUrl())
-  const all = checked.size === accIds.length
-  $("accelerators").innerHTML = "<tr><th><input type=checkbox id=checkAll title='Check or uncheck all' aria-label='Check or uncheck all'" + (all ? " checked" : "") + "></th><th>Program</th><th title='Questions answered'>Answered</th></tr>" + accelerators.map(a => {
+  const visible = visibleAccelerators()
+  const visibleIds = visible.map(a => a.id)
+  const all = visibleIds.length > 0 && visibleIds.every(id => checked.has(id))
+  const some = visibleIds.some(id => checked.has(id))
+  $("accelerators").innerHTML = "<tr><th><input type=checkbox id=checkAll title='Check or uncheck all shown' aria-label='Check or uncheck all'" + (all ? " checked" : "") + "></th>" + sortHeader("name", "Program") + sortHeader("type", "Type", "type of funding") + sortHeader("amount", "Amount", "amount in $ millions") + sortHeader("funded", "Funded", "companies funded") + sortHeader("city", "City") + sortHeader("state", "St", "state") + sortHeader("answered", "Answered", "questions answered") + "</tr>" + visible.map(a => {
    const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id))
    const on = checked.has(a.id)
    const tip = [a.applyUrl, a.basedIn, a.invests, a.funded !== undefined && String(a.funded).trim() !== "" ? "Startups funded: " + a.funded : "", "@" + a.x].filter(Boolean).join(" · ")
-   return `<tr data-acc-row="${a.id}" class="${on ? "" : "off"}" title="${esc(tip)}"><td><input type=checkbox data-acc="${a.id}" aria-label="Include ${a.firm}"${on ? " checked" : ""}></td><td><a class="progName" href="${esc(a.applyUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(displayName(a))}</a> <span class="subline">${[a.short, fundedLabel(a)].filter(Boolean).map(esc).join(" · ")}${a.x ? " " + `<a class="xicon" href="https://x.com/${encodeURIComponent(a.x)}" target="_blank" rel="noopener" title="@${esc(a.x)} on X" aria-label="${esc(a.firm)} on X" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>` : ""}</span></td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
-  }).join("")
+   return `<tr data-acc-row="${a.id}" class="${on ? "" : "off"}" title="${esc(tip)}"><td><input type=checkbox data-acc="${a.id}" aria-label="Include ${a.firm}"${on ? " checked" : ""}></td><td><a class="progName" href="${esc(a.applyUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(displayName(a))}</a>${a.x ? `<a class="xicon" href="https://x.com/${encodeURIComponent(a.x)}" target="_blank" rel="noopener" title="@${esc(a.x)} on X" aria-label="${esc(a.firm)} on X" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>` : ""}</td><td class="subline type">${esc(a.type || "")}</td><td class="subline amount">${esc(amountLabel(a))}</td><td class="subline funded">${esc(fundedLabel(a))}</td><td class="subline city">${esc(a.city || "")}</td><td class="subline state">${esc(a.state || "")}</td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
+  }).join("") + (visible.length ? "" : "<tr><td></td><td class=noMatch colspan=7>No programs match.</td></tr>")
   const box = $("checkAll")
-  box.indeterminate = !all && checked.size > 0
+  box.indeterminate = !all && some
  }
  const showLimit = 7;
  $("classic").innerHTML = questions.map(q => `<div id="row-${q.id}"><label for="q-${q.id}">${q.ask}<small>${askers(q).slice(0, showLimit).join(" · ")}${askers(q).length > showLimit ? ` · <details><summary>+${askers(q).length - showLimit} more</summary> ${askers(q).slice(showLimit).join(" · ")}</details>` : ""}</small></label>` + (q.field === "text" ? `<textarea id="q-${q.id}"></textarea>` : `<input id="q-${q.id}">`) + "</div>").join("")
@@ -262,13 +342,25 @@ script
  })
  $("accelerators").addEventListener("change", e => {
   const box = e.target
-  if (box.id === "checkAll") checked = new Set(box.checked ? accIds : [])
+  if (box.id === "checkAll") {
+   const ids = visibleAccelerators().map(a => a.id)
+   if (box.checked) ids.forEach(id => checked.add(id))
+   else if (textFilter.trim()) ids.forEach(id => checked.delete(id))
+   else checked = new Set()
+  }
   else if (box.dataset.acc) box.checked ? checked.add(box.dataset.acc) : checked.delete(box.dataset.acc)
   else return
   render()
  })
+ $("accelerators").addEventListener("keydown", e => {
+  const th = e.target.closest && e.target.closest("th[data-sort]")
+  if (th && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setSort(th.dataset.sort) }
+ })
  // Clicking anywhere on a program row toggles its checkbox (the checkbox itself toggles natively, so skip it).
+ // Clicking a column header sorts by that column.
  $("accelerators").addEventListener("click", e => {
+  const th = e.target.closest("th[data-sort]")
+  if (th) return setSort(th.dataset.sort)
   if (e.target.closest(".xicon") || e.target.closest(".progName") || e.target.matches("input")) return
   const tr = e.target.closest("tr[data-acc-row]")
   if (!tr) return
@@ -276,6 +368,33 @@ script
   box.checked = !box.checked
   box.dispatchEvent(new Event("change", { bubbles: true }))
  })
+ $("programFilter").addEventListener("input", e => { textFilter = e.target.value.toLowerCase(); render() })
+ $("programFilter").addEventListener("keydown", e => { if (e.key === "Escape") { e.target.value = ""; textFilter = ""; render() } })
+ // CSV/JSON export of the programs shown in the sidebar, in the current sort order.
+ const exportRows = () => visibleAccelerators().map(a => {
+  const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id))
+  return { id: a.id, program: displayName(a), type: a.type || "", amountMillions: amountNum(a) ?? "", funded: a.funded === undefined || String(a.funded).trim() === "" ? "" : parseInt(String(a.funded), 10), city: a.city || "", state: a.state || "", answered: asked.filter(q => data[q.id]).length, questions: asked.length, checked: checked.has(a.id), x: a.x ? "https://x.com/" + a.x : "", applyUrl: a.applyUrl || "", applyEmail: a.applyEmail || "", basedIn: a.basedIn || "", invests: a.invests || "" }
+ })
+ const csvCell = v => { const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s }
+ const download = (name, text, mime) => {
+  const url = URL.createObjectURL(new Blob([text], { type: mime }))
+  const a = document.createElement("a")
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+ }
+ $("exportCsv").onclick = e => {
+  e.preventDefault()
+  const rows = exportRows(), cols = Object.keys(rows[0] || { id: "" })
+  download("uncommonApp-programs.csv", [cols.join(","), ...rows.map(r => cols.map(c => csvCell(r[c])).join(","))].join("\n") + "\n", "text/csv")
+ }
+ $("exportJson").onclick = e => {
+  e.preventDefault()
+  download("uncommonApp-programs.json", JSON.stringify(exportRows(), null, 1) + "\n", "application/json")
+ }
  const mode = name => {
   document.body.classList.toggle("scroll", name === "scroll")
   document.body.classList.toggle("html", name === "html")

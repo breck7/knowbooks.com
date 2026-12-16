@@ -47,7 +47,7 @@ xParser
  extends abstractQuestionMeasureParser
 fundedParser
  cue funded
- description Startups funded. Sources: 5k.vc portfolio counts (Nov 2026), Dealroom for 500 Global and Plug and Play, antler.co for Antler. ~ means a guess.
+ description Startups funded. Sources: 5k.vc portfolio counts (Nov 2026), Dealroom for 500 Global and Plug and Play, antler.co for Antler.
  extends abstractQuestionMeasureParser
 investsParser
  cue invests
@@ -56,6 +56,22 @@ investsParser
 shortParser
  cue short
  description Short amount and location shown under the program name in the sidebar.
+ extends abstractQuestionMeasureParser
+cityParser
+ cue city
+ description Abbreviated city shown in the sidebar. Multi-city programs join abbreviations with /. Global, Multi (25+ cities), Univ (US universities).
+ extends abstractQuestionMeasureParser
+stateParser
+ cue state
+ description Two-letter US state code. US = nationwide, SG = Singapore. Blank when a program spans several states or countries.
+ extends abstractQuestionMeasureParser
+typeParser
+ cue type
+ description Kind of funding: equity, grant, loan, prize, credits, livein, other (no standard investment). Blank when terms aren't published.
+ extends abstractQuestionMeasureParser
+amountParser
+ cue amount
+ description Funding amount in millions of dollars, as a float. Ranges and "up to" use the maximum; optional follow-on is not counted.
  extends abstractQuestionMeasureParser
 
 // Accelerators. To be included a firm needs applyEmail and x; readme.scroll skips any without both.
@@ -69,6 +85,10 @@ applyEmail apply@ycombinator.com
 basedIn San Francisco, CA, USA
 invests $500k ($125k for 7% + $375k uncapped MFN SAFE)
 short $500k · San Francisco
+city SF
+state CA
+type equity
+amount 0.5
 
 id techstars
 firm Techstars
@@ -79,6 +99,9 @@ applyEmail startups@techstars.com
 basedIn Programs worldwide (HQ Boulder, CO, USA)
 invests $220k ($20k for 5% + $200k uncapped MFN SAFE); $100k in Asia-Pacific
 short $220k · Global
+city Global
+type equity
+amount 0.22
 
 id 500global
 firm 500 Global
@@ -89,6 +112,10 @@ applyEmail partnerships@500.co
 basedIn San Francisco, CA, USA (plus regional programs)
 invests Varies: 500 Fellowship up to $50k upfront, up to $1M more; $35k program fee
 short Up to $50k + $1M · SF
+city SF
+state CA
+type equity
+amount 1.05
 
 id antler
 firm Antler
@@ -99,6 +126,9 @@ applyEmail applications@antler.co
 basedIn 25+ cities (HQ Singapore)
 invests Varies by city: e.g. $150k for ~10% in Singapore, up to $400k with matching
 short Varies by city · 25+ cities
+city Multi
+state SG
+type equity
 
 id ef
 firm Entrepreneur First
@@ -109,6 +139,9 @@ applyEmail applications@joinef.com
 basedIn San Francisco, USA and London, UK
 invests Up to $250k ($125k for 8% + optional $125k MFN SAFE)
 short Up to $250k · SF & London
+city SF/LDN
+type equity
+amount 0.25
 
 id plugandplay
 firm Plug and Play
@@ -119,16 +152,23 @@ applyEmail info@pnptc.com
 basedIn Sunnyvale, CA, USA (plus 50+ locations)
 invests No standard check; most programs are equity-free, investments case by case
 short Equity-free · Sunnyvale, CA
+city Sunnyv
+state CA
+type other
 
 id masschallenge
 firm MassChallenge
-funded ~3000
+funded 3000
 x MassChallenge
 applyUrl https://masschallenge.org/programs-all/
 applyEmail contact@masschallenge.org
 basedIn Boston, MA, USA (plus Switzerland, Israel, others)
 invests $0, equity-free (some programs award cash prizes)
 short $0, equity-free · Boston
+city Boston
+state MA
+type other
+amount 0
 
 id spc
 firm South Park Commons
@@ -139,36 +179,50 @@ applyEmail arian@southparkcommons.com
 basedIn San Francisco and New York, USA
 invests $1M ($400k for 7% + $600k in your next round)
 short $1M · SF & New York
+city SF/NYC
+type equity
+amount 1
 
 id blue
 firm Blue Startups
-funded ~110
+funded 110
 x alohamaya
 applyUrl https://www.bluestartups.com/apply/
 applyEmail admin@bluestartups.com
 basedIn Honolulu, Hawaiʻi, USA
 invests $25k–$100k SAFE by stage, up to $250k with follow-on, for 2–5%
 short $25k–$100k · Honolulu
+city HNL
+state HI
+type equity
+amount 0.1
 
 id elemental
 firm Elemental Impact
-funded ~150
+funded 150
 x elementalimpact
 applyUrl https://elementalimpact.com/funding-opportunities/apply/
 applyEmail apply@elementalimpact.com
 basedIn Honolulu, Hawaiʻi, USA (invests globally)
 invests Varies: Strategy Track ~$350k, Project Track $1M–$3M, case by case
 short Varies · Honolulu
+city HNL
+state HI
+type equity
 
 id speedrun
 firm a16z speedrun
-funded ~150
+funded 150
 x speedrun
 applyUrl https://speedrun.a16z.com/apply
 applyEmail sr-team@a16z.com
 basedIn San Francisco, CA, USA
 invests Up to $1M ($500k for 10% SAFE + up to $500k in your next round)
 short Up to $1M · San Francisco
+city SF
+state CA
+type equity
+amount 1
 
 
 id pear
@@ -180,97 +234,134 @@ applyEmail info@pear.vc
 basedIn SF Bay Area, CA, USA
 invests $500k–$2M, tailored per company, targeting ~7%
 short $500k–$2M · SF Bay Area
+city BayArea
+state CA
+type equity
+amount 2
 
 id residency
 firm The Residency
-funded ~50
+funded 50
 x theresidency
 applyUrl https://apply.livetheresidency.com/apply
 applyEmail support@livetheresidency.com
 basedIn San Francisco, plus NYC, London and other cities
 invests Founder residency: $120k SAFE at a flexible cap; you pay for the residency in equity or cash
 short $120k SAFE · San Francisco
+city SF
+state CA
+type equity
+amount 0.12
 
 id 16vc
 firm 16VC
-funded ~25
+funded 25
 x 16vchq
 applyUrl https://16vc.notion.site/16VC-Accelerator-3d02d0512c558091a17ed9a67cbb10a4
 applyEmail pitch@16vc.co
 basedIn San Francisco, New York and London (on-site)
 invests $200k post-money SAFE, targeting ~6%
 short $200k SAFE · SF, NY & London
+city SF/NYC/LDN
+type equity
+amount 0.2
 
 id homebrew
 firm Homebrew
-funded ~100
+funded 100
 x homebrew
 applyUrl https://homebrew.co
 applyEmail hunter@homebrew.co
 basedIn San Francisco, CA, USA
 invests $100k–$500k seed checks
 short $100k–$500k · San Francisco
+city SF
+state CA
+type equity
+amount 0.5
 
 
 id marketplace
 firm Marketplace Capital
-funded ~50
+funded 50
 x marketplacevc
 applyUrl https://obsessedwithmarketplaces.com/founders
 applyEmail contact@marketplace.capital
 basedIn USA
 invests $100k–$250k, marketplaces and network-effect businesses
 short $100k–$250k · USA
+state US
+type equity
+amount 0.25
 
 id darkmode
 firm DarkMode Ventures
-funded ~30
+funded 30
 x DarkmodeVC
 applyUrl https://darkmode.vc
 applyEmail amir@darkmode.vc
 basedIn USA
 invests $150k–$250k, enterprise AI and dev tools
 short $150k–$250k · USA
+state US
+type equity
+amount 0.25
 
 id sarahsmith
 firm Sarah Smith Fund
-funded ~40
+funded 40
 x sasmith4
 applyUrl https://www.sarahsmith.fund
 applyEmail sarah@sarahsmith.fund
 basedIn Menlo Park, CA, USA
 invests $250k+ pre-seed
 short $250k+ · Menlo Park, CA
+city Menlo
+state CA
+type equity
+amount 0.25
 
 id grahamwalker
 firm Graham & Walker
-funded ~50
+funded 50
 x grahamandwalker
 applyUrl https://www.grahamwalker.com/pitch
 applyEmail team@grahamwalker.com
 basedIn Seattle, WA, USA
 invests $50k–$400k
 short $50k–$400k · Seattle
+city SEA
+state WA
+type equity
+amount 0.4
 
 id greatoaks
 firm Great Oaks VC
-funded ~300
+funded 300
 x GreatOaksVC
 applyUrl https://www.greatoaksvc.com
 applyEmail info@greatoaksvc.com
 basedIn New York City, NY, USA
 invests $50k–$500k, pre-seed to Series A
 short $50k–$500k · New York City
+city NYC
+state NY
+type equity
+amount 0.5
 
 id ridehome
 firm Ride Home Fund
-funded ~100
+funded 100
 x brianmcc
 applyUrl https://www.ridehomefund.com
 applyEmail brian@ridehomefund.com
 basedIn New York, NY, USA
 invests $75k–$250k
 short $75k–$250k · New York
+city NYC
+state NY
+type equity
+amount 0.25
 
 id drf
 firm Dorm Room Fund
@@ -281,46 +372,66 @@ applyEmail info@dormroomfund.com
 basedIn US universities (student and recent-alumni founders)
 invests $90k–$250k, targeting ~1.3%
 short $90k–$250k · US universities
+city Univ
+state US
+type equity
+amount 0.25
 
 id sterling
 firm Sterling Road
-funded ~150
+funded 150
 x sterlingroadvc
 applyUrl https://apply.sterlingroad.com/
 applyEmail ash@sterlingroad.com
 basedIn San Francisco, CA, USA
 invests $50k first check, up to $150k; B2B, US/Canada/UK
 short $50k–$150k · San Francisco
+city SF
+state CA
+type equity
+amount 0.15
 
 id notyet
 firm Not Yet Ventures
-funded ~100
+funded 100
 x azorychta
 applyUrl https://notyet.vc/pitch/
 applyEmail pitch@apply.notyet.vc
 basedIn Charlottesville, VA, USA
 invests $30k; prefers student founders, US only
 short $30k · Charlottesville, VA
+city Cville
+state VA
+type equity
+amount 0.03
 
 id argon
 firm Argon Ventures
-funded ~50
+funded 50
 x ArgonVc
 applyUrl https://www.argon.vc
 applyEmail info@argon.vc
 basedIn Cambridge, MA, USA
 invests $250k–$500k pre-seed, B2B
 short $250k–$500k · Cambridge, MA
+city Camb
+state MA
+type equity
+amount 0.5
 
 id tworavens
 firm Two Ravens
-funded ~30
+funded 30
 x isaackato
 applyUrl https://airtable.com/appTzblALMnZZ6yGB/shr54i8eMjhbzmWfr
 applyEmail info@tworavens.vc
 basedIn Seattle, WA, USA
 invests $250k–$500k pre-seed
 short $250k–$500k · Seattle
+city SEA
+state WA
+type equity
+amount 0.5
 
 id vercelx
 firm Vercel X
@@ -331,26 +442,38 @@ applyEmail guillermo@vercel.com
 basedIn San Francisco, CA, USA
 invests Zero equity. $9M+ credits from partners. 6 weeks in SF, Jan 19–Mar 2 2027. Deadline Nov 29.
 short $9M+ credits · San Francisco
+city SF
+state CA
+type credits
+amount 9
 
 id thiel
 firm Thiel Fellowship
-funded ~317
+funded 317
 x thielfellowship
 applyUrl https://thielfellowship.my.site.com/apply/s/
 applyEmail team@thielfellowship.org
 basedIn Los Angeles, CA, USA
 invests $250k grant over two years, zero equity. Age 22 or younger, no degree. Rolling.
 short $250k grant · Los Angeles
+city LA
+state CA
+type grant
+amount 0.25
 
 id nsfseedfund
 firm NSF Seed Fund (America's Seed Fund)
-funded ~400
+funded 400
 x NSFSBIR
 applyUrl https://seedfund.nsf.gov/
 applyEmail sbir@nsf.gov
 basedIn Alexandria, VA, USA (funds startups in all 50 states and U.S. territories)
 invests Up to $2M in grants, zero equity: Phase I up to $305k, Phase II up to $1.25M, plus $500k+ in supplements
 short Grants ≤$2M · Alexandria, VA
+city Alex
+state VA
+type grant
+amount 2
 
 id sba7a
 firm SBA 7(a) Loans
@@ -361,6 +484,9 @@ applyEmail answerdesk@sba.gov
 basedIn USA (SBA-guaranteed loans made through local lenders)
 invests SBA-guaranteed loans up to $5M through participating lenders; must be repaid
 short Loans ≤$5M · USA
+state US
+type loan
+amount 5
 
 id foundersinc
 firm Founders, Inc.
@@ -371,6 +497,10 @@ applyEmail team@f.inc
 basedIn San Francisco, CA, USA
 invests $200k at a $3M valuation (6.67%), plus $2M+ in partner perks; Frontier I batch Jan 21–Apr 2, applications close Dec 20
 short $200k · San Francisco
+city SF
+state CA
+type equity
+amount 0.2
 
 id hax
 firm HAX (SOSV)
@@ -381,6 +511,10 @@ applyEmail info@hax.co
 basedIn Newark, NJ, USA
 invests Up to $550k initial pre-seed investment, hardware only, plus hands-on engineering; follow-on up to $5M
 short ≤$550k · Newark, NJ
+city Newark
+state NJ
+type equity
+amount 0.55
 
 id discipulus
 firm Discipulus Ventures
@@ -390,6 +524,10 @@ applyEmail jakob.diepenbrock@discipulusventures.com
 basedIn El Segundo, CA, USA
 invests $305,000 investment with acceptance; two-week founder residency in El Segundo for hard tech and defense
 short $305k · El Segundo
+city ElSeg
+state CA
+type equity
+amount 0.305
 
 id mhub
 firm mHUB
@@ -400,6 +538,10 @@ applyEmail team@mhub.org
 basedIn Chicago, IL, USA
 invests $200k initial investment for 6.5% equity (cash plus product-development and in-kind services); 6-month hardtech accelerator
 short $200k · Chicago
+city CHI
+state IL
+type equity
+amount 0.2
 
 id longjump
 firm LongJump VC
@@ -410,6 +552,10 @@ applyEmail hello@longjump.vc
 basedIn Chicago, IL, USA
 invests $110k pre-seed: $100k on a $5M SAFE cap + $10k for 3% common equity; Midwest, especially Chicago
 short $110k · Chicago
+city CHI
+state IL
+type equity
+amount 0.11
 
 id archgrants
 firm Arch Grants
@@ -420,6 +566,10 @@ applyEmail competition@archgrants.org
 basedIn St. Louis, MO, USA
 invests $75,000 equity-free grant, plus $25,000 for relocating to St. Louis; headquarters must stay in St. Louis for at least one year
 short $75k grant · St. Louis
+city STL
+state MO
+type grant
+amount 0.075
 
 id afwerx
 firm AFWERX
@@ -430,6 +580,9 @@ applyEmail afrl.rgv.SBIRSTTR@us.af.mil
 basedIn USA (Department of the Air Force SBIR/STTR)
 invests Non-dilutive SBIR/STTR awards: Phase I up to $323k, Phase II up to $2.1M
 short SBIR ≤$2.1M · USA
+state US
+type grant
+amount 2.1
 
 id darpa
 firm DARPA SBIR/STTR
@@ -439,6 +592,8 @@ applyEmail sbir@darpa.mil
 basedIn USA (DARPA Small Business Programs Office)
 invests Non-dilutive SBIR/STTR awards on DARPA topics, e.g. Phase I $250k over 8 months
 short SBIR awards · USA
+state US
+type grant
 
 id armyxtech
 firm Army xTech
@@ -448,6 +603,9 @@ applyEmail usarmy.xtech@army.mil
 basedIn USA (U.S. Army)
 invests Prize competitions: e.g. xTech Search 10 awards up to $1M in cash prizes, plus a chance to submit a Phase I Army SBIR/STTR proposal worth up to $300k
 short Prizes ≤$1M · USA
+state US
+type prize
+amount 1
 
 id neo
 firm Neo Residency
@@ -458,6 +616,10 @@ applyEmail accelerator@neo.com
 basedIn San Francisco, CA, USA
 invests $750K uncapped SAFE; Neo gets participation rights up to 5% in your next equity round. Students get a $40K grant each.
 short $750k · San Francisco
+city SF
+state CA
+type equity
+amount 0.75
 
 id embed
 firm Conviction Embed
@@ -467,6 +629,10 @@ applyEmail embed@conviction.com
 basedIn San Francisco, CA, USA
 invests $250K on an uncapped, no-discount MFN SAFE, plus $1M+ in cloud and compute credits
 short $250k · San Francisco
+city SF
+state CA
+type equity
+amount 0.25
 
 id afore
 firm Afore Capital
@@ -476,6 +642,10 @@ applyEmail jack@afore.vc
 basedIn San Francisco, CA, USA
 invests Pre-seed checks ~$50k–$2M; Founders-in-Residence $50k–$750k+ for eight weeks in Afore's SF office
 short $50k–$2M · San Francisco
+city SF
+state CA
+type equity
+amount 2
 
 id zfellows
 firm Z Fellows
@@ -485,6 +655,9 @@ applyEmail team@zfellows.com
 basedIn Mostly virtual; last day in San Francisco or New York
 invests $10,000, optional, at a $1B valuation cap; one-week program
 short $10k · SF & NYC
+city SF/NYC
+type equity
+amount 0.01
 
 id hf0
 firm HF0
@@ -494,9 +667,12 @@ applyEmail info@hf0.com
 basedIn San Francisco, CA, USA
 invests 12-week live-in residency for repeat founders; current terms not published on its site
 short Residency · San Francisco
+city SF
+state CA
+type livein
 
 id aihouse
-firm AI House (formerly AI2 Incubator)
+firm AI House
 funded 47
 x aihouseseattle
 applyUrl https://apply.aihouse.vc/apply
@@ -504,6 +680,10 @@ applyEmail info@aihouse.vc
 basedIn Seattle, WA, USA
 invests Target of $1M up front in a single check, for common stock
 short $1M · Seattle
+city SEA
+state WA
+type equity
+amount 1
 
 id founderscoop
 firm Founders' Co-op
@@ -513,6 +693,10 @@ applyEmail chris@founderscoop.com
 basedIn Seattle, WA, USA
 invests Typically $1–1.5M as the first institutional check, usually for at least 10%; Pacific Northwest
 short $1M–$1.5M · Seattle
+city SEA
+state WA
+type equity
+amount 1.5
 
 // Questions
 
