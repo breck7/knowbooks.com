@@ -727,6 +727,22 @@
     "amount": "0.5"
   },
   {
+    "id": "activecapital",
+    "type": "equity",
+    "x": "activecapitalvc",
+    "asks": "name email location company url oneLiner founders money funding ask deck",
+    "firm": "Active Capital",
+    "applyUrl": "https://active.vc",
+    "applyEmail": "team@active.vc",
+    "basedIn": "San Antonio, TX, USA (also SF/Austin/NY)",
+    "funded": "60",
+    "invests": "$500k typical first checks; leads or co-invests",
+    "short": "$500k · San Antonio",
+    "city": "SA",
+    "state": "TX",
+    "amount": "0.5"
+  },
+  {
     "id": "name",
     "ask": "Your full name",
     "field": "line"

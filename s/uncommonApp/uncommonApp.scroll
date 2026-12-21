@@ -758,6 +758,21 @@ type equity
 amount 0.5
 asks name email linkedin company url stage problem make founders whyYou funding customers hackedSystem story
 
+id activecapital
+firm Active Capital
+funded 60
+x activecapitalvc
+applyUrl https://active.vc
+applyEmail team@active.vc
+basedIn San Antonio, TX, USA (also SF/Austin/NY)
+invests $500k typical first checks; leads or co-invests
+short $500k · San Antonio
+city SA
+state TX
+type equity
+amount 0.5
+asks name email location company url oneLiner founders money funding ask deck
+
 // Questions
 
 id name
