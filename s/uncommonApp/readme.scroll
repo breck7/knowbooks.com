@@ -49,7 +49,7 @@ main
    target _blank
    rel noopener
    addClass video
-  For uncommon people: rare outliers who think they can lead. 77 questions, merged from the 46 top accelerators and funding programs in the world. Type as a form or as one plain-text Scroll document. Every keystroke is saved in the URL, so send the link to a cofounder and edit together.
+  For uncommon people: rare outliers who think they can lead. 77 questions, merged from the 47 top accelerators and funding programs in the world. Type as a form or as one plain-text Scroll document. Every keystroke is saved in the URL, so send the link to a cofounder and edit together.
  div
   id classic
  textarea
@@ -204,6 +204,9 @@ script
  const questions = window.uncommonApp.filter(c => c.ask)
  const fundedNum = a => { const n = parseInt(String(a.funded ?? ""), 10); return Number.isNaN(n) ? -1 : n }
  const accelerators = window.uncommonApp.filter(c => c.firm && c.applyEmail && c.x).sort((a, b) => fundedNum(b) - fundedNum(a))
+ // Each accelerator lists the ids of the questions it asks in its asks field.
+ const asksOf = a => (a.asks || "").split(" ").filter(Boolean)
+ const questionsAskedBy = a => questions.filter(q => asksOf(a).includes(q.id))
  // Funded count for the sidebar: the integer only, with thousands separators. NSF and SBA 7(a) counts are yearly.
  const displayName = a => a.id === "nsfseedfund" ? "NSF Seed Fund" : a.firm
  const fundedLabel = a => {
@@ -232,7 +235,7 @@ script
   city: { value: a => (a.city || "").toLowerCase(), dir: 1 },
   state: { value: a => (a.state || "").toLowerCase(), dir: 1 },
   funded: { value: a => a.funded === undefined || String(a.funded).trim() === "" ? null : fundedNum(a), dir: -1 },
-  answered: { value: a => { const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id)); return asked.length ? asked.filter(q => data[q.id]).length / asked.length : 0 }, dir: -1 },
+  answered: { value: a => { const asked = questionsAskedBy(a); return asked.length ? asked.filter(q => data[q.id]).length / asked.length : 0 }, dir: -1 },
  }
  let sortKey = "funded", sortDir = -1
  const sortedAccelerators = () => accelerators.map((a, i) => [a, i]).sort(([a, i], [b, j]) => {
@@ -249,14 +252,14 @@ script
   else { sortKey = key; sortDir = sortCols[key].dir }
   render()
  }
- const askers = q => accelerators.filter(a => q.askedBy.split(" ").includes(a.id)).map(a => a.firm)
+ const askers = q => accelerators.filter(a => asksOf(a).includes(q.id)).map(a => a.firm)
  const $ = id => document.getElementById(id)
  let data = {}
  // Filter: which accelerators are checked in the sidebar table. Unchecked ones drop out, and questions
  // none of the checked accelerators ask are hidden. Saved in the URL as ?filter=only:yc,blue or ?filter=not:thiel.
  const accIds = accelerators.map(a => a.id)
  let checked = new Set(accIds)
- const isShown = q => q.askedBy.split(" ").some(id => checked.has(id))
+ const isShown = q => accelerators.some(a => checked.has(a.id) && asksOf(a).includes(q.id))
  const shownQuestions = () => questions.filter(isShown)
  // Patch (https://breck.lol/patch.html): rows split by &, cells by =. Each line of an answer is a cell.
  const enc = s => encodeURIComponent(s).replace(/%20/g, "+")
@@ -322,7 +325,7 @@ script
   const all = visibleIds.length > 0 && visibleIds.every(id => checked.has(id))
   const some = visibleIds.some(id => checked.has(id))
   $("accelerators").innerHTML = "<tr><th><input type=checkbox id=checkAll title='Check or uncheck all shown' aria-label='Check or uncheck all'" + (all ? " checked" : "") + "></th>" + sortHeader("name", "Program") + sortHeader("type", "Type", "type of funding") + sortHeader("amount", "Amount", "amount in $ millions") + sortHeader("funded", "Funded", "companies funded") + sortHeader("city", "City") + sortHeader("state", "St", "state") + sortHeader("answered", "Answered", "questions answered") + "</tr>" + visible.map(a => {
-   const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id))
+   const asked = questionsAskedBy(a)
    const on = checked.has(a.id)
    const tip = [a.applyUrl, a.basedIn, a.invests, a.funded !== undefined && String(a.funded).trim() !== "" ? "Startups funded: " + a.funded : "", "@" + a.x].filter(Boolean).join(" · ")
    return `<tr data-acc-row="${a.id}" class="${on ? "" : "off"}" title="${esc(tip)}"><td><input type=checkbox data-acc="${a.id}" aria-label="Include ${a.firm}"${on ? " checked" : ""}></td><td><a class="progName" href="${esc(a.applyUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(displayName(a))}</a>${a.x ? `<a class="xicon" href="https://x.com/${encodeURIComponent(a.x)}" target="_blank" rel="noopener" title="@${esc(a.x)} on X" aria-label="${esc(a.firm)} on X" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>` : ""}</td><td class="subline type">${esc(a.type || "")}</td><td class="subline amount">${esc(amountLabel(a))}</td><td class="subline funded">${esc(fundedLabel(a))}</td><td class="subline city">${esc(a.city || "")}</td><td class="subline state">${esc(a.state || "")}</td><td>${asked.filter(q => data[q.id]).length}/${asked.length}</td></tr>`
@@ -372,7 +375,7 @@ script
  $("programFilter").addEventListener("keydown", e => { if (e.key === "Escape") { e.target.value = ""; textFilter = ""; render() } })
  // CSV/JSON export of the programs shown in the sidebar, in the current sort order.
  const exportRows = () => visibleAccelerators().map(a => {
-  const asked = questions.filter(q => q.askedBy.split(" ").includes(a.id))
+  const asked = questionsAskedBy(a)
   return { id: a.id, program: displayName(a), type: a.type || "", amountMillions: amountNum(a) ?? "", funded: a.funded === undefined || String(a.funded).trim() === "" ? "" : parseInt(String(a.funded), 10), city: a.city || "", state: a.state || "", answered: asked.filter(q => data[q.id]).length, questions: asked.length, checked: checked.has(a.id), x: a.x ? "https://x.com/" + a.x : "", applyUrl: a.applyUrl || "", applyEmail: a.applyEmail || "", basedIn: a.basedIn || "", invests: a.invests || "" }
  })
  const csvCell = v => { const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s }

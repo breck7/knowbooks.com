@@ -3,6 +3,7 @@
     "id": "yc",
     "type": "equity",
     "x": "ycombinator",
+    "asks": "name email linkedin location company url oneLiner make founders edge progress whyYou competitors money funding ask ideas video",
     "firm": "Y Combinator",
     "applyUrl": "https://www.ycombinator.com/apply",
     "applyEmail": "apply@ycombinator.com",
@@ -18,6 +19,7 @@
     "id": "techstars",
     "type": "equity",
     "x": "Techstars",
+    "asks": "name email phone linkedin location company url problem make founders edge progress whyYou competitors money funding ask deck video",
     "firm": "Techstars",
     "applyUrl": "https://www.techstars.com/accelerators",
     "applyEmail": "startups@techstars.com",
@@ -32,6 +34,7 @@
     "id": "500global",
     "type": "equity",
     "x": "500GlobalVC",
+    "asks": "name email location company url oneLiner stage problem make founders progress competitors money funding ask deck",
     "firm": "500 Global",
     "applyUrl": "https://500.co/accelerator",
     "applyEmail": "partnerships@500.co",
@@ -47,6 +50,7 @@
     "id": "antler",
     "type": "equity",
     "x": "AntlerGlobal",
+    "asks": "name email linkedin location url oneLiner stage founders edge deck",
     "firm": "Antler",
     "applyUrl": "https://www.antler.co/apply",
     "applyEmail": "applications@antler.co",
@@ -61,6 +65,7 @@
     "id": "ef",
     "type": "equity",
     "x": "joinef",
+    "asks": "name email linkedin location founders edge ideas",
     "firm": "Entrepreneur First",
     "applyUrl": "https://www.joinef.com/",
     "applyEmail": "applications@joinef.com",
@@ -75,6 +80,7 @@
     "id": "plugandplay",
     "type": "other",
     "x": "PlugandPlayTC",
+    "asks": "name email phone linkedin location company url oneLiner stage progress funding deck",
     "firm": "Plug and Play",
     "applyUrl": "https://www.plugandplaytechcenter.com/",
     "applyEmail": "info@pnptc.com",
@@ -89,6 +95,7 @@
     "id": "masschallenge",
     "type": "other",
     "x": "MassChallenge",
+    "asks": "name email phone location company url oneLiner stage problem make founders progress competitors funding ask deck video",
     "firm": "MassChallenge",
     "applyUrl": "https://masschallenge.org/programs-all/",
     "applyEmail": "contact@masschallenge.org",
@@ -104,6 +111,7 @@
     "id": "spc",
     "type": "equity",
     "x": "spc",
+    "asks": "name email linkedin location stage edge ideas",
     "firm": "South Park Commons",
     "applyUrl": "https://www.southparkcommons.com/apply/",
     "applyEmail": "arian@southparkcommons.com",
@@ -118,6 +126,7 @@
     "id": "blue",
     "type": "equity",
     "x": "alohamaya",
+    "asks": "name email phone linkedin location company url oneLiner problem make founders progress whyYou competitors money funding ask deck video",
     "firm": "Blue Startups",
     "applyUrl": "https://www.bluestartups.com/apply/",
     "applyEmail": "admin@bluestartups.com",
@@ -133,6 +142,7 @@
     "id": "elemental",
     "type": "equity",
     "x": "elementalimpact",
+    "asks": "name email location company url stage problem make founders progress whyYou funding ask deck",
     "firm": "Elemental Impact",
     "applyUrl": "https://elementalimpact.com/funding-opportunities/apply/",
     "applyEmail": "apply@elementalimpact.com",
@@ -147,6 +157,7 @@
     "id": "speedrun",
     "type": "equity",
     "x": "speedrun",
+    "asks": "name email phone linkedin company url problem make founders edge progress deck",
     "firm": "a16z speedrun",
     "applyUrl": "https://speedrun.a16z.com/apply",
     "applyEmail": "sr-team@a16z.com",
@@ -162,6 +173,7 @@
     "id": "pear",
     "type": "equity",
     "x": "pearvc",
+    "asks": "name email linkedin company url problem make founders progress whyYou funding deck",
     "firm": "PearX (Pear VC)",
     "applyUrl": "https://pear.vc/pearx-application/",
     "applyEmail": "info@pear.vc",
@@ -177,6 +189,7 @@
     "id": "residency",
     "type": "equity",
     "x": "theresidency",
+    "asks": "name email linkedin location make founders edge",
     "firm": "The Residency",
     "applyUrl": "https://apply.livetheresidency.com/apply",
     "applyEmail": "support@livetheresidency.com",
@@ -192,6 +205,7 @@
     "id": "16vc",
     "type": "equity",
     "x": "16vchq",
+    "asks": "name email linkedin location company url oneLiner stage make founders progress funding deck",
     "firm": "16VC",
     "applyUrl": "https://16vc.notion.site/16VC-Accelerator-3d02d0512c558091a17ed9a67cbb10a4",
     "applyEmail": "pitch@16vc.co",
@@ -206,6 +220,7 @@
     "id": "homebrew",
     "type": "equity",
     "x": "homebrew",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Homebrew",
     "applyUrl": "https://homebrew.co",
     "applyEmail": "hunter@homebrew.co",
@@ -221,6 +236,7 @@
     "id": "marketplace",
     "type": "equity",
     "x": "marketplacevc",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Marketplace Capital",
     "applyUrl": "https://obsessedwithmarketplaces.com/founders",
     "applyEmail": "contact@marketplace.capital",
@@ -235,6 +251,7 @@
     "id": "darkmode",
     "type": "equity",
     "x": "DarkmodeVC",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "DarkMode Ventures",
     "applyUrl": "https://darkmode.vc",
     "applyEmail": "amir@darkmode.vc",
@@ -249,6 +266,7 @@
     "id": "sarahsmith",
     "type": "equity",
     "x": "sasmith4",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Sarah Smith Fund",
     "applyUrl": "https://www.sarahsmith.fund",
     "applyEmail": "sarah@sarahsmith.fund",
@@ -264,6 +282,7 @@
     "id": "grahamwalker",
     "type": "equity",
     "x": "grahamandwalker",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Graham & Walker",
     "applyUrl": "https://www.grahamwalker.com/pitch",
     "applyEmail": "team@grahamwalker.com",
@@ -279,6 +298,7 @@
     "id": "greatoaks",
     "type": "equity",
     "x": "GreatOaksVC",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Great Oaks VC",
     "applyUrl": "https://www.greatoaksvc.com",
     "applyEmail": "info@greatoaksvc.com",
@@ -294,6 +314,7 @@
     "id": "ridehome",
     "type": "equity",
     "x": "brianmcc",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Ride Home Fund",
     "applyUrl": "https://www.ridehomefund.com",
     "applyEmail": "brian@ridehomefund.com",
@@ -309,6 +330,7 @@
     "id": "drf",
     "type": "equity",
     "x": "DormRoomFund",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Dorm Room Fund",
     "applyUrl": "https://drf.vc/apply",
     "applyEmail": "info@dormroomfund.com",
@@ -324,6 +346,7 @@
     "id": "sterling",
     "type": "equity",
     "x": "sterlingroadvc",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Sterling Road",
     "applyUrl": "https://apply.sterlingroad.com/",
     "applyEmail": "ash@sterlingroad.com",
@@ -339,6 +362,7 @@
     "id": "notyet",
     "type": "equity",
     "x": "azorychta",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Not Yet Ventures",
     "applyUrl": "https://notyet.vc/pitch/",
     "applyEmail": "pitch@apply.notyet.vc",
@@ -354,6 +378,7 @@
     "id": "argon",
     "type": "equity",
     "x": "ArgonVc",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Argon Ventures",
     "applyUrl": "https://www.argon.vc",
     "applyEmail": "info@argon.vc",
@@ -369,6 +394,7 @@
     "id": "tworavens",
     "type": "equity",
     "x": "isaackato",
+    "asks": "name email company url oneLiner stage make founders progress funding deck",
     "firm": "Two Ravens",
     "applyUrl": "https://airtable.com/appTzblALMnZZ6yGB/shr54i8eMjhbzmWfr",
     "applyEmail": "info@tworavens.vc",
@@ -384,6 +410,7 @@
     "id": "vercelx",
     "type": "credits",
     "x": "vercel",
+    "asks": "name email linkedin location company url problem make founders funding ask otherAccelerators anythingElse",
     "firm": "Vercel X",
     "applyUrl": "https://vercel.com/x/apply",
     "applyEmail": "guillermo@vercel.com",
@@ -399,6 +426,7 @@
     "id": "thiel",
     "type": "grant",
     "x": "thielfellowship",
+    "asks": "name email linkedin location url make founders edge fieldProblem otherFieldProblem obsessed moneyFeelings scared tangibleWant deck",
     "firm": "Thiel Fellowship",
     "applyUrl": "https://thielfellowship.my.site.com/apply/s/",
     "applyEmail": "team@thielfellowship.org",
@@ -414,6 +442,7 @@
     "id": "nsfseedfund",
     "type": "grant",
     "x": "NSFSBIR",
+    "asks": "name email company problem make founders progress whyYou competitors money funding uei techInnovation techObjectives rdPlan companyHistory vision broaderImpacts marketValidation valueProp ipStrategy regulatory",
     "firm": "NSF Seed Fund (America's Seed Fund)",
     "applyUrl": "https://seedfund.nsf.gov/",
     "applyEmail": "sbir@nsf.gov",
@@ -429,6 +458,7 @@
     "id": "sba7a",
     "type": "loan",
     "x": "SBAgov",
+    "asks": "name email phone location company problem make founders competitors money uei businessDetails employees ownership loanRequest otherBusinesses exports bankruptcy federalDefault criminal applicationFees restrictedRevenue conflicts legalAction businessPlan industryExperience projections creditHistory collateral",
     "firm": "SBA 7(a) Loans",
     "applyUrl": "https://www.sba.gov/funding-programs/loans/7a-loans",
     "applyEmail": "answerdesk@sba.gov",
@@ -443,6 +473,7 @@
     "id": "foundersinc",
     "type": "equity",
     "x": "fdotinc",
+    "asks": "name email company",
     "firm": "Founders, Inc.",
     "applyUrl": "https://campus.f.inc/login?source=frontier",
     "applyEmail": "team@f.inc",
@@ -458,6 +489,7 @@
     "id": "hax",
     "type": "equity",
     "x": "hax_co",
+    "asks": "name email linkedin location company url oneLiner founders funding deck video incorporated links",
     "firm": "HAX (SOSV)",
     "applyUrl": "https://sosv.com/apply/hax/",
     "applyEmail": "info@hax.co",
@@ -473,6 +505,7 @@
     "id": "discipulus",
     "type": "equity",
     "x": "DiscipulusVent",
+    "asks": "name email linkedin",
     "firm": "Discipulus Ventures",
     "applyUrl": "https://cometogundo.com/",
     "applyEmail": "jakob.diepenbrock@discipulusventures.com",
@@ -487,6 +520,7 @@
     "id": "mhub",
     "type": "equity",
     "x": "mHUBChicago",
+    "asks": "name email location company url",
     "firm": "mHUB",
     "applyUrl": "https://mhub.org/accelerator",
     "applyEmail": "team@mhub.org",
@@ -502,6 +536,7 @@
     "id": "longjump",
     "type": "equity",
     "x": "longjumpfund",
+    "asks": "name email phone linkedin location company url oneLiner stage make founders edge progress whyYou competitors money funding ask otherAccelerators anythingElse video marketValidation customers hackedSystem whyVC",
     "firm": "LongJump VC",
     "applyUrl": "https://tally.so/r/3qEA5Y",
     "applyEmail": "hello@longjump.vc",
@@ -517,6 +552,7 @@
     "id": "archgrants",
     "type": "grant",
     "x": "ArchGrants",
+    "asks": "name email company deck businessPlan",
     "firm": "Arch Grants",
     "applyUrl": "https://archgrants.org/programs/startup-competition/",
     "applyEmail": "competition@archgrants.org",
@@ -532,6 +568,7 @@
     "id": "afwerx",
     "type": "grant",
     "x": "AFWERX",
+    "asks": "name email company",
     "firm": "AFWERX",
     "applyUrl": "https://afwerx.com/get-funded/",
     "applyEmail": "afrl.rgv.SBIRSTTR@us.af.mil",
@@ -546,6 +583,7 @@
     "id": "darpa",
     "type": "grant",
     "x": "DARPA",
+    "asks": "name email company make money uei techInnovation techObjectives companyHistory ipStrategy risks teamCapabilities",
     "firm": "DARPA SBIR/STTR",
     "applyUrl": "https://www.darpa.mil/work-with-us/communities/small-business/sbir-sttr-topics",
     "applyEmail": "sbir@darpa.mil",
@@ -558,6 +596,7 @@
     "id": "armyxtech",
     "type": "prize",
     "x": "USARMYPIT",
+    "asks": "name email company make techInnovation techObjectives armyBenefits",
     "firm": "Army xTech",
     "applyUrl": "https://xtech.army.mil/",
     "applyEmail": "usarmy.xtech@army.mil",
@@ -571,6 +610,7 @@
     "id": "neo",
     "type": "equity",
     "x": "neo",
+    "asks": "name email company",
     "firm": "Neo Residency",
     "applyUrl": "https://portal.neo.com/residency/apply",
     "applyEmail": "accelerator@neo.com",
@@ -586,6 +626,7 @@
     "id": "embed",
     "type": "equity",
     "x": "conviction",
+    "asks": "name email linkedin company url oneLiner problem make founders edge progress whyYou competitors funding ask ideas anythingElse obsessed deck video links",
     "firm": "Conviction Embed",
     "applyUrl": "https://embed.conviction.com/",
     "applyEmail": "embed@conviction.com",
@@ -600,6 +641,7 @@
     "id": "afore",
     "type": "equity",
     "x": "AforeVC",
+    "asks": "name email linkedin location company make founders progress whyYou deck",
     "firm": "Afore Capital",
     "applyUrl": "https://www.afore.vc/afore-alpha",
     "applyEmail": "jack@afore.vc",
@@ -614,6 +656,7 @@
     "id": "zfellows",
     "type": "equity",
     "x": "zfellows",
+    "asks": "name phone location company url problem make edge whyYou competitors ask otherAccelerators anythingElse obsessed video links risks birthday technical schoolWork pastWork drives growingUp dreamCofounder",
     "firm": "Z Fellows",
     "applyUrl": "https://docs.google.com/forms/u/0/d/1z5HG9Pj0hIxS2oZL_wcJS5QqDZlcVbkhYGHp5Kp_IGM/viewform",
     "applyEmail": "team@zfellows.com",
@@ -627,6 +670,7 @@
     "id": "hf0",
     "type": "livein",
     "x": "hf0",
+    "asks": "name email phone",
     "firm": "HF0",
     "applyUrl": "https://www.hf0.com/apply",
     "applyEmail": "info@hf0.com",
@@ -640,6 +684,7 @@
     "id": "aihouse",
     "type": "equity",
     "x": "aihouseseattle",
+    "asks": "name email linkedin location make founders whyYou money moat",
     "firm": "AI House",
     "applyUrl": "https://apply.aihouse.vc/apply",
     "applyEmail": "info@aihouse.vc",
@@ -655,6 +700,7 @@
     "id": "founderscoop",
     "type": "equity",
     "x": "founderscoop",
+    "asks": "name email phone linkedin company url make founders progress competitors money techInnovation links customers risks stack timeline moat",
     "firm": "Founders' Co-op",
     "applyUrl": "https://www.founderscoop.com/apply/",
     "applyEmail": "chris@founderscoop.com",
@@ -666,465 +712,402 @@
     "amount": "1.5"
   },
   {
+    "id": "pareto",
+    "type": "equity",
+    "x": "ParetoHoldings",
+    "firm": "Pareto Holdings",
+    "applyUrl": "https://pareto20.com",
+    "applyEmail": "info@pareto20.com",
+    "basedIn": "New York / Miami, USA & France",
+    "funded": "1100",
+    "invests": "Pre-seed/seed (often first check), typically low six figures to $1M+; own capital only",
+    "short": "Pre-seed · US & France",
+    "city": "Multi",
+    "amount": "0.5"
+  },
+  {
     "id": "name",
     "ask": "Your full name",
-    "field": "line",
-    "askedBy": "yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a hax zfellows longjump embed aihouse afore founderscoop discipulus hf0 mhub foundersinc neo archgrants afwerx darpa armyxtech"
+    "field": "line"
   },
   {
     "id": "email",
     "ask": "Email",
-    "field": "line",
-    "askedBy": "yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a hax longjump embed aihouse afore founderscoop discipulus hf0 mhub foundersinc neo archgrants afwerx darpa armyxtech"
+    "field": "line"
   },
   {
     "id": "phone",
     "ask": "Phone",
-    "field": "line",
-    "askedBy": "techstars plugandplay masschallenge speedrun blue sba7a zfellows longjump founderscoop hf0"
+    "field": "line"
   },
   {
     "id": "linkedin",
     "ask": "LinkedIn or personal site",
-    "field": "line",
-    "askedBy": "yc techstars antler ef plugandplay spc speedrun pear residency 16vc blue vercelx thiel hax longjump embed aihouse afore founderscoop discipulus"
+    "field": "line"
   },
   {
     "id": "location",
     "ask": "Where do you live now, and where will the company be based?",
-    "field": "line",
-    "askedBy": "yc techstars 500global antler ef plugandplay masschallenge spc elemental residency 16vc blue vercelx thiel sba7a hax zfellows longjump aihouse afore mhub"
+    "field": "line"
   },
   {
     "id": "company",
     "ask": "Company name",
-    "field": "line",
-    "askedBy": "yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund sba7a hax zfellows longjump embed afore founderscoop mhub foundersinc neo archgrants afwerx darpa armyxtech"
+    "field": "line"
   },
   {
     "id": "url",
     "ask": "Company or product URL",
-    "field": "line",
-    "askedBy": "yc techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel hax zfellows longjump embed founderscoop mhub"
+    "field": "line"
   },
   {
     "id": "oneLiner",
     "ask": "Describe what you do in one sentence (50 characters is best).",
-    "field": "line",
-    "askedBy": "yc 500global antler plugandplay masschallenge 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens hax longjump embed"
+    "field": "line"
   },
   {
     "id": "stage",
     "ask": "Stage: idea, prototype, launched, revenue, preseed, seed, seriesA...",
-    "field": "line",
-    "askedBy": "500global antler plugandplay masschallenge spc elemental 16vc homebrew marketplace darkmode sarahsmith grahamwalker greatoaks ridehome drf sterling notyet argon tworavens longjump"
+    "field": "line"
   },
   {
     "id": "problem",
     "ask": "What problem are you solving, for whom, and how do they get by today?",
-    "field": "text",
-    "askedBy": "techstars 500global masschallenge elemental speedrun pear blue vercelx nsfseedfund sba7a zfellows embed"
+    "field": "text"
   },
   {
     "id": "make",
     "ask": "What are you going to make? What does it do?",
-    "field": "text",
-    "askedBy": "yc techstars 500global masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a zfellows longjump embed aihouse afore founderscoop darpa armyxtech"
+    "field": "text"
   },
   {
     "id": "founders",
     "ask": "Who are the founders? How did you meet, who builds the product, and is everyone full-time?",
-    "field": "text",
-    "askedBy": "yc techstars 500global antler ef masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a hax longjump embed aihouse afore founderscoop"
+    "field": "text"
   },
   {
     "id": "edge",
     "ask": "What is the most impressive thing you have built or done? Links welcome.",
-    "field": "text",
-    "askedBy": "yc techstars antler ef spc speedrun residency thiel zfellows longjump embed"
+    "field": "text"
   },
   {
     "id": "progress",
     "ask": "How far along are you? Users, revenue, growth, and how long you have been at it.",
-    "field": "text",
-    "askedBy": "yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens nsfseedfund embed afore founderscoop longjump"
+    "field": "text"
   },
   {
     "id": "whyYou",
     "ask": "Why this idea, why you, and why now?",
-    "field": "text",
-    "askedBy": "yc techstars elemental pear blue nsfseedfund zfellows longjump embed aihouse afore"
+    "field": "text"
   },
   {
     "id": "competitors",
     "ask": "Who are your competitors, and what do you understand that they don't?",
-    "field": "text",
-    "askedBy": "yc techstars 500global masschallenge blue nsfseedfund sba7a zfellows longjump embed founderscoop"
+    "field": "text"
   },
   {
     "id": "money",
     "ask": "How do you or will you make money? How much could you make?",
-    "field": "text",
-    "askedBy": "yc techstars 500global blue nsfseedfund sba7a longjump founderscoop aihouse darpa"
+    "field": "text"
   },
   {
     "id": "funding",
     "ask": "Legal entity, equity split, money raised so far, burn and runway.",
-    "field": "text",
-    "askedBy": "yc techstars 500global plugandplay masschallenge elemental pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund hax longjump embed"
+    "field": "text"
   },
   {
     "id": "ask",
     "ask": "What do you want from an accelerator? Name the milestone it would unlock.",
-    "field": "text",
-    "askedBy": "yc techstars 500global masschallenge elemental blue vercelx longjump embed zfellows"
+    "field": "text"
   },
   {
     "id": "ideas",
     "ask": "Other ideas you considered.",
-    "field": "text",
-    "askedBy": "yc ef spc embed"
+    "field": "text"
   },
   {
     "id": "otherAccelerators",
     "ask": "Have you participated in other accelerators? Which?",
-    "field": "line",
-    "askedBy": "vercelx zfellows longjump"
+    "field": "line"
   },
   {
     "id": "anythingElse",
     "ask": "Anything else we should know?",
-    "field": "text",
-    "askedBy": "vercelx longjump embed zfellows"
+    "field": "text"
   },
   {
     "id": "fieldProblem",
     "ask": "What is the most important problem facing your field?",
-    "field": "text",
-    "askedBy": "thiel"
+    "field": "text"
   },
   {
     "id": "otherFieldProblem",
     "ask": "What is the most important problem facing another field of work?",
-    "field": "text",
-    "askedBy": "thiel"
+    "field": "text"
   },
   {
     "id": "obsessed",
     "ask": "What are you currently obsessed with that is totally unrelated to your project?",
-    "field": "text",
-    "askedBy": "thiel embed zfellows"
+    "field": "text"
   },
   {
     "id": "moneyFeelings",
     "ask": "How do you feel about money?",
-    "field": "text",
-    "askedBy": "thiel"
+    "field": "text"
   },
   {
     "id": "scared",
     "ask": "What are you scared of?",
-    "field": "text",
-    "askedBy": "thiel"
+    "field": "text"
   },
   {
     "id": "tangibleWant",
     "ask": "Tell us something tangible you want.",
-    "field": "text",
-    "askedBy": "thiel"
+    "field": "text"
   },
   {
     "id": "deck",
     "ask": "Pitch deck link",
-    "field": "line",
-    "askedBy": "techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens thiel hax embed afore archgrants"
+    "field": "line"
   },
   {
     "id": "video",
     "ask": "One minute founder video link",
-    "field": "line",
-    "askedBy": "yc techstars masschallenge blue hax zfellows longjump embed"
+    "field": "line"
   },
   {
     "id": "uei",
     "ask": "Company Unique Entity ID (UEI) from SAM.gov",
-    "field": "line",
-    "askedBy": "nsfseedfund sba7a darpa"
+    "field": "line"
   },
   {
     "id": "techInnovation",
     "ask": "The technology innovation: what is it, what new scientific or engineering insight underpins it, and how does it differ from and beat existing solutions?",
-    "field": "text",
-    "askedBy": "nsfseedfund founderscoop darpa armyxtech"
+    "field": "text"
   },
   {
     "id": "techObjectives",
     "ask": "The technical objectives and challenges: what R&D will Phase I do to prove the technology is feasible, what are the technical risks and go/no-go barriers, and how will each be managed?",
-    "field": "text",
-    "askedBy": "nsfseedfund darpa armyxtech"
+    "field": "text"
   },
   {
     "id": "rdPlan",
     "ask": "Phase I R&D plan: timeline, milestones, risk mitigation, and quantitative success criteria. How do the milestones relate to your commercial objectives?",
-    "field": "text",
-    "askedBy": "nsfseedfund"
+    "field": "text"
   },
   {
     "id": "companyHistory",
     "ask": "When was the company founded? Revenue history for the past three years, plus government funding and private investment.",
-    "field": "text",
-    "askedBy": "nsfseedfund darpa"
+    "field": "text"
   },
   {
     "id": "vision",
     "ask": "If you have existing operations, how does this project fit in? What is your vision for the company and its expected impact over the next five years?",
-    "field": "text",
-    "askedBy": "nsfseedfund"
+    "field": "text"
   },
   {
     "id": "broaderImpacts",
     "ask": "Broader impacts: what societal benefit will the technology bring, to which communities and on what timeline? How will benefits be measured, and how will you minimize unintended consequences?",
-    "field": "text",
-    "askedBy": "nsfseedfund"
+    "field": "text"
   },
   {
     "id": "marketValidation",
     "ask": "What is your initial target market and its size? How have you validated that this market needs your technology?",
-    "field": "text",
-    "askedBy": "nsfseedfund longjump"
+    "field": "text"
   },
   {
     "id": "valueProp",
     "ask": "What is the value proposition of your technology? Describe your pathway to revenue and becoming self-sustaining.",
-    "field": "text",
-    "askedBy": "nsfseedfund"
+    "field": "text"
   },
   {
     "id": "ipStrategy",
     "ask": "What is your intellectual property strategy, and why did you choose it?",
-    "field": "text",
-    "askedBy": "nsfseedfund darpa"
+    "field": "text"
   },
   {
     "id": "regulatory",
     "ask": "What are your plans to address regulatory (including permitting), safety, and ethical considerations?",
-    "field": "text",
-    "askedBy": "nsfseedfund"
+    "field": "text"
   },
   {
     "id": "businessDetails",
     "ask": "Business legal name, DBA, EIN/TIN, entity type, NAICS code, and year operations began.",
-    "field": "line",
-    "askedBy": "sba7a"
+    "field": "line"
   },
   {
     "id": "employees",
     "ask": "Number of existing employees, and FTE jobs saved or created because of the loan.",
-    "field": "line",
-    "askedBy": "sba7a"
+    "field": "line"
   },
   {
     "id": "ownership",
     "ask": "Who owns the business? List each owner with 20% or more, their title, and ownership percentage.",
-    "field": "text",
-    "askedBy": "sba7a"
+    "field": "text"
   },
   {
     "id": "loanRequest",
     "ask": "How much are you requesting, and what is the purpose of the loan? Break down the amount by use: equipment, real estate, working capital, inventory, business acquisition, debt refinancing, other.",
-    "field": "text",
-    "askedBy": "sba7a"
+    "field": "text"
   },
   {
     "id": "otherBusinesses",
     "ask": "Do you or any owner own any other business? If yes, list them and the ownership percentages.",
-    "field": "text",
-    "askedBy": "sba7a"
+    "field": "text"
   },
   {
     "id": "exports",
     "ask": "Are any of your products or services exported, or will the loan help you start exporting? If yes, estimated export sales and principal countries.",
-    "field": "text",
-    "askedBy": "sba7a"
+    "field": "text"
   },
   {
     "id": "bankruptcy",
     "ask": "Is the business or any associate presently suspended, debarred, declared ineligible by a federal agency, or involved in any bankruptcy?",
-    "field": "line",
-    "askedBy": "sba7a"
+    "field": "line"
   },
   {
     "id": "federalDefault",
     "ask": "Is the business, any associate, or any affiliate currently delinquent on, or ever defaulted on, an SBA or other federal loan?",
-    "field": "line",
-    "askedBy": "sba7a"
+    "field": "line"
   },
   {
     "id": "criminal",
     "ask": "Is the business or any associate currently incarcerated, serving a sentence, or under indictment for a felony or any crime involving financial misconduct or a false statement?",
-    "field": "line",
-    "askedBy": "sba7a"
+    "field": "line"
   },
   {
     "id": "applicationFees",
     "ask": "Have you paid or committed to pay a fee to the lender or a third party, referral agent, or broker to help prepare the loan application?",
-    "field": "line",
-    "askedBy": "sba7a"
+    "field": "line"
   },
   {
     "id": "restrictedRevenue",
     "ask": "Are any revenues derived from gambling, loan packaging, lending, lobbying, or products, services, or performances of a prurient sexual nature?",
-    "field": "line",
-    "askedBy": "sba7a"
+    "field": "line"
   },
   {
     "id": "conflicts",
     "ask": "Is any owner (or household member), or anyone connected to the business, an SBA employee or recent former SBA employee, member of Congress, senior federal employee or military officer, or advisory council member or SCORE volunteer?",
-    "field": "line",
-    "askedBy": "sba7a"
+    "field": "line"
   },
   {
     "id": "legalAction",
     "ask": "Is the business, any owner, or any affiliate presently involved in any legal action (including divorce)?",
-    "field": "line",
-    "askedBy": "sba7a"
+    "field": "line"
   },
   {
     "id": "businessPlan",
     "ask": "Business plan: executive summary, company description, organization and management, marketing and sales.",
-    "field": "text",
-    "askedBy": "sba7a archgrants"
+    "field": "text"
   },
   {
     "id": "industryExperience",
     "ask": "What industry experience do the owners and managers have?",
-    "field": "text",
-    "askedBy": "sba7a"
+    "field": "text"
   },
   {
     "id": "projections",
     "ask": "Financial projections: forecasted income, balance sheet, and cash flow for the next years, and how you will repay the loan. Include the last three to five years of financials if established.",
-    "field": "text",
-    "askedBy": "sba7a"
+    "field": "text"
   },
   {
     "id": "creditHistory",
     "ask": "Describe your credit history.",
-    "field": "text",
-    "askedBy": "sba7a"
+    "field": "text"
   },
   {
     "id": "collateral",
     "ask": "What collateral can you offer to secure the loan (home, car, inventory, or other property)?",
-    "field": "text",
-    "askedBy": "sba7a"
+    "field": "text"
   },
   {
     "id": "incorporated",
     "ask": "Where is your company incorporated?",
-    "field": "line",
-    "askedBy": "hax"
+    "field": "line"
   },
   {
     "id": "links",
     "ask": "Share any other links: demo, data room, GitHub, social profiles, or supporting documents.",
-    "field": "line",
-    "askedBy": "hax embed zfellows founderscoop"
+    "field": "line"
   },
   {
     "id": "customers",
     "ask": "Who are your customers, how do you know they want this, and how will you acquire them?",
-    "field": "text",
-    "askedBy": "longjump founderscoop"
+    "field": "text"
   },
   {
     "id": "risks",
     "ask": "What are the biggest unknowns or risks in your idea, and how will you mitigate them?",
-    "field": "text",
-    "askedBy": "founderscoop darpa zfellows"
+    "field": "text"
   },
   {
     "id": "birthday",
     "ask": "Birthday",
-    "field": "line",
-    "askedBy": "zfellows"
+    "field": "line"
   },
   {
     "id": "technical",
     "ask": "Are you technical?",
-    "field": "line",
-    "askedBy": "zfellows"
+    "field": "line"
   },
   {
     "id": "schoolWork",
     "ask": "Are you in school or working? Or both? Where at?",
-    "field": "line",
-    "askedBy": "zfellows"
+    "field": "line"
   },
   {
     "id": "pastWork",
     "ask": "What have you worked on in the past?",
-    "field": "text",
-    "askedBy": "zfellows"
+    "field": "text"
   },
   {
     "id": "drives",
     "ask": "What drives you?",
-    "field": "text",
-    "askedBy": "zfellows"
+    "field": "text"
   },
   {
     "id": "growingUp",
     "ask": "What non-traditional things were you doing growing up?",
-    "field": "text",
-    "askedBy": "zfellows"
+    "field": "text"
   },
   {
     "id": "dreamCofounder",
     "ask": "Who would you co-found a company with if you could pick anyone in your network?",
-    "field": "text",
-    "askedBy": "zfellows"
+    "field": "text"
   },
   {
     "id": "hackedSystem",
     "ask": "Tell us about a time you hacked a non-computer system to your advantage.",
-    "field": "text",
-    "askedBy": "longjump"
+    "field": "text"
   },
   {
     "id": "whyVC",
     "ask": "Why is venture capital the right kind of money for this business, rather than revenue, debt, or grants?",
-    "field": "text",
-    "askedBy": "longjump"
+    "field": "text"
   },
   {
     "id": "stack",
     "ask": "If your project is software, what development stack will you use?",
-    "field": "line",
-    "askedBy": "founderscoop"
+    "field": "line"
   },
   {
     "id": "timeline",
     "ask": "How long until you have a prototype? A beta? A version you can charge for?",
-    "field": "line",
-    "askedBy": "founderscoop"
+    "field": "line"
   },
   {
     "id": "moat",
     "ask": "Why would your idea be hard for someone else to duplicate?",
-    "field": "text",
-    "askedBy": "founderscoop aihouse"
+    "field": "text"
   },
   {
     "id": "teamCapabilities",
     "ask": "Management and capabilities: key personnel, team expertise, organizational experience, existing IP, and facilities.",
-    "field": "text",
-    "askedBy": "darpa"
+    "field": "text"
   },
   {
     "id": "armyBenefits",
     "ask": "How would your technology benefit the Army, and what are its dual-use applications in commercial and defense markets?",
-    "field": "text",
-    "askedBy": "armyxtech"
+    "field": "text"
   }
 ]

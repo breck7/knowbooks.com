@@ -23,9 +23,9 @@ fieldParser
  cue field
  description line or text
  extends abstractQuestionMeasureParser
-askedByParser
- cue askedBy
- description Accelerators that ask this.
+asksParser
+ cue asks
+ description Question ids this accelerator asks.
  extends abstractQuestionMeasureParser
 firmParser
  cue firm
@@ -89,6 +89,7 @@ city SF
 state CA
 type equity
 amount 0.5
+asks name email linkedin location company url oneLiner make founders edge progress whyYou competitors money funding ask ideas video
 
 id techstars
 firm Techstars
@@ -102,6 +103,7 @@ short $220k · Global
 city Global
 type equity
 amount 0.22
+asks name email phone linkedin location company url problem make founders edge progress whyYou competitors money funding ask deck video
 
 id 500global
 firm 500 Global
@@ -116,6 +118,7 @@ city SF
 state CA
 type equity
 amount 1.05
+asks name email location company url oneLiner stage problem make founders progress competitors money funding ask deck
 
 id antler
 firm Antler
@@ -129,6 +132,7 @@ short Varies by city · 25+ cities
 city Multi
 state SG
 type equity
+asks name email linkedin location url oneLiner stage founders edge deck
 
 id ef
 firm Entrepreneur First
@@ -142,6 +146,7 @@ short Up to $250k · SF & London
 city SF/LDN
 type equity
 amount 0.25
+asks name email linkedin location founders edge ideas
 
 id plugandplay
 firm Plug and Play
@@ -155,6 +160,7 @@ short Equity-free · Sunnyvale, CA
 city Sunnyv
 state CA
 type other
+asks name email phone linkedin location company url oneLiner stage progress funding deck
 
 id masschallenge
 firm MassChallenge
@@ -169,6 +175,7 @@ city Boston
 state MA
 type other
 amount 0
+asks name email phone location company url oneLiner stage problem make founders progress competitors funding ask deck video
 
 id spc
 firm South Park Commons
@@ -182,6 +189,7 @@ short $1M · SF & New York
 city SF/NYC
 type equity
 amount 1
+asks name email linkedin location stage edge ideas
 
 id blue
 firm Blue Startups
@@ -196,6 +204,7 @@ city HNL
 state HI
 type equity
 amount 0.1
+asks name email phone linkedin location company url oneLiner problem make founders progress whyYou competitors money funding ask deck video
 
 id elemental
 firm Elemental Impact
@@ -209,6 +218,7 @@ short Varies · Honolulu
 city HNL
 state HI
 type equity
+asks name email location company url stage problem make founders progress whyYou funding ask deck
 
 id speedrun
 firm a16z speedrun
@@ -223,6 +233,7 @@ city SF
 state CA
 type equity
 amount 1
+asks name email phone linkedin company url problem make founders edge progress deck
 
 
 id pear
@@ -238,6 +249,7 @@ city BayArea
 state CA
 type equity
 amount 2
+asks name email linkedin company url problem make founders progress whyYou funding deck
 
 id residency
 firm The Residency
@@ -252,6 +264,7 @@ city SF
 state CA
 type equity
 amount 0.12
+asks name email linkedin location make founders edge
 
 id 16vc
 firm 16VC
@@ -265,6 +278,7 @@ short $200k SAFE · SF, NY & London
 city SF/NYC/LDN
 type equity
 amount 0.2
+asks name email linkedin location company url oneLiner stage make founders progress funding deck
 
 id homebrew
 firm Homebrew
@@ -279,6 +293,7 @@ city SF
 state CA
 type equity
 amount 0.5
+asks name email company url oneLiner stage make founders progress funding deck
 
 
 id marketplace
@@ -293,6 +308,7 @@ short $100k–$250k · USA
 state US
 type equity
 amount 0.25
+asks name email company url oneLiner stage make founders progress funding deck
 
 id darkmode
 firm DarkMode Ventures
@@ -306,6 +322,7 @@ short $150k–$250k · USA
 state US
 type equity
 amount 0.25
+asks name email company url oneLiner stage make founders progress funding deck
 
 id sarahsmith
 firm Sarah Smith Fund
@@ -320,6 +337,7 @@ city Menlo
 state CA
 type equity
 amount 0.25
+asks name email company url oneLiner stage make founders progress funding deck
 
 id grahamwalker
 firm Graham & Walker
@@ -334,6 +352,7 @@ city SEA
 state WA
 type equity
 amount 0.4
+asks name email company url oneLiner stage make founders progress funding deck
 
 id greatoaks
 firm Great Oaks VC
@@ -348,6 +367,7 @@ city NYC
 state NY
 type equity
 amount 0.5
+asks name email company url oneLiner stage make founders progress funding deck
 
 id ridehome
 firm Ride Home Fund
@@ -362,6 +382,7 @@ city NYC
 state NY
 type equity
 amount 0.25
+asks name email company url oneLiner stage make founders progress funding deck
 
 id drf
 firm Dorm Room Fund
@@ -376,6 +397,7 @@ city Univ
 state US
 type equity
 amount 0.25
+asks name email company url oneLiner stage make founders progress funding deck
 
 id sterling
 firm Sterling Road
@@ -390,6 +412,7 @@ city SF
 state CA
 type equity
 amount 0.15
+asks name email company url oneLiner stage make founders progress funding deck
 
 id notyet
 firm Not Yet Ventures
@@ -404,6 +427,7 @@ city Cville
 state VA
 type equity
 amount 0.03
+asks name email company url oneLiner stage make founders progress funding deck
 
 id argon
 firm Argon Ventures
@@ -418,6 +442,7 @@ city Camb
 state MA
 type equity
 amount 0.5
+asks name email company url oneLiner stage make founders progress funding deck
 
 id tworavens
 firm Two Ravens
@@ -432,6 +457,7 @@ city SEA
 state WA
 type equity
 amount 0.5
+asks name email company url oneLiner stage make founders progress funding deck
 
 id vercelx
 firm Vercel X
@@ -446,6 +472,7 @@ city SF
 state CA
 type credits
 amount 9
+asks name email linkedin location company url problem make founders funding ask otherAccelerators anythingElse
 
 id thiel
 firm Thiel Fellowship
@@ -460,6 +487,7 @@ city LA
 state CA
 type grant
 amount 0.25
+asks name email linkedin location url make founders edge fieldProblem otherFieldProblem obsessed moneyFeelings scared tangibleWant deck
 
 id nsfseedfund
 firm NSF Seed Fund (America's Seed Fund)
@@ -474,6 +502,7 @@ city Alex
 state VA
 type grant
 amount 2
+asks name email company problem make founders progress whyYou competitors money funding uei techInnovation techObjectives rdPlan companyHistory vision broaderImpacts marketValidation valueProp ipStrategy regulatory
 
 id sba7a
 firm SBA 7(a) Loans
@@ -487,6 +516,7 @@ short Loans ≤$5M · USA
 state US
 type loan
 amount 5
+asks name email phone location company problem make founders competitors money uei businessDetails employees ownership loanRequest otherBusinesses exports bankruptcy federalDefault criminal applicationFees restrictedRevenue conflicts legalAction businessPlan industryExperience projections creditHistory collateral
 
 id foundersinc
 firm Founders, Inc.
@@ -501,6 +531,7 @@ city SF
 state CA
 type equity
 amount 0.2
+asks name email company
 
 id hax
 firm HAX (SOSV)
@@ -515,6 +546,7 @@ city Newark
 state NJ
 type equity
 amount 0.55
+asks name email linkedin location company url oneLiner founders funding deck video incorporated links
 
 id discipulus
 firm Discipulus Ventures
@@ -528,6 +560,7 @@ city ElSeg
 state CA
 type equity
 amount 0.305
+asks name email linkedin
 
 id mhub
 firm mHUB
@@ -542,6 +575,7 @@ city CHI
 state IL
 type equity
 amount 0.2
+asks name email location company url
 
 id longjump
 firm LongJump VC
@@ -556,6 +590,7 @@ city CHI
 state IL
 type equity
 amount 0.11
+asks name email phone linkedin location company url oneLiner stage make founders edge progress whyYou competitors money funding ask otherAccelerators anythingElse video marketValidation customers hackedSystem whyVC
 
 id archgrants
 firm Arch Grants
@@ -570,6 +605,7 @@ city STL
 state MO
 type grant
 amount 0.075
+asks name email company deck businessPlan
 
 id afwerx
 firm AFWERX
@@ -583,6 +619,7 @@ short SBIR ≤$2.1M · USA
 state US
 type grant
 amount 2.1
+asks name email company
 
 id darpa
 firm DARPA SBIR/STTR
@@ -594,6 +631,7 @@ invests Non-dilutive SBIR/STTR awards on DARPA topics, e.g. Phase I $250k over 8
 short SBIR awards · USA
 state US
 type grant
+asks name email company make money uei techInnovation techObjectives companyHistory ipStrategy risks teamCapabilities
 
 id armyxtech
 firm Army xTech
@@ -606,6 +644,7 @@ short Prizes ≤$1M · USA
 state US
 type prize
 amount 1
+asks name email company make techInnovation techObjectives armyBenefits
 
 id neo
 firm Neo Residency
@@ -620,6 +659,7 @@ city SF
 state CA
 type equity
 amount 0.75
+asks name email company
 
 id embed
 firm Conviction Embed
@@ -633,6 +673,7 @@ city SF
 state CA
 type equity
 amount 0.25
+asks name email linkedin company url oneLiner problem make founders edge progress whyYou competitors funding ask ideas anythingElse obsessed deck video links
 
 id afore
 firm Afore Capital
@@ -646,6 +687,7 @@ city SF
 state CA
 type equity
 amount 2
+asks name email linkedin location company make founders progress whyYou deck
 
 id zfellows
 firm Z Fellows
@@ -658,6 +700,7 @@ short $10k · SF & NYC
 city SF/NYC
 type equity
 amount 0.01
+asks name phone location company url problem make edge whyYou competitors ask otherAccelerators anythingElse obsessed video links risks birthday technical schoolWork pastWork drives growingUp dreamCofounder
 
 id hf0
 firm HF0
@@ -670,6 +713,7 @@ short Residency · San Francisco
 city SF
 state CA
 type livein
+asks name email phone
 
 id aihouse
 firm AI House
@@ -684,6 +728,7 @@ city SEA
 state WA
 type equity
 amount 1
+asks name email linkedin location make founders whyYou money moat
 
 id founderscoop
 firm Founders' Co-op
@@ -697,6 +742,7 @@ city SEA
 state WA
 type equity
 amount 1.5
+asks name email phone linkedin company url make founders progress competitors money techInnovation links customers risks stack timeline moat
 
 id pareto
 firm Pareto Holdings
@@ -708,7 +754,6 @@ basedIn New York / Miami, USA & France
 invests Pre-seed/seed (often first check), typically low six figures to $1M+; own capital only
 short Pre-seed · US & France
 city Multi
-state US
 type equity
 amount 0.5
 
@@ -717,385 +762,308 @@ amount 0.5
 id name
 ask Your full name
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a hax zfellows longjump embed aihouse afore founderscoop discipulus hf0 mhub foundersinc neo archgrants afwerx darpa armyxtech
 
 id email
 ask Email
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a hax longjump embed aihouse afore founderscoop discipulus hf0 mhub foundersinc neo archgrants afwerx darpa armyxtech
 
 id phone
 ask Phone
 field line
-askedBy techstars plugandplay masschallenge speedrun blue sba7a zfellows longjump founderscoop hf0
 
 id linkedin
 ask LinkedIn or personal site
 field line
-askedBy yc techstars antler ef plugandplay spc speedrun pear residency 16vc blue vercelx thiel hax longjump embed aihouse afore founderscoop discipulus
 
 id location
 ask Where do you live now, and where will the company be based?
 field line
-askedBy yc techstars 500global antler ef plugandplay masschallenge spc elemental residency 16vc blue vercelx thiel sba7a hax zfellows longjump aihouse afore mhub
 
 id company
 ask Company name
 field line
-askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund sba7a hax zfellows longjump embed afore founderscoop mhub foundersinc neo archgrants afwerx darpa armyxtech
 
 id url
 ask Company or product URL
 field line
-askedBy yc techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel hax zfellows longjump embed founderscoop mhub
 
 id oneLiner
 ask Describe what you do in one sentence (50 characters is best).
 field line
-askedBy yc 500global antler plugandplay masschallenge 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens hax longjump embed
 
 id stage
 ask Stage: idea, prototype, launched, revenue, preseed, seed, seriesA...
 field line
-askedBy 500global antler plugandplay masschallenge spc elemental 16vc homebrew marketplace darkmode sarahsmith grahamwalker greatoaks ridehome drf sterling notyet argon tworavens longjump
 
 id problem
 ask What problem are you solving, for whom, and how do they get by today?
 field text
-askedBy techstars 500global masschallenge elemental speedrun pear blue vercelx nsfseedfund sba7a zfellows embed
 
 id make
 ask What are you going to make? What does it do?
 field text
-askedBy yc techstars 500global masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a zfellows longjump embed aihouse afore founderscoop darpa armyxtech
 
 id founders
 ask Who are the founders? How did you meet, who builds the product, and is everyone full-time?
 field text
-askedBy yc techstars 500global antler ef masschallenge elemental speedrun pear residency 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx thiel nsfseedfund sba7a hax longjump embed aihouse afore founderscoop
 
 id edge
 ask What is the most impressive thing you have built or done? Links welcome.
 field text
-askedBy yc techstars antler ef spc speedrun residency thiel zfellows longjump embed
 
 id progress
 ask How far along are you? Users, revenue, growth, and how long you have been at it.
 field text
-askedBy yc techstars 500global plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens nsfseedfund embed afore founderscoop longjump
 
 id whyYou
 ask Why this idea, why you, and why now?
 field text
-askedBy yc techstars elemental pear blue nsfseedfund zfellows longjump embed aihouse afore
 
 id competitors
 ask Who are your competitors, and what do you understand that they don't?
 field text
-askedBy yc techstars 500global masschallenge blue nsfseedfund sba7a zfellows longjump embed founderscoop
 
 id money
 ask How do you or will you make money? How much could you make?
 field text
-askedBy yc techstars 500global blue nsfseedfund sba7a longjump founderscoop aihouse darpa
 
 id funding
 ask Legal entity, equity split, money raised so far, burn and runway.
 field text
-askedBy yc techstars 500global plugandplay masschallenge elemental pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens vercelx nsfseedfund hax longjump embed
 
 id ask
 ask What do you want from an accelerator? Name the milestone it would unlock.
 field text
-askedBy yc techstars 500global masschallenge elemental blue vercelx longjump embed zfellows
 
 id ideas
 ask Other ideas you considered.
 field text
-askedBy yc ef spc embed
 
 id otherAccelerators
 ask Have you participated in other accelerators? Which?
 field line
-askedBy vercelx zfellows longjump
 
 id anythingElse
 ask Anything else we should know?
 field text
-askedBy vercelx longjump embed zfellows
 
 id fieldProblem
 ask What is the most important problem facing your field?
 field text
-askedBy thiel
 
 id otherFieldProblem
 ask What is the most important problem facing another field of work?
 field text
-askedBy thiel
 
 id obsessed
 ask What are you currently obsessed with that is totally unrelated to your project?
 field text
-askedBy thiel embed zfellows
 
 id moneyFeelings
 ask How do you feel about money?
 field text
-askedBy thiel
 
 id scared
 ask What are you scared of?
 field text
-askedBy thiel
 
 id tangibleWant
 ask Tell us something tangible you want.
 field text
-askedBy thiel
 
 id deck
 ask Pitch deck link
 field line
-askedBy techstars 500global antler plugandplay masschallenge elemental speedrun pear 16vc homebrew marketplace darkmode sarahsmith blue grahamwalker greatoaks ridehome drf sterling notyet argon tworavens thiel hax embed afore archgrants
 
 id video
 ask One minute founder video link
 field line
-askedBy yc techstars masschallenge blue hax zfellows longjump embed
 
 id uei
 ask Company Unique Entity ID (UEI) from SAM.gov
 field line
-askedBy nsfseedfund sba7a darpa
 
 id techInnovation
 ask The technology innovation: what is it, what new scientific or engineering insight underpins it, and how does it differ from and beat existing solutions?
 field text
-askedBy nsfseedfund founderscoop darpa armyxtech
 
 id techObjectives
 ask The technical objectives and challenges: what R&D will Phase I do to prove the technology is feasible, what are the technical risks and go/no-go barriers, and how will each be managed?
 field text
-askedBy nsfseedfund darpa armyxtech
 
 id rdPlan
 ask Phase I R&D plan: timeline, milestones, risk mitigation, and quantitative success criteria. How do the milestones relate to your commercial objectives?
 field text
-askedBy nsfseedfund
 
 id companyHistory
 ask When was the company founded? Revenue history for the past three years, plus government funding and private investment.
 field text
-askedBy nsfseedfund darpa
 
 id vision
 ask If you have existing operations, how does this project fit in? What is your vision for the company and its expected impact over the next five years?
 field text
-askedBy nsfseedfund
 
 id broaderImpacts
 ask Broader impacts: what societal benefit will the technology bring, to which communities and on what timeline? How will benefits be measured, and how will you minimize unintended consequences?
 field text
-askedBy nsfseedfund
 
 id marketValidation
 ask What is your initial target market and its size? How have you validated that this market needs your technology?
 field text
-askedBy nsfseedfund longjump
 
 id valueProp
 ask What is the value proposition of your technology? Describe your pathway to revenue and becoming self-sustaining.
 field text
-askedBy nsfseedfund
 
 id ipStrategy
 ask What is your intellectual property strategy, and why did you choose it?
 field text
-askedBy nsfseedfund darpa
 
 id regulatory
 ask What are your plans to address regulatory (including permitting), safety, and ethical considerations?
 field text
-askedBy nsfseedfund
 
 id businessDetails
 ask Business legal name, DBA, EIN/TIN, entity type, NAICS code, and year operations began.
 field line
-askedBy sba7a
 
 id employees
 ask Number of existing employees, and FTE jobs saved or created because of the loan.
 field line
-askedBy sba7a
 
 id ownership
 ask Who owns the business? List each owner with 20% or more, their title, and ownership percentage.
 field text
-askedBy sba7a
 
 id loanRequest
 ask How much are you requesting, and what is the purpose of the loan? Break down the amount by use: equipment, real estate, working capital, inventory, business acquisition, debt refinancing, other.
 field text
-askedBy sba7a
 
 id otherBusinesses
 ask Do you or any owner own any other business? If yes, list them and the ownership percentages.
 field text
-askedBy sba7a
 
 id exports
 ask Are any of your products or services exported, or will the loan help you start exporting? If yes, estimated export sales and principal countries.
 field text
-askedBy sba7a
 
 id bankruptcy
 ask Is the business or any associate presently suspended, debarred, declared ineligible by a federal agency, or involved in any bankruptcy?
 field line
-askedBy sba7a
 
 id federalDefault
 ask Is the business, any associate, or any affiliate currently delinquent on, or ever defaulted on, an SBA or other federal loan?
 field line
-askedBy sba7a
 
 id criminal
 ask Is the business or any associate currently incarcerated, serving a sentence, or under indictment for a felony or any crime involving financial misconduct or a false statement?
 field line
-askedBy sba7a
 
 id applicationFees
 ask Have you paid or committed to pay a fee to the lender or a third party, referral agent, or broker to help prepare the loan application?
 field line
-askedBy sba7a
 
 id restrictedRevenue
 ask Are any revenues derived from gambling, loan packaging, lending, lobbying, or products, services, or performances of a prurient sexual nature?
 field line
-askedBy sba7a
 
 id conflicts
 ask Is any owner (or household member), or anyone connected to the business, an SBA employee or recent former SBA employee, member of Congress, senior federal employee or military officer, or advisory council member or SCORE volunteer?
 field line
-askedBy sba7a
 
 id legalAction
 ask Is the business, any owner, or any affiliate presently involved in any legal action (including divorce)?
 field line
-askedBy sba7a
 
 id businessPlan
 ask Business plan: executive summary, company description, organization and management, marketing and sales.
 field text
-askedBy sba7a archgrants
 
 id industryExperience
 ask What industry experience do the owners and managers have?
 field text
-askedBy sba7a
 
 id projections
 ask Financial projections: forecasted income, balance sheet, and cash flow for the next years, and how you will repay the loan. Include the last three to five years of financials if established.
 field text
-askedBy sba7a
 
 id creditHistory
 ask Describe your credit history.
 field text
-askedBy sba7a
 
 id collateral
 ask What collateral can you offer to secure the loan (home, car, inventory, or other property)?
 field text
-askedBy sba7a
 
 id incorporated
 ask Where is your company incorporated?
 field line
-askedBy hax
 
 id links
 ask Share any other links: demo, data room, GitHub, social profiles, or supporting documents.
 field line
-askedBy hax embed zfellows founderscoop
 
 
 id customers
 ask Who are your customers, how do you know they want this, and how will you acquire them?
 field text
-askedBy longjump founderscoop
 
 id risks
 ask What are the biggest unknowns or risks in your idea, and how will you mitigate them?
 field text
-askedBy founderscoop darpa zfellows
 
 id birthday
 ask Birthday
 field line
-askedBy zfellows
 
 id technical
 ask Are you technical?
 field line
-askedBy zfellows
 
 id schoolWork
 ask Are you in school or working? Or both? Where at?
 field line
-askedBy zfellows
 
 id pastWork
 ask What have you worked on in the past?
 field text
-askedBy zfellows
 
 id drives
 ask What drives you?
 field text
-askedBy zfellows
 
 id growingUp
 ask What non-traditional things were you doing growing up?
 field text
-askedBy zfellows
 
 id dreamCofounder
 ask Who would you co-found a company with if you could pick anyone in your network?
 field text
-askedBy zfellows
 
 id hackedSystem
 ask Tell us about a time you hacked a non-computer system to your advantage.
 field text
-askedBy longjump
 
 id whyVC
 ask Why is venture capital the right kind of money for this business, rather than revenue, debt, or grants?
 field text
-askedBy longjump
 
 id stack
 ask If your project is software, what development stack will you use?
 field line
-askedBy founderscoop
 
 id timeline
 ask How long until you have a prototype? A beta? A version you can charge for?
 field line
-askedBy founderscoop
 
 id moat
 ask Why would your idea be hard for someone else to duplicate?
 field text
-askedBy founderscoop aihouse
 
 id teamCapabilities
 ask Management and capabilities: key personnel, team expertise, organizational experience, existing IP, and facilities.
 field text
-askedBy darpa
 
 id armyBenefits
 ask How would your technology benefit the Army, and what are its dual-use applications in commercial and defense markets?
 field text
-askedBy armyxtech
