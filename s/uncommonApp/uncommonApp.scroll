@@ -756,6 +756,7 @@ short Pre-seed · US & France
 city Multi
 type equity
 amount 0.5
+asks name email linkedin company url stage problem make founders whyYou funding customers hackedSystem story
 
 // Questions
 
@@ -1066,4 +1067,8 @@ field text
 
 id armyBenefits
 ask How would your technology benefit the Army, and what are its dual-use applications in commercial and defense markets?
+field text
+
+id story
+ask What's your story? Focus on inflection points, not resume bullets. What moments shaped how you see the world?
 field text
