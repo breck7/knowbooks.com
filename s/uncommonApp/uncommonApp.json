@@ -743,6 +743,38 @@
     "amount": "0.5"
   },
   {
+    "id": "goahead",
+    "type": "equity",
+    "x": "GoAheadVC",
+    "asks": "name email company url founders video",
+    "firm": "GoAhead Ventures",
+    "applyUrl": "https://portal.goaheadvc.com/apply",
+    "applyEmail": "pitch@goaheadvc.com",
+    "basedIn": "Menlo Park, CA, USA",
+    "funded": "116",
+    "invests": "$250k–$1M typical $1M pre-seed/seed all tech/geo",
+    "short": "$1M · Menlo Park",
+    "city": "Menlo",
+    "state": "CA",
+    "amount": "1"
+  },
+  {
+    "id": "unshackled",
+    "type": "equity",
+    "x": "UnshackledVC",
+    "asks": "name email linkedin location company oneLiner stage problem edge progress competitors funding deck vision incorporated links",
+    "firm": "Unshackled Ventures",
+    "applyUrl": "https://unshackledvc.com/pitch-us",
+    "applyEmail": "info@unshackledvc.com",
+    "basedIn": "San Francisco, CA, USA",
+    "funded": "110",
+    "invests": "$150k–$750k day-0 pre-seed immigrant founders + visa support",
+    "short": "$150k–$750k · SF",
+    "city": "SF",
+    "state": "CA",
+    "amount": "0.75"
+  },
+  {
     "id": "name",
     "ask": "Your full name",
     "field": "line"

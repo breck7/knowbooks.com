@@ -773,6 +773,36 @@ type equity
 amount 0.5
 asks name email location company url oneLiner founders money funding ask deck
 
+id goahead
+firm GoAhead Ventures
+funded 116
+x GoAheadVC
+applyUrl https://portal.goaheadvc.com/apply
+applyEmail pitch@goaheadvc.com
+basedIn Menlo Park, CA, USA
+invests $250k–$1M typical $1M pre-seed/seed all tech/geo
+short $1M · Menlo Park
+city Menlo
+state CA
+type equity
+amount 1
+asks name email company url founders video
+
+id unshackled
+firm Unshackled Ventures
+funded 110
+x UnshackledVC
+applyUrl https://unshackledvc.com/pitch-us
+applyEmail info@unshackledvc.com
+basedIn San Francisco, CA, USA
+invests $150k–$750k day-0 pre-seed immigrant founders + visa support
+short $150k–$750k · SF
+city SF
+state CA
+type equity
+amount 0.75
+asks name email linkedin location company oneLiner stage problem edge progress competitors funding deck vision incorporated links
+
 // Questions
 
 id name
