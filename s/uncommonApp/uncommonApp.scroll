@@ -698,6 +698,20 @@ state WA
 type equity
 amount 1.5
 
+id pareto
+firm Pareto Holdings
+funded 1100
+x ParetoHoldings
+applyUrl https://pareto20.com
+applyEmail info@pareto20.com
+basedIn New York / Miami, USA & France
+invests Pre-seed/seed (often first check), typically low six figures to $1M+; own capital only
+short Pre-seed · US & France
+city Multi
+state US
+type equity
+amount 0.5
+
 // Questions
 
 id name
